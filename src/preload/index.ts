@@ -57,7 +57,8 @@ const api = {
   decklink: {
     info: (): Promise<DecklinkInfo> => ipcRenderer.invoke('decklink:info'),
     start: (cfg: DecklinkConfig): Promise<DecklinkStatus> => ipcRenderer.invoke('decklink:start', cfg),
-    stop: (): Promise<DecklinkStatus> => ipcRenderer.invoke('decklink:stop')
+    stop: (): Promise<DecklinkStatus> => ipcRenderer.invoke('decklink:stop'),
+    openHelp: (target: DecklinkHelp) => ipcRenderer.invoke('decklink:open-help', target)
   }
 }
 
@@ -89,8 +90,13 @@ export interface DecklinkStatus {
   error?: string
 }
 
+// What the operator may need to open to get a device working.
+export type DecklinkHelp = 'download' | 'setup' | 'driver-extensions' | 'camera-extensions' | 'reactivate'
+
 export interface DecklinkInfo extends DecklinkStatus {
   available: boolean
+  // macOS only: Blackmagic's UltraStudio/DeckLink driver extension — must be approved before any device shows up.
+  driverExtension?: 'enabled' | 'waiting' | 'disabled' | 'camera-blocking' | 'missing'
   devices: DecklinkDevice[]
   formats: { id: string; label: string }[]
 }

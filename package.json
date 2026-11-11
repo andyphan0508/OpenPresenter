@@ -9,7 +9,7 @@
     "preview": "electron-vite preview",
     "start": "electron-vite dev",
     "check": "esbuild scripts/check.ts --bundle --platform=node --log-level=warning | node",
-    "setup:blackmagic": "npm install --ignore-scripts && cd node_modules/macadam && npx --yes node-gyp rebuild --target=$(node -p \"require('electron/package.json').version\") --dist-url=https://electronjs.org/headers"
+    "setup:blackmagic": "node scripts/setup-blackmagic.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",

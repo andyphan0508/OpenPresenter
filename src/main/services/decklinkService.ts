@@ -1,4 +1,6 @@
+import { execFile } from 'child_process'
 import { createRequire } from 'module'
+import { promisify } from 'util'
 import type { DecklinkConfig, DecklinkInfo, DecklinkStatus } from '../../preload'
 
 /**
@@ -41,7 +43,39 @@ let loadError = ''
 let playback: Playback | null = null
 let status: DecklinkStatus = { running: false }
 
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e))
+// macadam's messages (src/playback_promise.cc, src/macadam.cc) → what the operator should do.
+const FRIENDLY: [string, string][] = [
+  // The binding loads DeckLinkAPI.framework at runtime; it only exists once the drivers are installed.
+  ['Unable to load DeckLinkAPI', 'Chưa cài driver Blackmagic Desktop Video (blackmagicdesign.com/support) — cài xong khởi động lại máy.'],
+  ['Device index exceeds', 'Không thấy thiết bị — kiểm tra dây Thunderbolt rồi bấm "Tìm lại".'],
+  ['Requested display mode is not supported', 'Thiết bị không hỗ trợ chuẩn video này — chọn chuẩn khác.'],
+  ['Invalid arguments used to enable video output', 'Không bật được ngõ ra — thiết bị có thể đang bị ứng dụng khác dùng (Media Express, OBS, vMix…). Đóng ứng dụng đó rồi thử lại.'],
+  ['Could not obtain the DeckLink Output', 'Thiết bị này không có ngõ ra video.'],
+  ['Unable to retrieve the requested keyer', 'Thiết bị không có keyer cho chế độ này — chọn Luma Key hoặc Chroma Key.'],
+  ['Failed to enable keying', 'Thiết bị không bật được keyer — chọn Luma Key hoặc Chroma Key.']
+]
+
+const message = (e: unknown) => {
+  // macadam wraps errors as "In file ../src/x.cc on line N, found error: <reason>" — keep the reason.
+  const msg = (e instanceof Error ? e.message : String(e)).replace(/^In file .*? on line \d+, found error: /, '')
+  return FRIENDLY.find(([key]) => msg.includes(key))?.[1] ?? msg
+}
+
+// macOS: UltraStudio / DeckLink need Blackmagic's driver extension approved by the user, else the API sees no devices.
+async function driverExtension(): Promise<DecklinkInfo['driverExtension']> {
+  if (process.platform !== 'darwin') return undefined
+  try {
+    const { stdout } = await promisify(execFile)('systemextensionsctl', ['list'], { encoding: 'utf8', timeout: 3000 })
+    const lines = stdout.split('\n')
+    const driver = lines.find((l) => l.includes('BlackmagicIO.DExt'))
+    if (driver) return driver.includes('[activated enabled]') ? 'enabled' : driver.includes('[activated disabled]') ? 'disabled' : 'waiting'
+    // The activator submits extensions one at a time: an unapproved camera extension blocks the driver request.
+    const camera = lines.find((l) => l.includes('BlackmagicCameraExtension'))
+    return camera && !camera.includes('[activated enabled]') ? 'camera-blocking' : 'missing'
+  } catch {
+    return undefined
+  }
+}
 
 function native(): Macadam | null {
   if (lib || loadError) return lib
@@ -53,7 +87,7 @@ function native(): Macadam | null {
   return lib
 }
 
-export function decklinkInfo(): DecklinkInfo {
+export async function decklinkInfo(): Promise<DecklinkInfo> {
   const formats = FORMATS.map(({ id, label }) => ({ id, label }))
   const m = native()
   if (!m) return { ...status, available: false, error: loadError, devices: [], formats }
@@ -64,7 +98,7 @@ export function decklinkInfo(): DecklinkInfo {
       externalKeying: !!d.supportsExternalKeying,
       internalKeying: !!d.supportsInternalKeying
     }))
-    return { ...status, available: true, devices, formats }
+    return { ...status, available: true, devices, formats, driverExtension: devices.length ? 'enabled' : await driverExtension() }
   } catch (e) {
     return { ...status, available: true, error: message(e), devices: [], formats }
   }
@@ -75,13 +109,17 @@ export async function openPlayback(cfg: DecklinkConfig): Promise<Playback> {
   if (!m) throw new Error(loadError)
   closePlayback()
   const keying = cfg.keyMode === 'external' || cfg.keyMode === 'internal'
-  playback = await m.playback({
-    deviceIndex: cfg.deviceIndex,
-    displayMode: fourCC(cfg.format),
-    pixelFormat: fourCC('BGRA'),
-    enableKeying: keying,
-    isExternal: cfg.keyMode === 'external'
-  })
+  try {
+    playback = await m.playback({
+      deviceIndex: cfg.deviceIndex,
+      displayMode: fourCC(cfg.format),
+      pixelFormat: fourCC('BGRA'),
+      // macadam rejects isExternal unless keying is enabled — luma / chroma / full send neither.
+      ...(keying && { enableKeying: true, isExternal: cfg.keyMode === 'external' })
+    })
+  } catch (e) {
+    throw new Error(message(e))
+  }
   status = { running: true }
   return playback
 }

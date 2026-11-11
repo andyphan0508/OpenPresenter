@@ -1,5 +1,6 @@
-import { ipcMain } from 'electron'
-import type { DecklinkConfig } from '../../preload'
+import { execFile } from 'child_process'
+import { ipcMain, shell } from 'electron'
+import type { DecklinkConfig, DecklinkHelp } from '../../preload'
 import {
   closePlayback,
   decklinkInfo,
@@ -10,6 +11,25 @@ import {
   setDecklinkError
 } from '../services/decklinkService'
 import { closeKeyerWindow, openKeyerWindow } from '../windows/keyerWindow'
+
+// System Settings → General → Login Items & Extensions → the given extension type.
+const openSettings = (point: string) =>
+  shell
+    .openExternal(`x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=${point}`)
+    .catch(() => shell.openExternal('x-apple.systempreferences:com.apple.LoginItems-Settings.extension'))
+
+// Fixed targets only — the renderer never passes a path or URL.
+const HELP: Record<DecklinkHelp, () => Promise<unknown>> = {
+  download: () => shell.openExternal('https://www.blackmagicdesign.com/support/family/capture-and-playback'),
+  setup: () => shell.openPath('/Applications/Blackmagic Desktop Video/Desktop Video Setup.app'),
+  'driver-extensions': () => openSettings('com.apple.system_extension.driver_extension.extension-point'),
+  'camera-extensions': () => openSettings('com.apple.system_extension.cmio.extension-point'),
+  // Re-submit Blackmagic's activation requests (macOS asks again).
+  reactivate: () =>
+    new Promise((resolve) =>
+      execFile('launchctl', ['kickstart', '-k', `gui/${process.getuid?.()}/com.blackmagic-design.DesktopVideoDriverExtension`], () => resolve(undefined))
+    )
+}
 
 const KEY_MODES = new Set(['external', 'internal', 'luma', 'chroma', 'full'])
 
@@ -39,4 +59,5 @@ export function registerDecklinkIpc(): void {
   ipcMain.handle('decklink:info', () => decklinkInfo())
   ipcMain.handle('decklink:start', (_e, cfg: DecklinkConfig) => startDecklink(cfg))
   ipcMain.handle('decklink:stop', () => stopDecklink())
+  ipcMain.handle('decklink:open-help', (_e, target: DecklinkHelp) => Object.hasOwn(HELP, target) && HELP[target]())
 }

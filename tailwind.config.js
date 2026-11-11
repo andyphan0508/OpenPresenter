@@ -20,7 +20,8 @@ module.exports = {
         faint: token('faint'),
         live: token('live'),
         select: token('select'),
-        danger: token('danger')
+        danger: token('danger'),
+        ok: token('ok')
       },
       fontSize: { '2xs': ['10px', '14px'] }
     }

@@ -21,8 +21,10 @@ export function useDecklink() {
     return s
   }, [deviceIndex, format, keyMode])
 
+  // Settings changed: restart the signal if on air, else drop the last attempt's (now stale) error.
   useEffect(() => {
     if (running.current) void start()
+    else setStatus((s) => (s.error ? { running: false } : s))
   }, [start])
 
   const stop = useCallback(async () => setStatus(await stopDecklink()), [])

@@ -19,6 +19,7 @@
   --c-live: 249 115 22;
   --c-select: 59 130 246;
   --c-danger: 239 68 68;
+  --c-ok: 34 197 94;
   color-scheme: dark;
 }
 
@@ -36,6 +37,7 @@
   --c-live: 234 88 12;
   --c-select: 37 99 235;
   --c-danger: 220 38 38;
+  --c-ok: 22 163 74;
   color-scheme: light;
 }
 
