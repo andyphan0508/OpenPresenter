@@ -16,3 +16,9 @@ export function runMidiAction(action: MidiActionType): void {
   if (action === 'next' || action === 'prev') return runShowCommand({ type: action })
   runShowCommand({ type: 'clear', what: action.slice('clear:'.length) as ClearTarget })
 }
+
+// Logo (F6 / Logo button). Not a ClearTarget on purpose: remote + MIDI validation stay unchanged.
+export function runLogo(): void {
+  const s = useStore.getState()
+  if (!s.showLogo()) s.showToast('Chưa chọn logo — vào Cài đặt › Màn hình & Theme › Logo (F6)')
+}

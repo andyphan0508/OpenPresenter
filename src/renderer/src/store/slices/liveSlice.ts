@@ -10,12 +10,14 @@ export interface LiveSlice {
   activePropIds: string[]
   activeMessageId: string | null
   mediaClock: MediaClock | null
+  logoOn: boolean // the media layer holds the logo (shown with fit: contain)
 
   goLive: (slideId: string | null) => void
   goNext: () => void
   goPrev: () => void
   clear: (target: ClearTarget) => void
   setLiveMedia: (mediaId: string | null) => void
+  showLogo: () => boolean // false = no logo configured
   toggleProp: (propId: string) => void
   setActiveMessage: (messageId: string | null) => void
   setMediaClock: (clock: MediaClock | null) => void
@@ -38,10 +40,17 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     activePropIds: [],
     activeMessageId: null,
     mediaClock: null,
+    logoOn: false,
 
     // Taking a slide live brings the slide layers back (like ProPresenter after a Clear Slide).
     goLive: (slideId) =>
-      set({ liveSlideId: slideId, layers: ALL_LAYERS_ON, ...(slideId ? { currentSlideId: slideId } : {}) }),
+      set((s) => ({
+        liveSlideId: slideId,
+        layers: ALL_LAYERS_ON,
+        ...(slideId ? { currentSlideId: slideId } : {}),
+        // Leaving the logo: a slide replaces it (it would otherwise sit behind the lyrics).
+        ...(s.logoOn ? { logoOn: false, liveMediaId: null } : {})
+      })),
 
     goNext: () => step(1),
     goPrev: () => step(-1),
@@ -49,11 +58,11 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     clear: (target) => {
       switch (target) {
         case 'all':
-          return set({ liveSlideId: null, liveMediaId: null, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
+          return set({ liveSlideId: null, liveMediaId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
         case 'text':
           return set((s) => ({ layers: { ...s.layers, text: false } }))
         case 'media':
-          return set((s) => ({ liveMediaId: null, layers: { ...s.layers, media: false } }))
+          return set((s) => ({ liveMediaId: null, logoOn: false, layers: { ...s.layers, media: false } }))
         case 'props':
           return set({ activePropIds: [] })
         case 'messages':
@@ -61,7 +70,15 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
       }
     },
 
-    setLiveMedia: (mediaId) => set((s) => ({ liveMediaId: mediaId, layers: { ...s.layers, media: true } })),
+    setLiveMedia: (mediaId) => set((s) => ({ liveMediaId: mediaId, logoOn: false, layers: { ...s.layers, media: true } })),
+
+    // ProPresenter 6 "Logo" (F6): blank the slide and show the church logo as the only thing on screen.
+    showLogo: () => {
+      const logo = get().media.find((m) => m.id === get().settings.logoMediaId)
+      if (!logo) return false
+      set({ liveSlideId: null, liveMediaId: logo.id, logoOn: true, layers: ALL_LAYERS_ON })
+      return true
+    },
 
     toggleProp: (propId) =>
       set((s) => ({

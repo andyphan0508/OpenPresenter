@@ -31,3 +31,13 @@ export const removeItem = (slides: Slide[], key: string) =>
 
 export const itemOfSlide = (slides: Slide[], slideId: string) =>
   serviceItems(slides).find((i) => i.slides.some((s) => s.id === slideId))
+
+// Is the grid showing the whole service? Pro7 layout always; Pro6 only with "Liền mạch" on.
+export const isContiguous = (settings: { uiLayout: string; contiguous: boolean }) => settings.uiLayout !== 'pro6' || settings.contiguous
+
+// Items the slide grid shows: all of them (contiguous) or only the one holding the current slide (ProPresenter 6).
+export function shownItems(items: ServiceItem[], contiguous: boolean, currentSlideId: string | null): ServiceItem[] {
+  if (contiguous) return items
+  const current = items.find((i) => i.slides.some((s) => s.id === currentSlideId)) ?? items[0]
+  return current ? [current] : []
+}

@@ -1,6 +1,6 @@
 import { Copy, Plus, Trash } from '@phosphor-icons/react'
 import { useEffect, useRef } from 'react'
-import { serviceItems } from '../../helpers/serviceItems'
+import { isContiguous, serviceItems, shownItems } from '../../helpers/serviceItems'
 import { useCurrentPresentation } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
 import { EmptyState } from '../ui/EmptyState'
@@ -18,6 +18,7 @@ export function SlideGrid() {
   const currentSlideId = useStore((s) => s.currentSlideId)
   const checkedIds = useStore((s) => s.selectedSlideIds)
   const gridSize = useStore((s) => s.settings.gridSize)
+  const contiguous = useStore((s) => isContiguous(s.settings))
   const { goLive, setCurrentSlide, setMode, addSlide, duplicateSlide, deleteSlide, toggleSlideSelection, selectSlideRange, clearSlideSelection } =
     useStore.getState()
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -32,7 +33,8 @@ export function SlideGrid() {
     return <EmptyState icon={<Plus size={36} />} title="Chưa mở buổi nhóm nào" hint="Tạo hoặc chọn một buổi nhóm ở tab Chương trình bên trái." />
   }
 
-  const items = serviceItems(pres.slides)
+  const all = serviceItems(pres.slides)
+  const items = shownItems(all, contiguous, currentSlideId)
   const order = items.flatMap((i) => i.slides.map((s) => s.id))
   let index = 0
 
@@ -47,7 +49,7 @@ export function SlideGrid() {
       )}
       {items.map((item, i) => (
         <section key={item.key} id={`item-${item.key}`} className="pt-3">
-          <ItemHeader presId={pres.id} item={item} isFirst={i === 0} isLast={i === items.length - 1} />
+          <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} />
           <div className="grid gap-3 pt-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}>
             {item.slides.map((slide) => {
               const n = index++

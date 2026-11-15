@@ -34,4 +34,7 @@ export interface AppSettings {
   decklinkFormat: string // DeckLink display-mode FourCC; must match the switcher's video standard
   decklinkKeyMode: KeyMode
   anthropicApiKey: string // OCR bin; empty = SDK reads ANTHROPIC_API_KEY
+  uiLayout: 'pro7' | 'pro6' // operator console arrangement (ProPresenter 7 or 6 style)
+  contiguous: boolean // Pro6 layout: whole service in one scroll (true) or only the selected item
+  logoMediaId: string // F6 / Logo button: media bin item shown full screen; '' = not set
 }

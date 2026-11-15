@@ -6,6 +6,7 @@ export function DisplaySettings() {
   const output = useStore((s) => s.outputSettings);
   const settings = useStore((s) => s.settings);
   const themes = useStore((s) => s.themes);
+  const media = useStore((s) => s.media);
   const { updateOutputSettings, updateSettings } = useStore.getState();
 
   return (
@@ -74,6 +75,38 @@ export function DisplaySettings() {
                 {t.name}
               </option>
             ))}
+          </select>
+        )}
+      </Field>
+      <Field label="Bố cục giao diện" hint="Kiểu ProPresenter 6: xem trước, thư viện và chương trình xếp ở cột trái; nút xóa trên thanh công cụ.">
+        {(id) => (
+          <select
+            id={id}
+            value={settings.uiLayout}
+            onChange={(e) => updateSettings({ uiLayout: e.target.value as "pro7" | "pro6" })}
+            className="input"
+          >
+            <option value="pro7">Kiểu ProPresenter 7</option>
+            <option value="pro6">Kiểu ProPresenter 6</option>
+          </select>
+        )}
+      </Field>
+      <Field label="Logo (F6)" hint="Ảnh trong thư viện Media, hiện toàn màn hình khi bấm F6 hoặc nút Logo.">
+        {(id) => (
+          <select
+            id={id}
+            value={settings.logoMediaId}
+            onChange={(e) => updateSettings({ logoMediaId: e.target.value })}
+            className="input"
+          >
+            <option value="">— Chưa chọn —</option>
+            {media
+              .filter((m) => m.type === "image")
+              .map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
           </select>
         )}
       </Field>

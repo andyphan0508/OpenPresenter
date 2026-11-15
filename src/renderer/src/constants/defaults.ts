@@ -85,5 +85,8 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   decklinkDevice: 0,
   decklinkFormat: 'Hp30',
   decklinkKeyMode: 'luma',
-  anthropicApiKey: ''
+  anthropicApiKey: '',
+  uiLayout: 'pro7',
+  contiguous: true,
+  logoMediaId: ''
 }

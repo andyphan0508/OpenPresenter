@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
-import { runShowCommand } from '../store/commands'
+import { isContiguous, serviceItems, shownItems } from '../helpers/serviceItems'
+import { runLogo, runShowCommand } from '../store/commands'
+import type { AppState } from '../store'
 import { useStore } from '../store'
 import { commitStep, redo, undo } from '../store/history'
 import type { ClearTarget } from '../types'
@@ -13,6 +15,10 @@ const isTyping = (el: EventTarget | null) =>
 export function useKeyboardShortcuts(): void {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'F6') {
+        e.preventDefault()
+        return runLogo()
+      }
       const clear = CLEAR_KEYS[e.key]
       if (clear) {
         e.preventDefault()
@@ -29,7 +35,8 @@ export function useKeyboardShortcuts(): void {
 
       // With slides selected, Esc / Delete act on the selection — never on the output.
       // Only while the grid (and its bulk bar) is on screen and the ids belong to the open service.
-      const ids = pres ? st.selectedSlideIds.filter((id) => pres.slides.some((x) => x.id === id)) : []
+      const shown = visibleSlideIds(st)
+      const ids = st.selectedSlideIds.filter((id) => shown.includes(id))
       if (st.mode === 'show' && ids.length) {
         if (e.key === 'Escape') return st.clearSlideSelection()
         if ((e.key === 'Delete' || e.key === 'Backspace') && pres) {
@@ -68,5 +75,12 @@ function onEditCommand(command: 'undo' | 'redo' | 'selectAll'): void {
   if (command === 'redo') return void redo()
   const st = useStore.getState()
   const pres = st.getCurrentPresentation()
-  if (st.mode === 'show' && pres) st.setSlideSelection(pres.slides.map((x) => x.id))
+  if (st.mode === 'show' && pres) st.setSlideSelection(visibleSlideIds(st))
+}
+
+// Slides actually on screen in the grid (Pro6 non-contiguous shows one item) — selection never reaches hidden ones.
+function visibleSlideIds(st: AppState): string[] {
+  const pres = st.getCurrentPresentation()
+  if (!pres) return []
+  return shownItems(serviceItems(pres.slides), isContiguous(st.settings), st.currentSlideId).flatMap((i) => i.slides.map((x) => x.id))
 }

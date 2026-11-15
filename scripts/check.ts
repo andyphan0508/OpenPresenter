@@ -18,6 +18,7 @@ import { fourCC } from '../src/main/services/decklinkService'
 import { useStore } from '../src/renderer/src/store'
 import { commitStep, redo, resetHistory, startHistory, undo } from '../src/renderer/src/store/history'
 import { checkEditing } from './checks/editing'
+import { checkLayout } from './checks/layout'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
@@ -153,6 +154,7 @@ assert.deepEqual(titles(), ['B'])
 }
 
 checkEditing()
+checkLayout()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode
 assert.equal(fourCC('BGRA'), 0x42475241)
