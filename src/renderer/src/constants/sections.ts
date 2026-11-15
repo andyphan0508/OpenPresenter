@@ -27,6 +27,9 @@ export const SECTION_KEYWORDS: [string, SongSection][] = [
   ['intro', 'intro'],
   ['outro', 'outro'],
   ['ending', 'outro'],
+  ['ket', 'outro'], // "Kết", "Kết thúc"
+  ['dao dau', 'intro'], // "Dạo đầu"
+  ['mo dau', 'intro'], // "Mở đầu"
   ['tag', 'tag'],
   ['verse', 'verse'],
   ['doan', 'verse'],

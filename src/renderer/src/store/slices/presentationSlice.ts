@@ -3,7 +3,7 @@ import { DEFAULT_TEXT_BLOCK } from '../../constants/defaults'
 import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedItem } from '../../helpers/program'
 import { moveItem, removeItem, serviceItems } from '../../helpers/serviceItems'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
-import { withHotKey } from '../../helpers/hotKeys'
+import { labelHotKeys, withHotKey } from '../../helpers/hotKeys'
 import { detachTheme } from '../../helpers/theme'
 import type { Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
 import type { AppState, SliceCreator } from '../types'
@@ -29,6 +29,7 @@ export interface PresentationSlice {
   deleteSlides: (presId: string, slideIds: string[]) => void
   replaceItemSlides: (presId: string, itemKey: string, slides: Slide[]) => void // reflow editor
   setSlideHotKey: (presId: string, slideId: string, key: string | undefined) => void
+  labelItemHotKeys: (presId: string, itemKey: string) => number // keys added
   duplicateSlide: (presId: string, slideId: string) => void
   detachSlideTheme: (presId: string, slideId: string) => void
 
@@ -74,7 +75,9 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
   deletePresentation: (id) =>
     set((s) => ({
       presentations: s.presentations.filter((p) => p.id !== id),
-      currentPresentationId: s.currentPresentationId === id ? null : s.currentPresentationId
+      currentPresentationId: s.currentPresentationId === id ? null : s.currentPresentationId,
+      // Deleting the service on air takes its slide off the screen instead of leaving a dangling id.
+      ...(s.livePresentationId === id ? { liveSlideId: null, livePresentationId: null } : {})
     })),
 
   renamePresentation: (id, name) =>
@@ -119,6 +122,14 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     }),
 
   setSlideHotKey: (presId, slideId, key) => set((s) => withSlides(s, presId, (slides) => withHotKey(slides, slideId, key))),
+
+  labelItemHotKeys: (presId, itemKey) => {
+    const before = get().presentations.find((p) => p.id === presId)?.slides ?? []
+    const next = serviceItems(before).flatMap((i) => (i.key === itemKey ? labelHotKeys(i.slides) : i.slides))
+    const added = next.filter((s, i) => s.hotKey !== before[i]?.hotKey).length
+    if (added) set((s) => withSlides(s, presId, () => next))
+    return added
+  },
 
   replaceItemSlides: (presId, itemKey, next) =>
     set((s) => {
@@ -166,7 +177,8 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
 
   addSlideGroup: (presId, title, kind, items, themeId) => {
     const group: SlideGroup = { id: uuidv4(), title, kind }
-    const newSlides = items.map((item) => createThemedSlide(item, group, themeId))
+    const themed = items.map((item) => createThemedSlide(item, group, themeId))
+    const newSlides = get().settings.autoHotKeys ? labelHotKeys(themed) : themed
     set((s) => ({
       ...withSlides(s, presId, (slides) => [...slides, ...newSlides]),
       currentSlideId: newSlides[0]?.id ?? s.currentSlideId
@@ -184,7 +196,8 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     const fresh = resolved.map((r) => {
       const group: SlideGroup = { id: uuidv4(), title: r.title, kind: r.kind, programItem: { id: r.item.id, sig: r.sig } }
       const themeId = r.kind === 'bible' ? settings.bibleThemeId : settings.songThemeId
-      const slides = r.slides.map((item) => createThemedSlide(item, group, themeId))
+      const themed = r.slides.map((item) => createThemedSlide(item, group, themeId))
+      const slides = settings.autoHotKeys ? labelHotKeys(themed) : themed
       slides[0].notes = itemCue(r.item)
       return { itemId: r.item.id, sig: r.sig, slides }
     })

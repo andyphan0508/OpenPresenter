@@ -1,7 +1,8 @@
-import { ArrowDown, ArrowUp, BookOpenText, MusicNotes, Repeat, Square, TextAlignLeft, TextT, Trash } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, BookOpenText, Keyboard, MusicNotes, Repeat, Square, TextAlignLeft, TextT, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import type { ServiceItem } from '../../helpers/serviceItems'
 import { useStore } from '../../store'
+import { commitStep } from '../../store/history'
 import { IconButton } from '../ui/IconButton'
 import { ReflowDialog } from './ReflowDialog'
 
@@ -79,6 +80,17 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
         </>
       )}
 
+      <IconButton
+        size="sm"
+        label="Gán phím theo nhãn (ĐK → C, Cầu nối → B, Kết → E…)"
+        icon={<Keyboard size={13} />}
+        onClick={() => {
+          const { labelItemHotKeys, showToast } = useStore.getState()
+          commitStep()
+          const n = labelItemHotKeys(presId, item.key)
+          showToast(n ? `Đã gán phím cho ${n} slide theo nhãn` : 'Không có nhãn nào để gán phím (ĐK, Cầu nối, Kết, Intro…)', !!n)
+        }}
+      />
       <IconButton size="sm" label="Sửa dạng văn bản (Reflow)" icon={<TextAlignLeft size={13} />} onClick={() => setReflow(true)} />
       <IconButton size="sm" label="Chuyển lên" icon={<ArrowUp size={13} />} disabled={isFirst} onClick={() => moveGroup(presId, item.key, -1)} />
       <IconButton size="sm" label="Chuyển xuống" icon={<ArrowDown size={13} />} disabled={isLast} onClick={() => moveGroup(presId, item.key, 1)} />

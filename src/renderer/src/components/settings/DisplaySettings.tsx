@@ -110,6 +110,18 @@ export function DisplaySettings() {
           </select>
         )}
       </Field>
+      <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">
+        <input
+          type="checkbox"
+          checked={settings.autoHotKeys}
+          onChange={(e) => updateSettings({ autoHotKeys: e.target.checked })}
+          className="mt-0.5 accent-select"
+        />
+        <span>
+          Tự gán phím tắt theo nhãn khi thêm bài vào buổi nhóm
+          <span className="block text-2xs text-muted">ĐK → C, Cầu nối → B, Kết → E, Intro → I, Tag → T. Câu (verse) không gán — dùng → hoặc gõ số + Enter.</span>
+        </span>
+      </label>
       <p className="col-span-2 text-xs text-muted">
         Màn hình khán phòng mở trên màn hình phụ thứ nhất, màn hình sân khấu
         trên màn hình phụ thứ hai (nếu có).

@@ -44,7 +44,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
         </span>
       </button>
       {checked && (
-        <span aria-hidden className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-select text-white shadow">
+        <span aria-hidden className="pointer-events-none absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-select text-white shadow">
           <Check size={12} weight="bold" />
         </span>
       )}

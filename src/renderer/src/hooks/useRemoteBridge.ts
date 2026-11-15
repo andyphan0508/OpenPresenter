@@ -4,13 +4,13 @@ import { serviceItems } from '../helpers/serviceItems'
 import { slideText } from '../helpers/slideFactory'
 import { useStore } from '../store'
 import { runShowCommand } from '../store/commands'
-import { useCurrentPresentation, useLiveSlide } from './useSelectors'
+import { useLivePresentation, useLiveSlide } from './useSelectors'
 
 // Runs the LAN remote server per settings, streams show state to phones, executes their commands.
 export function useRemoteBridge(): RemoteStatus {
   const { remoteEnabled, remotePort, remotePin } = useStore((s) => s.settings)
   const [status, setStatus] = useState<RemoteStatus>({ running: false, urls: [] })
-  const pres = useCurrentPresentation()
+  const pres = useLivePresentation() // the service on air, even while another is open
   const live = useLiveSlide()
   const layers = useStore((s) => s.layers)
 

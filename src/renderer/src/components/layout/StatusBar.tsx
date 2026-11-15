@@ -1,7 +1,7 @@
 import { BookOpenText, ImageSquare, Keyboard, Palette, Scan } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { useClock } from '../../hooks/useClock'
-import { useCurrentPresentation, useLiveSlide } from '../../hooks/useSelectors'
+import { useCurrentPresentation, useLivePresentation, useLiveSlide } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
 import type { BottomBin } from '../../store/slices/uiSlice'
 
@@ -26,7 +26,8 @@ function BinButton({ bin, label, icon }: { bin: BottomBin; label: string; icon: 
 // Bottom bar: bin toggles (like ProPresenter's bottom-left), live position, tile zoom, clock.
 export function StatusBar() {
   const now = useClock()
-  const pres = useCurrentPresentation()
+  const pres = useLivePresentation()
+  const open = useCurrentPresentation()
   const live = useLiveSlide()
   const gridSize = useStore((s) => s.settings.gridSize)
   const updateSettings = useStore((s) => s.updateSettings)
@@ -49,6 +50,7 @@ export function StatusBar() {
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-live" />
             <span className="truncate">
               LIVE {liveIndex}/{pres?.slides.length} · {live.group?.title ?? 'Slide'} {live.label ? `· ${live.label}` : ''}
+              {pres && open && pres.id !== open.id ? ` — đang chiếu “${pres.name}”` : ''}
             </span>
           </>
         ) : (

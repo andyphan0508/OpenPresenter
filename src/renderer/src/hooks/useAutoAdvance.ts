@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { useStore } from '../store'
-import { useCurrentPresentation, useLiveSlide } from './useSelectors'
+import { useLivePresentation, useLiveSlide } from './useSelectors'
 
 // Service items with auto-advance (announcement loops, song timings) move on by themselves.
 export function useAutoAdvance(): void {
   const live = useLiveSlide()
-  const pres = useCurrentPresentation()
+  const pres = useLivePresentation() // the service on air, even while another is open
   const textVisible = useStore((s) => s.layers.text)
   const goLive = useStore((s) => s.goLive)
 

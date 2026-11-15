@@ -3,11 +3,11 @@ import { sendStage } from '../api/display'
 import { slideText } from '../helpers/slideFactory'
 import { useStore } from '../store'
 import type { StagePayload } from '../types'
-import { useCurrentPresentation, useLiveSlide } from './useSelectors'
+import { useLivePresentation, useLiveSlide } from './useSelectors'
 
 // Current + next slide, stage messages and timers for the worship team's confidence monitor.
 export function useStageSync(): StagePayload {
-  const pres = useCurrentPresentation()
+  const pres = useLivePresentation() // the service on air, even while another is open
   const live = useLiveSlide()
   const messages = useStore((s) => s.messages)
   const activeMessageId = useStore((s) => s.activeMessageId)

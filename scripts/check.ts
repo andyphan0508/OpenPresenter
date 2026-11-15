@@ -20,6 +20,7 @@ import { commitStep, redo, resetHistory, startHistory, undo } from '../src/rende
 import { checkEditing } from './checks/editing'
 import { checkHotKeys } from './checks/hotkeys'
 import { checkLayout } from './checks/layout'
+import { checkLive } from './checks/live'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
@@ -157,6 +158,7 @@ assert.deepEqual(titles(), ['B'])
 checkEditing()
 checkLayout()
 checkHotKeys()
+checkLive()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode
 assert.equal(fourCC('BGRA'), 0x42475241)

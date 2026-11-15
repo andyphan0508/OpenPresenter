@@ -88,5 +88,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   anthropicApiKey: '',
   uiLayout: 'pro7',
   contiguous: true,
-  logoMediaId: ''
+  logoMediaId: '',
+  autoHotKeys: true
 }
