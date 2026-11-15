@@ -13,6 +13,10 @@ const on = <T extends unknown[]>(channel: string, cb: (...args: T) => void) => {
 }
 
 const api = {
+  // App menu Undo / Redo / Select All (see main/menu.ts).
+  edit: {
+    onCommand: (cb: (command: 'undo' | 'redo' | 'selectAll') => void) => on('edit-command', cb)
+  },
   display: {
     toggle: (kind: Kind): Promise<boolean> => ipcRenderer.invoke('display:toggle', kind),
     isOpen: (kind: Kind): Promise<boolean> => ipcRenderer.invoke('display:is-open', kind),
@@ -47,6 +51,9 @@ const api = {
     image: (apiKey: string, mediaType: string, data: string): Promise<{ ok: true; text: string } | { ok: false; error: string }> =>
       ipcRenderer.invoke('ocr:image', apiKey, mediaType, data)
   },
+  pptx: {
+    open: (): Promise<PptxResult | null> => ipcRenderer.invoke('pptx:open')
+  },
   remote: {
     configure: (enabled: boolean, port: number, pin: string): Promise<RemoteStatus> =>
       ipcRenderer.invoke('remote:configure', enabled, port, pin),
@@ -61,6 +68,10 @@ const api = {
     openHelp: (target: DecklinkHelp) => ipcRenderer.invoke('decklink:open-help', target)
   }
 }
+
+export type PptxResult =
+  | { ok: true; name: string; slides: { text: string; notes: string; images: string[] }[] }
+  | { ok: false; error: string }
 
 export interface RemoteStatus {
   running: boolean

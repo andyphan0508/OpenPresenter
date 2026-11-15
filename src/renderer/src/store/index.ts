@@ -4,6 +4,7 @@ import { createControlsSlice } from './slices/controlsSlice'
 import { createOcrSlice } from './slices/ocrSlice'
 import { createLiveSlice } from './slices/liveSlice'
 import { createPresentationSlice } from './slices/presentationSlice'
+import { createSelectionSlice } from './slices/selectionSlice'
 import { createSettingsSlice } from './slices/settingsSlice'
 import { createSongSlice } from './slices/songSlice'
 import { createUiSlice } from './slices/uiSlice'
@@ -19,5 +20,6 @@ export const useStore = create<AppState>()((...a) => ({
   ...createControlsSlice(...a),
   ...createSettingsSlice(...a),
   ...createUiSlice(...a),
-  ...createOcrSlice(...a)
+  ...createOcrSlice(...a),
+  ...createSelectionSlice(...a)
 }))

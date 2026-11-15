@@ -4,7 +4,7 @@ export type Mode = 'show' | 'edit'
 export type LeftTab = 'service' | 'library'
 export type BottomBin = 'bible' | 'media' | 'themes' | 'ocr'
 export type RightTab = 'stage' | 'messages' | 'timers' | 'props'
-export type Dialog = 'settings' | 'remote' | 'blackmagic' | 'songRepo' | 'shortcuts' | null
+export type Dialog = 'settings' | 'remote' | 'blackmagic' | 'songRepo' | 'shortcuts' | 'pptx' | 'findReplace' | null
 
 // Layout/navigation state of the operator console (not persisted except color scheme).
 export interface UiSlice {
@@ -34,7 +34,7 @@ export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
   dialog: null,
   colorScheme: 'dark',
 
-  setMode: (mode) => set({ mode }),
+  setMode: (mode) => set({ mode, selectedSlideIds: [], selectionAnchor: null }), // selection lives in the show grid
   setLeftTab: (leftTab) => set({ leftTab }),
   selectSong: (selectedSongId) => set({ selectedSongId }),
   toggleBottomBin: (bin) => set((s) => ({ bottomBin: s.bottomBin === bin ? null : bin })),

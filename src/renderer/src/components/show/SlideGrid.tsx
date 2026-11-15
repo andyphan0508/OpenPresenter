@@ -5,17 +5,21 @@ import { useCurrentPresentation } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
 import { EmptyState } from '../ui/EmptyState'
 import { IconButton } from '../ui/IconButton'
+import { BulkBar } from './BulkBar'
 import { ItemHeader } from './ItemHeader'
 import { SlideTile } from './SlideTile'
 
-// Show mode: every service item's slides as a grid. Single click = go live, double click = edit.
+// Show mode: every service item's slides as a grid. Click = go live, double click = edit,
+// ⌘-click / ⇧-click = select without touching the output (bulk edits in BulkBar).
 export function SlideGrid() {
   const pres = useCurrentPresentation()
   const themes = useStore((s) => s.themes)
   const liveSlideId = useStore((s) => s.liveSlideId)
   const currentSlideId = useStore((s) => s.currentSlideId)
+  const checkedIds = useStore((s) => s.selectedSlideIds)
   const gridSize = useStore((s) => s.settings.gridSize)
-  const { goLive, setCurrentSlide, setMode, addSlide, duplicateSlide, deleteSlide } = useStore.getState()
+  const { goLive, setCurrentSlide, setMode, addSlide, duplicateSlide, deleteSlide, toggleSlideSelection, selectSlideRange, clearSlideSelection } =
+    useStore.getState()
   const scrollRef = useRef<HTMLDivElement>(null)
 
   // Keep the live slide visible while stepping with the keyboard / remote.
@@ -29,6 +33,7 @@ export function SlideGrid() {
   }
 
   const items = serviceItems(pres.slides)
+  const order = items.flatMap((i) => i.slides.map((s) => s.id))
   let index = 0
 
   return (
@@ -54,7 +59,13 @@ export function SlideGrid() {
                     index={n}
                     live={slide.id === liveSlideId}
                     selected={slide.id === currentSlideId}
-                    onClick={() => goLive(slide.id)}
+                    checked={checkedIds.includes(slide.id)}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey) return toggleSlideSelection(slide.id)
+                      if (e.shiftKey) return selectSlideRange(order, slide.id)
+                      if (checkedIds.length) clearSlideSelection()
+                      goLive(slide.id)
+                    }}
                     onDoubleClick={() => {
                       setCurrentSlide(slide.id)
                       setMode('edit')
@@ -79,6 +90,7 @@ export function SlideGrid() {
       >
         <Plus size={14} /> Thêm slide trống
       </button>
+      <BulkBar presId={pres.id} />
     </div>
   )
 }

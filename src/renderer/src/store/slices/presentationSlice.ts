@@ -1,7 +1,7 @@
 import { v4 as uuidv4 } from 'uuid'
 import { DEFAULT_TEXT_BLOCK } from '../../constants/defaults'
 import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedItem } from '../../helpers/program'
-import { moveItem, removeItem } from '../../helpers/serviceItems'
+import { moveItem, removeItem, serviceItems } from '../../helpers/serviceItems'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
 import { detachTheme } from '../../helpers/theme'
 import type { Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
@@ -23,6 +23,10 @@ export interface PresentationSlice {
   updateSlide: (presId: string, slideId: string, updates: Partial<Slide>) => void
   setAllTransitions: (presId: string, transition: SlideTransition) => void
   deleteSlide: (presId: string, slideId: string) => void
+  // Bulk edits: one store update for every listed slide (one undo step).
+  updateSlides: (presId: string, slideIds: string[], fn: (slide: Slide) => Slide) => void
+  deleteSlides: (presId: string, slideIds: string[]) => void
+  replaceItemSlides: (presId: string, itemKey: string, slides: Slide[]) => void // reflow editor
   duplicateSlide: (presId: string, slideId: string) => void
   detachSlideTheme: (presId: string, slideId: string) => void
 
@@ -76,7 +80,7 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
 
   setCurrentPresentation: (id) => {
     const pres = get().presentations.find((p) => p.id === id)
-    set({ currentPresentationId: id, currentSlideId: pres?.slides[0]?.id ?? null })
+    set({ currentPresentationId: id, currentSlideId: pres?.slides[0]?.id ?? null, selectedSlideIds: [], selectionAnchor: null })
   },
 
   setCurrentSlide: (slideId) => set({ currentSlideId: slideId }),
@@ -97,6 +101,27 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     set((s) => {
       const next = withSlides(s, presId, (slides) => slides.filter((sl) => sl.id !== slideId))
       return { ...next, currentSlideId: s.currentSlideId === slideId ? null : s.currentSlideId }
+    }),
+
+  updateSlides: (presId, slideIds, fn) => {
+    const ids = new Set(slideIds)
+    set((s) => withSlides(s, presId, (slides) => slides.map((sl) => (ids.has(sl.id) ? fn(sl) : sl))))
+  },
+
+  deleteSlides: (presId, slideIds) =>
+    set((s) => {
+      const ids = new Set(slideIds)
+      const next = withSlides(s, presId, (slides) => slides.filter((sl) => !ids.has(sl.id)))
+      const keep = (id: string | null) => (id && !ids.has(id) ? id : null)
+      return { ...next, currentSlideId: keep(s.currentSlideId), liveSlideId: keep(s.liveSlideId), selectedSlideIds: [] }
+    }),
+
+  replaceItemSlides: (presId, itemKey, next) =>
+    set((s) => {
+      const updated = withSlides(s, presId, (slides) => serviceItems(slides).flatMap((i) => (i.key === itemKey ? next : i.slides)))
+      const ids = new Set(updated.presentations.find((p) => p.id === presId)?.slides.map((sl) => sl.id))
+      const keep = (id: string | null) => (id && ids.has(id) ? id : null)
+      return { ...updated, currentSlideId: keep(s.currentSlideId), liveSlideId: keep(s.liveSlideId) }
     }),
 
   duplicateSlide: (presId, slideId) => {

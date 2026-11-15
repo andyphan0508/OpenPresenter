@@ -21,6 +21,7 @@ export const SECTION_KEYWORDS: [string, SongSection][] = [
   ['pc', 'pre-chorus'],
   ['chorus', 'chorus'],
   ['diep khuc', 'chorus'],
+  ['dk', 'chorus'], // "ĐK" — the usual hymnal abbreviation
   ['bridge', 'bridge'],
   ['cau noi', 'bridge'],
   ['intro', 'intro'],

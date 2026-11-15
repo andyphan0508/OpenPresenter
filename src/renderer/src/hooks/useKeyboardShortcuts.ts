@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { runShowCommand } from '../store/commands'
+import { useStore } from '../store'
+import { commitStep, redo, undo } from '../store/history'
 import type { ClearTarget } from '../types'
 
 // ProPresenter clear keys. They work even while typing — the operator must always be able to blank the screen.
@@ -16,7 +18,28 @@ export function useKeyboardShortcuts(): void {
         e.preventDefault()
         return runShowCommand({ type: 'clear', what: clear })
       }
-      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault()
+        return useStore.getState().openDialog('findReplace')
+      }
+      if (isTyping(e.target)) return
+      const st = useStore.getState()
+      const pres = st.getCurrentPresentation()
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+
+      // With slides selected, Esc / Delete act on the selection — never on the output.
+      // Only while the grid (and its bulk bar) is on screen and the ids belong to the open service.
+      const ids = pres ? st.selectedSlideIds.filter((id) => pres.slides.some((x) => x.id === id)) : []
+      if (st.mode === 'show' && ids.length) {
+        if (e.key === 'Escape') return st.clearSlideSelection()
+        if ((e.key === 'Delete' || e.key === 'Backspace') && pres) {
+          e.preventDefault()
+          const n = ids.length
+          commitStep()
+          st.deleteSlides(pres.id, ids)
+          return st.showToast(`Đã xóa ${n} slide`, true)
+        }
+      }
 
       if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) {
         e.preventDefault()
@@ -29,6 +52,21 @@ export function useKeyboardShortcuts(): void {
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const offEdit = window.api.edit.onCommand(onEditCommand)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      offEdit()
+    }
   }, [])
+}
+
+// ⌘Z / ⇧⌘Z / ⌘A arrive from the app menu: inside a text field they act on the text,
+// elsewhere on the documents (undo history) or the slide grid (select all slides).
+function onEditCommand(command: 'undo' | 'redo' | 'selectAll'): void {
+  if (isTyping(document.activeElement)) return void document.execCommand(command)
+  if (command === 'undo') return void undo()
+  if (command === 'redo') return void redo()
+  const st = useStore.getState()
+  const pres = st.getCurrentPresentation()
+  if (st.mode === 'show' && pres) st.setSlideSelection(pres.slides.map((x) => x.id))
 }

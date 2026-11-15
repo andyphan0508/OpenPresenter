@@ -1,113 +1,33 @@
-import { app, Menu, shell, BrowserWindow } from 'electron'
-import type { MenuItemConstructorOptions } from 'electron'
+import { Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
+
+export type EditCommand = 'undo' | 'redo' | 'selectAll'
 
 /**
- * Build the native application menu. File-level actions are forwarded to the
- * renderer over the `menu-action` channel so the React layer (which owns the
- * project state) performs the actual save/open. The Edit menu provides the
- * standard clipboard/undo roles that text inputs rely on.
+ * App menu. Undo / Redo / Select All own ⌘Z, ⇧⌘Z and ⌘A, so instead of the native roles (text fields only)
+ * they go to the focused window's renderer, which undoes typing in a field or a document edit (slides,
+ * songs…) — see useEditCommands. Everything else keeps the standard roles.
  */
-export function buildAppMenu(getWindow: () => BrowserWindow | null): void {
+export function buildAppMenu(): void {
   const isMac = process.platform === 'darwin'
-
-  const send = (action: string) => {
-    getWindow()?.webContents.send('menu-action', action)
-  }
+  const edit = (command: EditCommand) => (_: unknown, win?: BrowserWindow) => win?.webContents.send('edit-command', command)
 
   const template: MenuItemConstructorOptions[] = [
-    ...(isMac
-      ? [
-          {
-            label: app.name,
-            submenu: [
-              { role: 'about' as const },
-              { type: 'separator' as const },
-              { role: 'services' as const },
-              { type: 'separator' as const },
-              { role: 'hide' as const },
-              { role: 'hideOthers' as const },
-              { role: 'unhide' as const },
-              { type: 'separator' as const },
-              { role: 'quit' as const }
-            ]
-          }
-        ]
-      : []),
-    {
-      label: 'File',
-      submenu: [
-        {
-          label: 'New Presentation',
-          accelerator: 'CmdOrCtrl+N',
-          click: () => send('new')
-        },
-        { type: 'separator' },
-        {
-          label: 'Open Project…',
-          accelerator: 'CmdOrCtrl+O',
-          click: () => send('open')
-        },
-        { type: 'separator' },
-        {
-          label: 'Save Project',
-          accelerator: 'CmdOrCtrl+S',
-          click: () => send('save')
-        },
-        {
-          label: 'Save Project As…',
-          accelerator: 'CmdOrCtrl+Shift+S',
-          click: () => send('save-as')
-        },
-        { type: 'separator' },
-        isMac ? { role: 'close' } : { role: 'quit' }
-      ]
-    },
+    ...(isMac ? [{ role: 'appMenu' as const }] : []),
+    { role: 'fileMenu' },
     {
       label: 'Edit',
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
+        { label: 'Undo', accelerator: 'CmdOrCtrl+Z', click: edit('undo') },
+        { label: 'Redo', accelerator: isMac ? 'Shift+Cmd+Z' : 'Ctrl+Y', click: edit('redo') },
         { type: 'separator' },
         { role: 'cut' },
         { role: 'copy' },
         { role: 'paste' },
-        { role: 'selectAll' }
+        { label: 'Select All', accelerator: 'CmdOrCtrl+A', click: edit('selectAll') }
       ]
     },
-    {
-      label: 'View',
-      submenu: [
-        { role: 'reload' },
-        { role: 'forceReload' },
-        { role: 'toggleDevTools' },
-        { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
-        { type: 'separator' },
-        { role: 'togglefullscreen' }
-      ]
-    },
-    {
-      label: 'Window',
-      submenu: [
-        { role: 'minimize' },
-        { role: 'zoom' },
-        ...(isMac
-          ? [{ type: 'separator' as const }, { role: 'front' as const }]
-          : [{ role: 'close' as const }])
-      ]
-    },
-    {
-      role: 'help',
-      submenu: [
-        {
-          label: 'Learn More',
-          click: () => shell.openExternal('https://github.com')
-        }
-      ]
-    }
+    { role: 'viewMenu' },
+    { role: 'windowMenu' }
   ]
-
   Menu.setApplicationMenu(Menu.buildFromTemplate(template))
 }

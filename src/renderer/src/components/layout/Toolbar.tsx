@@ -1,4 +1,4 @@
-import { Broadcast, DeviceMobile, GearSix, Monitor, MonitorPlay, Moon, PencilSimple, Presentation, Sun } from '@phosphor-icons/react'
+import { Broadcast, DeviceMobile, GearSix, MagnifyingGlass, Monitor, MonitorPlay, Moon, PencilSimple, Presentation, Sun } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import type { DisplayKind } from '../../api/display'
 import type { DecklinkControl } from '../../hooks/useDecklink'
@@ -83,6 +83,7 @@ export function Toolbar({ displays, remoteRunning, onToggleDisplay, decklink }: 
           <IconButton label="Điều khiển từ điện thoại" icon={<DeviceMobile size={18} />} onClick={() => openDialog('remote')} />
           {remoteRunning && <span className="pointer-events-none absolute right-1 top-1 h-2 w-2 rounded-full bg-green-500" />}
         </div>
+        <IconButton label="Tìm & thay thế (⌘F)" icon={<MagnifyingGlass size={18} />} onClick={() => openDialog('findReplace')} />
         <IconButton label="Cài đặt" icon={<GearSix size={18} />} onClick={() => openDialog('settings')} />
         <IconButton
           label={colorScheme === 'dark' ? 'Giao diện sáng' : 'Giao diện tối'}

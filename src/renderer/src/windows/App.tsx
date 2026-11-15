@@ -1,9 +1,12 @@
 import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels'
 import { BottomBin } from '../components/layout/BottomBin'
 import { LeftSidebar } from '../components/layout/LeftSidebar'
+import { FindReplaceDialog } from '../components/find/FindReplaceDialog'
 import { ShortcutsDialog } from '../components/layout/ShortcutsDialog'
 import { StatusBar } from '../components/layout/StatusBar'
+import { Toast } from '../components/ui/Toast'
 import { Toolbar } from '../components/layout/Toolbar'
+import { PptxImportDialog } from '../components/import/PptxImportDialog'
 import { SongRepoDialog } from '../components/library/SongRepoDialog'
 import { LivePanel } from '../components/live/LivePanel'
 import { SettingsDialog } from '../components/settings/SettingsDialog'
@@ -70,12 +73,15 @@ export function App() {
       </PanelGroup>
 
       <StatusBar />
+      <Toast />
 
       {(dialog === 'settings' || dialog === 'remote' || dialog === 'blackmagic') && (
         <SettingsDialog initialTab={dialog === 'settings' ? 'display' : dialog} remoteStatus={remoteStatus} decklink={decklink} onClose={close} />
       )}
       {dialog === 'songRepo' && <SongRepoDialog onClose={close} />}
+      {dialog === 'pptx' && <PptxImportDialog onClose={close} />}
       {dialog === 'shortcuts' && <ShortcutsDialog onClose={close} />}
+      {dialog === 'findReplace' && <FindReplaceDialog onClose={close} />}
     </div>
   )
 }

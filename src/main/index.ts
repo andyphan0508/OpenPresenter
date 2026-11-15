@@ -6,8 +6,10 @@ import { registerDisplayIpc } from "./ipc/displayIpc";
 import { registerFileIpc } from "./ipc/fileIpc";
 import { registerNetIpc } from "./ipc/netIpc";
 import { registerOcrIpc } from "./ipc/ocrIpc";
+import { registerPptxIpc } from "./ipc/pptxIpc";
 import { registerRemoteIpc } from "./ipc/remoteIpc";
 import { registerStorageIpc } from "./ipc/storageIpc";
+import { buildAppMenu } from "./menu";
 import {
   handleMediaProtocol,
   registerMediaScheme,
@@ -26,6 +28,7 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window),
   );
 
+  buildAppMenu();
   handleMediaProtocol();
   registerStorageIpc();
   registerDisplayIpc();
@@ -33,6 +36,7 @@ app.whenReady().then(() => {
   registerFileIpc();
   registerNetIpc();
   registerOcrIpc();
+  registerPptxIpc();
   registerRemoteIpc();
   registerDecklinkIpc();
 

@@ -10,7 +10,14 @@ const SHORTCUTS: [string, string][] = [
   ['F2', 'Xóa chữ (giữ nền)'],
   ['F3', 'Xóa nền / media'],
   ['F4', 'Xóa props (logo…)'],
-  ['F5', 'Xóa tin nhắn']
+  ['F5', 'Xóa tin nhắn'],
+  ['⌘  bấm slide', 'Chọn / bỏ chọn nhiều slide (không chiếu)'],
+  ['⇧  bấm slide', 'Chọn một dải slide'],
+  ['⌘A', 'Chọn tất cả slide của buổi nhóm'],
+  ['Delete', 'Xóa các slide đang chọn'],
+  ['Esc', 'Bỏ chọn (khi đang chọn nhiều slide)'],
+  ['⌘Z  /  ⇧⌘Z', 'Hoàn tác / Làm lại'],
+  ['⌘F', 'Tìm & thay thế']
 ]
 
 export function ShortcutsDialog({ onClose }: { onClose: () => void }) {

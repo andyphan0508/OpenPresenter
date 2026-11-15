@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { Check } from '@phosphor-icons/react'
+import type { MouseEvent, ReactNode } from 'react'
 import { sectionColor } from '../../constants/sections'
 import type { Slide, Theme } from '../../types'
 import { SlideView } from '../slides/SlideView'
@@ -9,15 +10,16 @@ interface SlideTileProps {
   index: number
   live?: boolean
   selected?: boolean
-  onClick?: () => void
+  checked?: boolean // part of a multi-selection
+  onClick?: (e: MouseEvent) => void
   onDoubleClick?: () => void
   actions?: ReactNode // hover actions (top-right)
 }
 
 // ProPresenter-style tile: thumbnail on top, colored group label bar underneath.
-export function SlideTile({ slide, themes, index, live, selected, onClick, onDoubleClick, actions }: SlideTileProps) {
+export function SlideTile({ slide, themes, index, live, selected, checked, onClick, onDoubleClick, actions }: SlideTileProps) {
   const color = slide.group ? sectionColor(slide.sectionType) : '#6b7280'
-  const ring = live ? 'ring-[3px] ring-live' : selected ? 'ring-2 ring-select' : 'ring-1 ring-line-strong hover:ring-fg-2'
+  const ring = live ? 'ring-[3px] ring-live' : checked ? 'ring-[3px] ring-select' : selected ? 'ring-2 ring-select' : 'ring-1 ring-line-strong hover:ring-fg-2'
   return (
     <div className={`group relative overflow-hidden rounded-md bg-surface transition-shadow duration-150 ${ring}`}>
       <button
@@ -26,6 +28,7 @@ export function SlideTile({ slide, themes, index, live, selected, onClick, onDou
         onDoubleClick={onDoubleClick}
         aria-label={`Slide ${index + 1}${slide.label ? `, ${slide.label}` : ''}${live ? ', đang chiếu' : ''}`}
         aria-current={live ? 'true' : undefined}
+        aria-pressed={checked}
         className="block w-full cursor-pointer text-left"
       >
         <SlideView slide={slide} themes={themes} />
@@ -35,6 +38,11 @@ export function SlideTile({ slide, themes, index, live, selected, onClick, onDou
           {live && <span className="ml-auto rounded bg-black/30 px-1 font-bold tracking-wide">LIVE</span>}
         </span>
       </button>
+      {checked && (
+        <span aria-hidden className="absolute left-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-select text-white shadow">
+          <Check size={12} weight="bold" />
+        </span>
+      )}
       {actions && <div className="absolute right-1 top-1 hidden gap-0.5 rounded-md bg-black/60 p-0.5 group-hover:flex">{actions}</div>}
     </div>
   )

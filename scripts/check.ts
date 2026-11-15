@@ -16,6 +16,9 @@ import { keyBackground } from '../src/renderer/src/helpers/keyer'
 import { splitSlides } from '../src/renderer/src/helpers/image'
 import { fourCC } from '../src/main/services/decklinkService'
 import { useStore } from '../src/renderer/src/store'
+import { commitStep, redo, resetHistory, startHistory, undo } from '../src/renderer/src/store/history'
+import { checkEditing } from './checks/editing'
+import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
 // ── OCR text → slides: blank lines (even with spaces / CRLF) split, empty chunks dropped
@@ -121,6 +124,35 @@ store.clear('all')
 assert.equal(live(), null)
 store.deleteGroup(presId, keyOf('A'))
 assert.deepEqual(titles(), ['B'])
+
+// ── Undo/redo: document edits only, quick edits merge, bulk actions are their own step
+{
+  startHistory()
+  resetHistory()
+  const id = useStore.getState().createPresentation('Gốc')
+  const name = () => useStore.getState().presentations.find((p) => p.id === id)?.name
+  commitStep()
+  useStore.getState().renamePresentation(id, 'G')
+  useStore.getState().renamePresentation(id, 'Gõ') // typing: merges with the line above
+  useStore.getState().setRightTab('timers') // UI state: not an undo step
+  assert.equal(name(), 'Gõ')
+  assert.ok(undo())
+  assert.equal(name(), 'Gốc')
+  assert.equal(useStore.getState().rightTab, 'timers') // undo leaves UI state alone
+  assert.ok(redo())
+  assert.equal(name(), 'Gõ')
+  commitStep()
+  useStore.getState().renamePresentation(id, 'Mới')
+  undo()
+  assert.equal(name(), 'Gõ') // a committed step undoes on its own
+  undo()
+  undo()
+  assert.equal(name(), undefined) // back before the presentation existed
+  assert.ok(!undo())
+  resetHistory()
+}
+
+checkEditing()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode
 assert.equal(fourCC('BGRA'), 0x42475241)
@@ -231,4 +263,4 @@ assert.equal(keyBackground('bogus'), undefined)
   })().catch((e) => { console.error(e); process.exit(1) })
 }
 
-console.log('check: ok')
+checkPptx().then(() => console.log('check: ok'), (e) => { console.error(e); process.exit(1) })

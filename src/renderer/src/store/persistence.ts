@@ -1,6 +1,7 @@
 import { loadAppData, saveAppData } from '../api/storage'
 import { DEFAULT_APP_SETTINGS, DEFAULT_THEMES } from '../constants/defaults'
 import { migrateSong } from '../helpers/songFactory'
+import { startHistory } from './history'
 import { useStore, type AppState } from './index'
 
 // Only documents and preferences are saved; live/UI state starts fresh each launch.
@@ -57,6 +58,7 @@ function save(): void {
 // Debounced autosave on document changes, plus a final flush when the window closes.
 export async function setupAutosave(): Promise<void> {
   await loadState()
+  startHistory()
   useStore.subscribe((state, prev) => {
     if (PERSISTED.every((k) => state[k] === prev[k])) return
     if (timer) clearTimeout(timer)

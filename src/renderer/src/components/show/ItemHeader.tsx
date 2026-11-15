@@ -1,7 +1,9 @@
-import { ArrowDown, ArrowUp, BookOpenText, MusicNotes, Repeat, Square, TextT, Trash } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, BookOpenText, MusicNotes, Repeat, Square, TextAlignLeft, TextT, Trash } from '@phosphor-icons/react'
+import { useState } from 'react'
 import type { ServiceItem } from '../../helpers/serviceItems'
 import { useStore } from '../../store'
 import { IconButton } from '../ui/IconButton'
+import { ReflowDialog } from './ReflowDialog'
 
 const AUTO_OPTIONS = [0, 5, 8, 10, 15, 20, 30, 60]
 
@@ -19,6 +21,7 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
   const group = item.group
   const themeId = item.slides[0]?.themeId ?? ''
   const auto = group?.autoAdvance
+  const [reflow, setReflow] = useState(false)
 
   return (
     <div className="sticky top-0 z-10 flex h-9 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur">
@@ -76,9 +79,11 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
         </>
       )}
 
+      <IconButton size="sm" label="Sửa dạng văn bản (Reflow)" icon={<TextAlignLeft size={13} />} onClick={() => setReflow(true)} />
       <IconButton size="sm" label="Chuyển lên" icon={<ArrowUp size={13} />} disabled={isFirst} onClick={() => moveGroup(presId, item.key, -1)} />
       <IconButton size="sm" label="Chuyển xuống" icon={<ArrowDown size={13} />} disabled={isLast} onClick={() => moveGroup(presId, item.key, 1)} />
       <IconButton size="sm" tone="danger" label="Bỏ khỏi chương trình" icon={<Trash size={13} />} onClick={() => deleteGroup(presId, item.key)} />
+      {reflow && <ReflowDialog presId={presId} item={item} onClose={() => setReflow(false)} />}
     </div>
   )
 }

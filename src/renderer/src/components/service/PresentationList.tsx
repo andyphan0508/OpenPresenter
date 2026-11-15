@@ -1,4 +1,4 @@
-import { CalendarBlank, CloudArrowDown, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { CalendarBlank, CloudArrowDown, FilePpt, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { IconButton } from '../ui/IconButton'
@@ -30,6 +30,7 @@ export function PresentationList() {
   const [creating, setCreating] = useState(false)
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
+  const openDialog = useStore((s) => s.openDialog)
 
   const defaultName = () => `Chúa Nhật ${new Date().toLocaleDateString('vi-VN')}`
 
@@ -39,6 +40,7 @@ export function PresentationList() {
         <h3 className="panel-title">Buổi nhóm</h3>
         <span className="flex gap-0.5">
           <IconButton size="sm" label="Tải chương trình tuần từ dashboard" icon={<CloudArrowDown size={14} />} onClick={() => setSyncing(true)} />
+          <IconButton size="sm" label="Nhập PowerPoint (.pptx)" icon={<FilePpt size={14} />} onClick={() => openDialog('pptx')} />
           <IconButton size="sm" label="Tạo chương trình mới" icon={<Plus size={14} />} onClick={() => setCreating(true)} />
         </span>
       </div>
