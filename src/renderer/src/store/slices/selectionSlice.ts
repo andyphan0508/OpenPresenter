@@ -11,6 +11,7 @@ export interface SelectionSlice {
   selectedSlideIds: string[]
   selectionAnchor: string | null
   toast: Toast | null
+  slideJump: string // digits typed for "number + Enter" slide jump ('' = closed)
 
   toggleSlideSelection: (id: string) => void
   selectSlideRange: (ids: string[], id: string) => void // ids = slides in display order
@@ -18,12 +19,14 @@ export interface SelectionSlice {
   clearSlideSelection: () => void
   showToast: (text: string, undoable?: boolean) => void
   dismissToast: () => void
+  setSlideJump: (digits: string) => void
 }
 
 export const createSelectionSlice: SliceCreator<SelectionSlice> = (set, get) => ({
   selectedSlideIds: [],
   selectionAnchor: null,
   toast: null,
+  slideJump: '',
 
   toggleSlideSelection: (id) =>
     set((s) => ({
@@ -43,5 +46,6 @@ export const createSelectionSlice: SliceCreator<SelectionSlice> = (set, get) => 
   clearSlideSelection: () => set({ selectedSlideIds: [], selectionAnchor: null }),
 
   showToast: (text, undoable) => set({ toast: { id: Date.now(), text, undoable } }),
-  dismissToast: () => set({ toast: null })
+  dismissToast: () => set({ toast: null }),
+  setSlideJump: (slideJump) => set({ slideJump })
 })

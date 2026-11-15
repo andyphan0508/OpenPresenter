@@ -65,6 +65,7 @@ export interface Slide {
   sectionType?: SongSection
   translation?: string // second language, rendered under the main text
   themeId?: string // when set, the theme styles text block 0 + background
+  hotKey?: string // a–z: press in Show mode to jump here (ProPresenter 6 hot keys)
 }
 
 export interface Presentation {

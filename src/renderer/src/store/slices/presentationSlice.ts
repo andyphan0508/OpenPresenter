@@ -3,6 +3,7 @@ import { DEFAULT_TEXT_BLOCK } from '../../constants/defaults'
 import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedItem } from '../../helpers/program'
 import { moveItem, removeItem, serviceItems } from '../../helpers/serviceItems'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
+import { withHotKey } from '../../helpers/hotKeys'
 import { detachTheme } from '../../helpers/theme'
 import type { Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
 import type { AppState, SliceCreator } from '../types'
@@ -27,6 +28,7 @@ export interface PresentationSlice {
   updateSlides: (presId: string, slideIds: string[], fn: (slide: Slide) => Slide) => void
   deleteSlides: (presId: string, slideIds: string[]) => void
   replaceItemSlides: (presId: string, itemKey: string, slides: Slide[]) => void // reflow editor
+  setSlideHotKey: (presId: string, slideId: string, key: string | undefined) => void
   duplicateSlide: (presId: string, slideId: string) => void
   detachSlideTheme: (presId: string, slideId: string) => void
 
@@ -115,6 +117,8 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
       const keep = (id: string | null) => (id && !ids.has(id) ? id : null)
       return { ...next, currentSlideId: keep(s.currentSlideId), liveSlideId: keep(s.liveSlideId), selectedSlideIds: [] }
     }),
+
+  setSlideHotKey: (presId, slideId, key) => set((s) => withSlides(s, presId, (slides) => withHotKey(slides, slideId, key))),
 
   replaceItemSlides: (presId, itemKey, next) =>
     set((s) => {

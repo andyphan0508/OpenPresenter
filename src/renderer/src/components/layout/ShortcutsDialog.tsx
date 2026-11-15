@@ -12,6 +12,8 @@ const SHORTCUTS: [string, string][] = [
   ['F4', 'Xóa props (logo…)'],
   ['F5', 'Xóa tin nhắn'],
   ['F6', 'Logo (toàn màn hình, chọn trong Cài đặt)'],
+  ['A … Z', 'Chiếu slide gắn phím đó (trong bài đang chiếu)'],
+  ['Số  Enter', 'Chiếu slide số đó (vd 1 2 Enter → slide 12)'],
   ['⌘  bấm slide', 'Chọn / bỏ chọn nhiều slide (không chiếu)'],
   ['⇧  bấm slide', 'Chọn một dải slide'],
   ['⌘A', 'Chọn tất cả slide của buổi nhóm'],

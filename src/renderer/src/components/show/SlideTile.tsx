@@ -26,7 +26,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
         type="button"
         onClick={onClick}
         onDoubleClick={onDoubleClick}
-        aria-label={`Slide ${index + 1}${slide.label ? `, ${slide.label}` : ''}${live ? ', đang chiếu' : ''}`}
+        aria-label={`Slide ${index + 1}${slide.label ? `, ${slide.label}` : ''}${slide.hotKey ? `, phím ${slide.hotKey.toUpperCase()}` : ''}${live ? ', đang chiếu' : ''}`}
         aria-current={live ? 'true' : undefined}
         aria-pressed={checked}
         className="block w-full cursor-pointer text-left"
@@ -35,7 +35,12 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
         <span className="flex h-6 items-center gap-1.5 px-2 text-2xs font-medium text-white" style={{ backgroundColor: color }}>
           <span className="font-mono opacity-80">{index + 1}</span>
           <span className="truncate">{slide.label ?? ''}</span>
-          {live && <span className="ml-auto rounded bg-black/30 px-1 font-bold tracking-wide">LIVE</span>}
+          {slide.hotKey && (
+            <kbd title={`Phím tắt ${slide.hotKey.toUpperCase()}`} className="ml-auto rounded bg-black/35 px-1 font-mono font-bold uppercase">
+              {slide.hotKey}
+            </kbd>
+          )}
+          {live && <span className={`${slide.hotKey ? '' : 'ml-auto '}rounded bg-black/30 px-1 font-bold tracking-wide`}>LIVE</span>}
         </span>
       </button>
       {checked && (

@@ -2,6 +2,7 @@ import { FindReplaceDialog } from '../components/find/FindReplaceDialog'
 import { ShortcutsDialog } from '../components/layout/ShortcutsDialog'
 import { StatusBar } from '../components/layout/StatusBar'
 import { Toast } from '../components/ui/Toast'
+import { SlideJumpOverlay } from '../components/show/SlideJumpOverlay'
 import { Pro6Layout } from '../components/layout/Pro6Layout'
 import { Pro6Toolbar } from '../components/layout/Pro6Toolbar'
 import { Pro7Layout } from '../components/layout/Pro7Layout'
@@ -47,6 +48,7 @@ export function App() {
 
       <StatusBar />
       <Toast />
+      <SlideJumpOverlay />
 
       {(dialog === 'settings' || dialog === 'remote' || dialog === 'blackmagic') && (
         <SettingsDialog initialTab={dialog === 'settings' ? 'display' : dialog} remoteStatus={remoteStatus} decklink={decklink} onClose={close} />

@@ -7,6 +7,7 @@ import { commitStep } from '../../store/history'
 import type { Slide, SlideTransition } from '../../types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
+import { HotKeySelect } from './HotKeySelect'
 
 const TRANSITIONS: { id: SlideTransition; label: string }[] = [
   { id: 'none', label: 'Cắt' },
@@ -22,6 +23,7 @@ export function BulkBar({ presId }: { presId: string }) {
   const ids = useStore((s) => s.selectedSlideIds)
   const themes = useStore((s) => s.themes)
   const media = useStore((s) => s.media)
+  const single = useStore((s) => (s.selectedSlideIds.length === 1 ? s.presentations.find((p) => p.id === presId)?.slides.find((x) => x.id === s.selectedSlideIds[0]) : undefined))
   const { updateSlides, deleteSlides, clearSlideSelection, showToast } = useStore.getState()
   const [label, setLabel] = useState('')
   if (!ids.length) return null
@@ -121,6 +123,8 @@ export function BulkBar({ presId }: { presId: string }) {
         </datalist>
         <Button size="sm" type="submit">Đặt nhãn</Button>
       </form>
+
+      {single && <HotKeySelect presId={presId} slide={single} className="h-7 w-auto py-0 text-xs" />}
 
       <div className="flex items-center gap-1">
         <Button size="sm" variant="danger" icon={<Trash size={13} />} onClick={remove}>

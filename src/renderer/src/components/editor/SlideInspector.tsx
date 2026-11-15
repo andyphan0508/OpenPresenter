@@ -1,5 +1,6 @@
 import { useStore } from '../../store'
 import type { Slide, SlideTransition } from '../../types'
+import { HotKeySelect } from '../show/HotKeySelect'
 import { Field } from '../ui/Field'
 import { Tabs } from '../ui/Tabs'
 
@@ -16,6 +17,9 @@ export function SlideInspector({ presId, slide }: { presId: string; slide: Slide
     <div className="space-y-4">
       <Field label="Nhãn slide" hint="Hiện trên thanh màu dưới ô slide và màn hình sân khấu.">
         {(id) => <input id={id} value={slide.label ?? ''} onChange={(e) => updateSlide(presId, slide.id, { label: e.target.value || undefined })} className="input" />}
+      </Field>
+      <Field label="Phím tắt (A–Z)" hint="Ở chế độ Trình chiếu, bấm phím này để chiếu ngay slide (trong bài đang chiếu).">
+        {(id) => <HotKeySelect id={id} presId={presId} slide={slide} />}
       </Field>
       <div>
         <span className="label">Chuyển cảnh</span>
