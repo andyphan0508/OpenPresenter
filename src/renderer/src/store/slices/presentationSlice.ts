@@ -4,6 +4,7 @@ import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedIt
 import { moveItem, removeItem, serviceItems } from '../../helpers/serviceItems'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
 import { labelHotKeys, withHotKey } from '../../helpers/hotKeys'
+import { nextSunday, serviceName } from '../../helpers/serviceDates'
 import { detachTheme } from '../../helpers/theme'
 import type { Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
 import type { AppState, SliceCreator } from '../types'
@@ -16,6 +17,7 @@ export interface PresentationSlice {
 
   createPresentation: (name: string) => string
   deletePresentation: (id: string) => void
+  duplicatePresentation: (id: string) => string
   renamePresentation: (id: string, name: string) => void
   setCurrentPresentation: (id: string | null) => void
   setCurrentSlide: (slideId: string | null) => void
@@ -80,6 +82,28 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
       ...(s.livePresentationId === id ? { liveSlideId: null, livePresentationId: null } : {})
     })),
 
+  duplicatePresentation: (id) => {
+    const src = get().presentations.find((p) => p.id === id)
+    if (!src) return id
+    const groupIds = new Map<string, string>()
+    const slides = src.slides.map((sl) => {
+      const copy = duplicateSlide(sl)
+      if (!sl.group) return copy
+      if (!groupIds.has(sl.group.id)) groupIds.set(sl.group.id, uuidv4())
+      const { programItem: _drop, ...group } = sl.group
+      return { ...copy, group: { ...group, id: groupIds.get(sl.group.id)! } }
+    })
+    const { program: _p, ...rest } = src
+    const names = get().presentations.map((p) => p.name)
+    const dated = serviceName(nextSunday(new Date()))
+    const pres: Presentation = {
+      ...rest, id: uuidv4(), slides, name: names.includes(dated) ? `${src.name} (bản sao)` : dated, createdAt: now(), updatedAt: now()
+    }
+    set((s) => ({ presentations: [...s.presentations, pres] }))
+    get().setCurrentPresentation(pres.id)
+    return pres.id
+  },
+
   renamePresentation: (id, name) =>
     set((s) => ({ presentations: s.presentations.map((p) => (p.id === id ? { ...p, name, updatedAt: now() } : p)) })),
 
@@ -105,7 +129,13 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
   deleteSlide: (presId, slideId) =>
     set((s) => {
       const next = withSlides(s, presId, (slides) => slides.filter((sl) => sl.id !== slideId))
-      return { ...next, currentSlideId: s.currentSlideId === slideId ? null : s.currentSlideId }
+      const wasLive = s.liveSlideId === slideId
+      return {
+        ...next,
+        currentSlideId: s.currentSlideId === slideId ? null : s.currentSlideId,
+        selectedSlideIds: s.selectedSlideIds.filter((id) => id !== slideId),
+        ...(wasLive ? { liveSlideId: null, livePresentationId: null } : {})
+      }
     }),
 
   updateSlides: (presId, slideIds, fn) => {

@@ -1,15 +1,17 @@
 import { CloudArrowDown, FileText, FilePpt, MagnifyingGlass, MusicNotes, Plus, UploadSimple } from '@phosphor-icons/react'
-import { useMemo, useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 import { sectionColor } from '../../constants/sections'
 import { NEW_SONG_TEMPLATE } from '../../constants/songSyntax'
 import { OTHER_SONGBOOK, SONGBOOKS } from '../../constants/songbooks'
 import { songMatches, songRefLabel } from '../../helpers/songSearch'
+import { addToService } from '../../hooks/addToService'
 import { useSongImport } from '../../hooks/useSongImport'
 import { useStore } from '../../store'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { Menu } from '../ui/Menu'
 
+const MAX_ROWS = 300
 const FILTERS = ['all', ...SONGBOOKS.map((b) => b.name), OTHER_SONGBOOK] as const
 
 function inBook(books: string[], filter: string) {
@@ -22,19 +24,26 @@ function inBook(books: string[], filter: string) {
 export function LibrarySidebar() {
   const songs = useStore((s) => s.songs)
   const selectedSongId = useStore((s) => s.selectedSongId)
-  const currentPresentationId = useStore((s) => s.currentPresentationId)
   const { selectSong, importSongMarkdown, setMode, addSongToService, openDialog } = useStore.getState()
   const { importOpenLyrics, importMarkdown } = useSongImport()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all')
 
+  const deferredQuery = useDeferredValue(query)
+
+  // Sort once per library change; per-row derived data is precomputed here too.
+  const sorted = useMemo(() => {
+    const collator = new Intl.Collator('vi')
+    return [...songs]
+      .sort((a, b) => collator.compare(a.title, b.title))
+      .map((song) => ({ song, ref: songRefLabel(song), types: [...new Set(song.slides.map((s) => s.sectionType))] }))
+  }, [songs])
+
   const visible = useMemo(
-    () =>
-      songs
-        .filter((s) => inBook(s.songbooks.map((b) => b.book), filter) && songMatches(s, query))
-        .sort((a, b) => a.title.localeCompare(b.title, 'vi')),
-    [songs, filter, query]
+    () => sorted.filter((r) => inBook(r.song.songbooks.map((b) => b.book), filter) && songMatches(r.song, deferredQuery)),
+    [sorted, filter, deferredQuery]
   )
+  const shown = visible.length > MAX_ROWS ? visible.slice(0, MAX_ROWS) : visible
 
   const newSong = () => {
     selectSong(importSongMarkdown(NEW_SONG_TEMPLATE))
@@ -94,22 +103,22 @@ export function LibrarySidebar() {
         </div>
       </div>
 
-      <div className="px-3 pb-1 text-2xs text-muted">{visible.length} bài</div>
+      <div className="px-3 pb-1 text-2xs text-muted">
+        {shown.length < visible.length ? `Hiển thị ${shown.length}/${visible.length} — gõ để lọc thêm` : `${visible.length} bài`}
+      </div>
       <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2" aria-label="Danh sách bài hát">
         {visible.length === 0 && (
           <li>
             <EmptyState icon={<MusicNotes size={28} />} title="Không tìm thấy bài hát" hint="Thử bỏ dấu hoặc tìm theo số bài, ví dụ “tc 12”." />
           </li>
         )}
-        {visible.map((song) => {
-          const ref = songRefLabel(song)
-          const types = [...new Set(song.slides.map((s) => s.sectionType))]
+        {shown.map(({ song, ref, types }) => {
           return (
             <li key={song.id}>
               <button
                 type="button"
                 onClick={() => selectSong(song.id)}
-                onDoubleClick={() => currentPresentationId && addSongToService(currentPresentationId, song)}
+                onDoubleClick={() => addToService(song.title, (id) => addSongToService(id, song))}
                 title="Bấm đúp để thêm vào chương trình"
                 className={`w-full rounded-md px-2.5 py-2 text-left cursor-pointer ${
                   song.id === selectedSongId ? 'bg-select/15' : 'hover:bg-raised'

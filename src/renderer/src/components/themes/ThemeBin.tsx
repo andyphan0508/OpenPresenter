@@ -9,6 +9,7 @@ import { SlideView } from '../slides/SlideView'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import { ThemeEditorDialog } from './ThemeEditorDialog'
+import { commitStep } from '../../store/history'
 
 // Theme bin: preview each theme, apply it to the selected service item, edit/duplicate.
 export function ThemeBin() {
@@ -54,7 +55,7 @@ export function ThemeBin() {
               <div className="absolute right-1 top-1 hidden gap-0.5 rounded bg-black/60 group-hover:flex">
                 <IconButton size="sm" label="Sửa theme" icon={<PencilSimple size={12} />} className="text-white hover:bg-white/20" onClick={() => setEditingId(t.id)} />
                 <IconButton size="sm" label="Nhân bản theme" icon={<Copy size={12} />} className="text-white hover:bg-white/20" onClick={() => setEditingId(duplicateTheme(t.id))} />
-                {!builtIn && <IconButton size="sm" tone="danger" label="Xóa theme" icon={<Trash size={12} />} className="text-white" onClick={() => deleteTheme(t.id)} />}
+                {!builtIn && <IconButton size="sm" tone="danger" label="Xóa theme" icon={<Trash size={12} />} className="text-white" onClick={() => { commitStep(); deleteTheme(t.id); useStore.getState().showToast(`Đã xóa theme “${t.name}”`, true) }} />}
               </div>
             </li>
           )

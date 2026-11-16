@@ -38,12 +38,32 @@ export const commitStep = () => {
   breakNext = true
 }
 
+// Documents changed under the selection: keep what still exists, open a service that came back
+// (undo of a delete, redo of a duplicate), and never leave the output pointing at a slide that is gone.
+function reconcile(prev: AppState, doc: Doc): Partial<AppState> {
+  const s = useStore.getState()
+  const had = new Set(prev.presentations.map((p) => p.id))
+  const back = doc.presentations.find((p) => !had.has(p.id))
+  const exists = (id: string | null) => !!id && doc.presentations.some((p) => p.id === id)
+  const current = back?.id ?? (exists(s.currentPresentationId) ? s.currentPresentationId : (doc.presentations[0]?.id ?? null))
+  const slides = doc.presentations.find((p) => p.id === current)?.slides ?? []
+  const liveOk = !!s.liveSlideId && doc.presentations.some((p) => p.slides.some((x) => x.id === s.liveSlideId))
+  return {
+    currentPresentationId: current,
+    currentSlideId: slides.some((x) => x.id === s.currentSlideId) ? s.currentSlideId : (slides[0]?.id ?? null),
+    selectedSlideIds: s.selectedSlideIds.filter((id) => slides.some((x) => x.id === id)),
+    ...(liveOk ? {} : { liveSlideId: null, livePresentationId: null })
+  }
+}
+
 function restore(from: Doc[], to: Doc[]): boolean {
   const doc = from.pop()
   if (!doc) return false
-  to.push(pick(useStore.getState()))
+  const prev = useStore.getState()
+  to.push(pick(prev))
   restoring = true
   useStore.setState(doc)
+  useStore.setState(reconcile(prev, doc))
   restoring = false
   breakNext = true
   return true

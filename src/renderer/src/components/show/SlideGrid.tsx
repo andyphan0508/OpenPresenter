@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { isContiguous, serviceItems, shownItems } from '../../helpers/serviceItems'
 import { useCurrentPresentation } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
+import { commitStep } from '../../store/history'
 import { EmptyState } from '../ui/EmptyState'
 import { IconButton } from '../ui/IconButton'
 import { BulkBar } from './BulkBar'
@@ -39,7 +40,7 @@ export function SlideGrid() {
   let index = 0
 
   return (
-    <div ref={scrollRef} className="h-full overflow-y-auto bg-app px-4 pb-6">
+    <div ref={scrollRef} className="h-full overflow-y-auto bg-app px-3 pb-6">
       {items.length === 0 && (
         <EmptyState
           icon={<Plus size={36} />}
@@ -48,9 +49,9 @@ export function SlideGrid() {
         />
       )}
       {items.map((item, i) => (
-        <section key={item.key} id={`item-${item.key}`} className="pt-3">
+        <section key={item.key} id={`item-${item.key}`} className="pt-2">
           <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} />
-          <div className="grid gap-3 pt-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}>
+          <div className="grid gap-2.5 pt-2.5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}>
             {item.slides.map((slide) => {
               const n = index++
               return (
@@ -75,7 +76,20 @@ export function SlideGrid() {
                     actions={
                       <>
                         <IconButton size="sm" label="Nhân bản slide" icon={<Copy size={12} />} className="text-white hover:bg-white/20" onClick={() => duplicateSlide(pres.id, slide.id)} />
-                        <IconButton size="sm" tone="danger" label="Xóa slide" icon={<Trash size={12} />} className="text-white" onClick={() => deleteSlide(pres.id, slide.id)} />
+                        {slide.id !== liveSlideId && (
+                          <IconButton
+                            size="sm"
+                            tone="danger"
+                            label="Xóa slide"
+                            icon={<Trash size={12} />}
+                            className="text-white"
+                            onClick={() => {
+                              commitStep()
+                              deleteSlide(pres.id, slide.id)
+                              useStore.getState().showToast('Đã xóa slide', true)
+                            }}
+                          />
+                        )}
                       </>
                     }
                   />

@@ -18,6 +18,7 @@ interface ItemHeaderProps {
 // Header above each service item in the grid: title, theme, auto-advance, reorder, remove.
 export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
   const themes = useStore((s) => s.themes)
+  const isLive = useStore((s) => !!s.liveSlideId && item.slides.some((sl) => sl.id === s.liveSlideId))
   const { setGroupTheme, updateGroup, moveGroup, deleteGroup } = useStore.getState()
   const group = item.group
   const themeId = item.slides[0]?.themeId ?? ''
@@ -25,7 +26,7 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
   const [reflow, setReflow] = useState(false)
 
   return (
-    <div className="sticky top-0 z-10 flex h-9 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur">
+    <div className="sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur">
       <span className="text-muted">
         {group?.kind === 'bible' ? <BookOpenText size={15} /> : group?.kind === 'text' ? <TextT size={15} /> : group ? <MusicNotes size={15} /> : <Square size={15} />}
       </span>
@@ -94,7 +95,18 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
       <IconButton size="sm" label="Sửa dạng văn bản (Reflow)" icon={<TextAlignLeft size={13} />} onClick={() => setReflow(true)} />
       <IconButton size="sm" label="Chuyển lên" icon={<ArrowUp size={13} />} disabled={isFirst} onClick={() => moveGroup(presId, item.key, -1)} />
       <IconButton size="sm" label="Chuyển xuống" icon={<ArrowDown size={13} />} disabled={isLast} onClick={() => moveGroup(presId, item.key, 1)} />
-      <IconButton size="sm" tone="danger" label="Bỏ khỏi chương trình" icon={<Trash size={13} />} onClick={() => deleteGroup(presId, item.key)} />
+      <IconButton
+        size="sm"
+        tone="danger"
+        label={isLive ? 'Đang chiếu — xóa màn hình (F1) trước khi bỏ mục này' : 'Bỏ khỏi chương trình'}
+        icon={<Trash size={13} />}
+        disabled={isLive}
+        onClick={() => {
+          commitStep()
+          deleteGroup(presId, item.key)
+          useStore.getState().showToast(`Đã bỏ “${group?.title ?? 'Slide'}” khỏi chương trình`, true)
+        }}
+      />
       {reflow && <ReflowDialog presId={presId} item={item} onClose={() => setReflow(false)} />}
     </div>
   )

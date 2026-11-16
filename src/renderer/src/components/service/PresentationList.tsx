@@ -1,6 +1,8 @@
-import { CalendarBlank, CloudArrowDown, FilePpt, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
+import { CalendarBlank, CloudArrowDown, Copy, FilePpt, PencilSimple, Plus, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
+import { nextSunday, serviceName } from '../../helpers/serviceDates'
 import { useStore } from '../../store'
+import { commitStep } from '../../store/history'
 import { IconButton } from '../ui/IconButton'
 import { ProgramSyncDialog } from './ProgramSyncDialog'
 
@@ -26,17 +28,19 @@ function NameInput({ initial, onDone }: { initial: string; onDone: (name: string
 export function PresentationList() {
   const presentations = useStore((s) => s.presentations)
   const currentId = useStore((s) => s.currentPresentationId)
-  const { createPresentation, setCurrentPresentation, renamePresentation, deletePresentation } = useStore.getState()
+  const { createPresentation, setCurrentPresentation, renamePresentation, deletePresentation, duplicatePresentation } = useStore.getState()
   const [creating, setCreating] = useState(false)
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const openDialog = useStore((s) => s.openDialog)
+  const liveId = useStore((s) => s.livePresentationId)
+  const sorted = [...presentations].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
-  const defaultName = () => `Chúa Nhật ${new Date().toLocaleDateString('vi-VN')}`
+  const defaultName = () => serviceName(nextSunday(new Date()))
 
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between px-3 pb-1 pt-2">
+      <div className="panel-head justify-between">
         <h3 className="panel-title">Buổi nhóm</h3>
         <span className="flex gap-0.5">
           <IconButton size="sm" label="Tải chương trình tuần từ dashboard" icon={<CloudArrowDown size={14} />} onClick={() => setSyncing(true)} />
@@ -68,7 +72,7 @@ export function PresentationList() {
             </button>
           </li>
         )}
-        {presentations.map((p) => (
+        {sorted.map((p) => (
           <li key={p.id} className="group">
             {renamingId === p.id ? (
               <div className="px-1.5 py-1">
@@ -82,7 +86,7 @@ export function PresentationList() {
               </div>
             ) : (
               <div
-                className={`flex h-8 items-center gap-2 rounded-md px-2 text-[13px] ${
+                className={`flex h-10 items-center gap-2 rounded-md px-2 text-[13px] ${
                   p.id === currentId ? 'bg-select/15 text-fg' : 'text-fg-2 hover:bg-raised'
                 }`}
               >
@@ -93,18 +97,40 @@ export function PresentationList() {
                   className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
                 >
                   <CalendarBlank size={14} className="flex-shrink-0 text-muted" />
-                  <span className="truncate">{p.name}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate">{p.name}</span>
+                    {/* Creation date — skipped when the name already carries it ("Chúa Nhật 15/11/2026"). */}
+                    {!p.name.includes(new Date(p.createdAt).toLocaleDateString('vi-VN')) && (
+                      <span className="block text-2xs text-muted">Tạo {new Date(p.createdAt).toLocaleDateString('vi-VN')}</span>
+                    )}
+                  </span>
                 </button>
                 <span className="text-2xs text-muted group-hover:hidden">{p.slides.length}</span>
                 <span className="hidden gap-0.5 group-hover:flex">
                   <IconButton size="sm" label="Đổi tên" icon={<PencilSimple size={12} />} onClick={() => setRenamingId(p.id)} />
                   <IconButton
                     size="sm"
-                    tone="danger"
-                    label="Xóa chương trình"
-                    icon={<Trash size={12} />}
-                    onClick={() => confirm(`Xóa "${p.name}"? Không thể hoàn tác.`) && deletePresentation(p.id)}
+                    label="Nhân bản buổi nhóm"
+                    icon={<Copy size={12} />}
+                    onClick={() => {
+                      commitStep()
+                      duplicatePresentation(p.id)
+                      useStore.getState().showToast(`Đã nhân bản “${p.name}”`, true)
+                    }}
                   />
+                  {p.id !== liveId && (
+                    <IconButton
+                      size="sm"
+                      tone="danger"
+                      label="Xóa chương trình"
+                      icon={<Trash size={12} />}
+                      onClick={() => {
+                        commitStep()
+                        deletePresentation(p.id)
+                        useStore.getState().showToast(`Đã xóa buổi nhóm “${p.name}”`, true)
+                      }}
+                    />
+                  )}
                 </span>
               </div>
             )}

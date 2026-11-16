@@ -19,7 +19,7 @@ export function PreviewPanel({ payload, outputOpen }: { payload: OutputPayload; 
 
   return (
     <div className="border-b border-line">
-      <div className="flex h-9 items-center justify-between px-3">
+      <div className="panel-head justify-between">
         <h2 className="panel-title">Màn hình khán phòng</h2>
         <span className={`flex items-center gap-1.5 text-2xs font-semibold ${outputOpen ? 'text-live' : 'text-muted'}`}>
           <span className={`h-1.5 w-1.5 rounded-full ${outputOpen ? 'bg-live' : 'bg-faint'}`} />

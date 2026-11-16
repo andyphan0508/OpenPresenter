@@ -3,6 +3,7 @@ import { useStore } from '../../store'
 import type { Message } from '../../types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
+import { commitStep } from '../../store/history'
 
 const TARGETS: { id: Message['target']; label: string }[] = [
   { id: 'audience', label: 'Khán phòng' },
@@ -39,7 +40,7 @@ export function MessagesTab() {
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
-              <IconButton size="sm" tone="danger" label="Xóa tin nhắn" icon={<Trash size={13} />} onClick={() => deleteMessage(m.id)} />
+              <IconButton size="sm" tone="danger" label="Xóa tin nhắn" icon={<Trash size={13} />} onClick={() => { commitStep(); deleteMessage(m.id); useStore.getState().showToast('Đã xóa tin nhắn', true) }} />
             </div>
             <Button size="sm" variant={live ? 'live' : 'secondary'} className="w-full" onClick={() => setActiveMessage(live ? null : m.id)}>
               {live ? 'Đang hiện — bấm để ẩn (F5)' : 'Hiện tin nhắn'}

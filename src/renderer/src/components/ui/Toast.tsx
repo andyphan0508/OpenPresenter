@@ -21,7 +21,7 @@ export function Toast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-12 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-line-strong bg-raised px-4 py-2 text-[13px] text-fg shadow-2xl"
+      className="op-toast-in fixed bottom-12 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg border border-line-strong bg-raised px-4 py-2 text-[13px] text-fg shadow-2xl"
     >
       <span>{toast.text}</span>
       {toast.undoable && (

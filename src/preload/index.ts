@@ -29,7 +29,8 @@ const api = {
   },
   storage: {
     load: (): Promise<string | null> => ipcRenderer.invoke('storage:load'),
-    save: (json: string): boolean => ipcRenderer.sendSync('storage:save', json)
+    save: (json: string): boolean => ipcRenderer.sendSync('storage:save', json),
+    saveAsync: (json: string): Promise<boolean> => ipcRenderer.invoke('storage:save-async', json)
   },
   bible: {
     chapterCounts: (version: string): Promise<Record<string, number>> => ipcRenderer.invoke('bible:chapter-counts', version),

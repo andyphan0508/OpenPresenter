@@ -17,9 +17,11 @@ import { splitSlides } from '../src/renderer/src/helpers/image'
 import { fourCC } from '../src/main/services/decklinkService'
 import { useStore } from '../src/renderer/src/store'
 import { commitStep, redo, resetHistory, startHistory, undo } from '../src/renderer/src/store/history'
+import { checkContent } from './checks/content'
 import { checkEditing } from './checks/editing'
 import { checkHotKeys } from './checks/hotkeys'
 import { checkLayout } from './checks/layout'
+import { checkLibrary } from './checks/library'
 import { checkLive } from './checks/live'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
@@ -157,8 +159,10 @@ assert.deepEqual(titles(), ['B'])
 
 checkEditing()
 checkLayout()
+checkLibrary()
 checkHotKeys()
 checkLive()
+checkContent()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode
 assert.equal(fourCC('BGRA'), 0x42475241)

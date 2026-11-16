@@ -15,7 +15,7 @@ export function BottomBin() {
   if (!bin) return null
   return (
     <section className="flex h-full flex-col border-t border-line bg-panel">
-      <header className="flex h-8 flex-shrink-0 items-center justify-between border-b border-line px-3">
+      <header className="panel-head justify-between">
         <h2 className="panel-title">{TITLES[bin]}</h2>
         <IconButton size="sm" label="Đóng ngăn" icon={<X size={14} />} onClick={() => toggle(bin)} />
       </header>

@@ -36,7 +36,7 @@ export function StatusBar() {
   const pro6 = useStore((s) => s.settings.uiLayout === 'pro6') // bins live on the Pro6 toolbar instead
 
   return (
-    <footer className="flex h-8 flex-shrink-0 items-center justify-between gap-4 border-t border-line bg-panel px-2 text-xs text-muted">
+    <footer className="flex h-7 flex-shrink-0 items-center justify-between gap-4 border-t border-line-strong bg-chrome px-2 text-xs text-muted">
       <div className={`flex items-center gap-1 ${pro6 ? 'invisible' : ''}`}>
         <BinButton bin="bible" label="Kinh Thánh" icon={<BookOpenText size={14} />} />
         <BinButton bin="media" label="Media" icon={<ImageSquare size={14} />} />

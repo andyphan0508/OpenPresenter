@@ -11,7 +11,7 @@ export function Toolbar(props: ToolbarProps) {
   const pres = useCurrentPresentation()
 
   return (
-    <header className="app-drag flex h-12 flex-shrink-0 items-center gap-3 border-b border-line bg-panel pl-20 pr-3">
+    <header className="app-drag flex h-11 flex-shrink-0 items-center gap-3 border-b border-line-strong bg-chrome pl-20 pr-3">
       <div className="flex items-center gap-2">
         <span className="flex h-6 w-6 items-center justify-center rounded-md bg-live text-white">
           <Presentation size={15} weight="bold" />

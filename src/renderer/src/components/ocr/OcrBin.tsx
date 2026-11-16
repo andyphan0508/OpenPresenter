@@ -2,6 +2,7 @@ import { ArrowsClockwise, Play, Plus, Scan, SpinnerGap, Swap, Trash, UploadSimpl
 import { useRef, useState, type ClipboardEvent, type DragEvent } from 'react'
 import { ocrImage } from '../../api/ocr'
 import { downscaleImage, splitSlides } from '../../helpers/image'
+import { addToService } from '../../hooks/addToService'
 import { useStore } from '../../store'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
@@ -53,7 +54,7 @@ export function OcrBin() {
 
   const add = (live: boolean) => {
     if (!currentPresentationId || !image || !slides.length) return
-    const first = addSlideGroup(currentPresentationId, image.name, 'text', slides.map((content) => ({ content })), themeId)
+    const first = addToService(image.name, (id) => addSlideGroup(id, image.name, 'text', slides.map((content) => ({ content })), themeId))
     if (live && first) goLive(first)
   }
 

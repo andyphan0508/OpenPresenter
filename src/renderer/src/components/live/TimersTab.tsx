@@ -32,7 +32,7 @@ export function TimersTab() {
           <div key={t.id} className="space-y-2 rounded-md border border-line bg-surface p-2.5">
             <div className="flex items-center gap-1.5">
               <input aria-label="Tên hẹn giờ" value={t.name} onChange={(e) => updateTimer(t.id, { name: e.target.value })} className="input h-7 py-0" />
-              <IconButton size="sm" tone="danger" label="Xóa hẹn giờ" icon={<Trash size={13} />} onClick={() => deleteTimer(t.id)} />
+              <IconButton size="sm" tone="danger" label="Xóa hẹn giờ" icon={<Trash size={13} />} onClick={() => confirm(`Xóa hẹn giờ “${t.name}”?`) && deleteTimer(t.id)} />
             </div>
             <div className="flex items-center gap-1.5">
               <select aria-label="Kiểu" value={t.mode} onChange={(e) => updateTimer(t.id, { mode: e.target.value as Timer['mode'] })} className="input h-7 flex-1 py-0 text-xs">

@@ -5,6 +5,7 @@ import { BackgroundLayer } from '../slides/BackgroundLayer'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { IconButton } from '../ui/IconButton'
+import { commitStep } from '../../store/history'
 
 // Media bin: click an item to put it on the media layer (behind lyrics). F3 clears it.
 export function MediaBin() {
@@ -41,7 +42,7 @@ export function MediaBin() {
                   </span>
                 </button>
                 <div className="absolute right-1 top-1 hidden rounded bg-black/60 group-hover:block">
-                  <IconButton size="sm" tone="danger" label="Xóa khỏi ngăn media" icon={<Trash size={12} />} className="text-white" onClick={() => removeMedia(m.id)} />
+                  <IconButton size="sm" tone="danger" label="Xóa khỏi ngăn media" icon={<Trash size={12} />} className="text-white" onClick={() => { commitStep(); removeMedia(m.id); useStore.getState().showToast(`Đã xóa “${m.name}”`, true) }} />
                 </div>
               </li>
             )

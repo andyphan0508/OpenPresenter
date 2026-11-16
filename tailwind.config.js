@@ -10,6 +10,8 @@ module.exports = {
       colors: {
         app: token('app'),
         panel: token('panel'),
+        head: token('head'),
+        chrome: token('chrome'),
         surface: token('surface'),
         raised: token('raised'),
         line: token('line'),

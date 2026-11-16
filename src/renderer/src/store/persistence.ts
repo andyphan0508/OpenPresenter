@@ -1,4 +1,4 @@
-import { loadAppData, saveAppData } from '../api/storage'
+import { loadAppData, saveAppData, saveAppDataAsync } from '../api/storage'
 import { DEFAULT_APP_SETTINGS, DEFAULT_THEMES } from '../constants/defaults'
 import { migrateSong } from '../helpers/songFactory'
 import { startHistory } from './history'
@@ -50,9 +50,18 @@ export async function loadState(): Promise<void> {
 
 let timer: ReturnType<typeof setTimeout> | null = null
 
+const json = () => JSON.stringify(snapshot(useStore.getState()))
+
+// Debounced autosave: async IPC, the UI keeps running while main writes the file.
 function save(): void {
   timer = null
-  if (!saveAppData(JSON.stringify(snapshot(useStore.getState())))) console.error('Failed to save state')
+  saveAppDataAsync(json()).then((ok) => ok || console.error('Failed to save state'))
+}
+
+// Window closing: must finish before the renderer goes away.
+function saveNow(): void {
+  timer = null
+  if (!saveAppData(json())) console.error('Failed to save state')
 }
 
 // Debounced autosave on document changes, plus a final flush when the window closes.
@@ -65,6 +74,9 @@ export async function setupAutosave(): Promise<void> {
     timer = setTimeout(save, 500)
   })
   window.addEventListener('beforeunload', () => {
-    if (timer) save()
+    if (timer) {
+      clearTimeout(timer)
+      saveNow()
+    }
   })
 }

@@ -1,7 +1,7 @@
 import { FloppyDisk, MusicNotes } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { sectionColor } from '../../constants/sections'
-import { SYNTAX_HELP } from '../../constants/songSyntax'
+import { NEW_SONG_TEMPLATE, SYNTAX_HELP } from '../../constants/songSyntax'
 import { parseSongMarkdown } from '../../helpers/songMarkdown'
 import { useSelectedSong } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
@@ -11,7 +11,7 @@ import { EmptyState } from '../ui/EmptyState'
 // Reflow-style editor: type the whole song as text, see the parsed sections live.
 export function SongEditor() {
   const song = useSelectedSong()
-  const { updateSongFromMarkdown, setMode } = useStore.getState()
+  const { updateSongFromMarkdown, deleteSong, selectSong, setMode } = useStore.getState()
   const [text, setText] = useState(song?.rawMarkdown ?? '')
 
   useEffect(() => setText(song?.rawMarkdown ?? ''), [song?.id])
@@ -20,6 +20,15 @@ export function SongEditor() {
   const dirty = !!song && text !== song.rawMarkdown
 
   if (!song) return <EmptyState icon={<MusicNotes size={36} />} title="Chọn bài hát để soạn lời" />
+
+  // A never-edited "Bài mới" placeholder is junk: drop it instead of keeping it.
+  const cancel = () => {
+    if (song.rawMarkdown === NEW_SONG_TEMPLATE) {
+      deleteSong(song.id)
+      selectSong(null)
+    } else setText(song.rawMarkdown)
+    setMode('show')
+  }
 
   const save = () => {
     updateSongFromMarkdown(song.id, text)
@@ -34,7 +43,7 @@ export function SongEditor() {
           <p className="text-xs text-muted">{dirty ? 'Chưa lưu' : 'Đã lưu'} · ⌘/Ctrl+S để lưu</p>
         </div>
         <div className="flex gap-2">
-          <Button onClick={() => { setText(song.rawMarkdown); setMode('show') }}>Hủy</Button>
+          <Button onClick={cancel}>Hủy</Button>
           <Button variant="primary" icon={<FloppyDisk size={15} />} onClick={save} disabled={!dirty}>
             Lưu
           </Button>

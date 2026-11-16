@@ -38,7 +38,7 @@ export function Modal({ title, onClose, children, footer, width = 'w-[560px]' }:
         aria-modal="true"
         aria-label={title}
         onMouseDown={(e) => e.stopPropagation()}
-        className={`${width} max-h-full flex flex-col rounded-xl border border-line-strong bg-panel shadow-2xl`}
+        className={`${width} op-pop-in max-h-full flex flex-col rounded-xl border border-line-strong bg-panel shadow-2xl`}
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 className="text-[15px] font-semibold text-fg">{title}</h2>

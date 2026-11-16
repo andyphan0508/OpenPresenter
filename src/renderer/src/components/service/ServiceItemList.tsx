@@ -4,6 +4,7 @@ import { serviceItems } from '../../helpers/serviceItems'
 import { slideText } from '../../helpers/slideFactory'
 import { useCurrentPresentation } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
+import { commitStep } from '../../store/history'
 import { EmptyState } from '../ui/EmptyState'
 import { IconButton } from '../ui/IconButton'
 
@@ -63,11 +64,23 @@ export function ServiceItemList() {
                   <span className="block text-2xs text-muted">{item.slides.length} slide</span>
                 </span>
               </button>
-              {isLive && <span className="rounded bg-live px-1 text-2xs font-bold text-white group-hover:hidden">LIVE</span>}
+              {isLive && <span className="rounded bg-live px-1 text-2xs font-bold text-white">LIVE</span>}
               <span className="hidden gap-0.5 group-hover:flex">
                 <IconButton size="sm" label="Chuyển lên" icon={<ArrowUp size={12} />} disabled={idx === 0} onClick={() => moveGroup(pres.id, item.key, -1)} />
                 <IconButton size="sm" label="Chuyển xuống" icon={<ArrowDown size={12} />} disabled={idx === items.length - 1} onClick={() => moveGroup(pres.id, item.key, 1)} />
-                <IconButton size="sm" tone="danger" label="Bỏ khỏi chương trình" icon={<Trash size={12} />} onClick={() => deleteGroup(pres.id, item.key)} />
+                {!isLive && (
+                  <IconButton
+                    size="sm"
+                    tone="danger"
+                    label="Bỏ khỏi chương trình"
+                    icon={<Trash size={12} />}
+                    onClick={() => {
+                      commitStep()
+                      deleteGroup(pres.id, item.key)
+                      useStore.getState().showToast(`Đã bỏ “${title}” khỏi chương trình`, true)
+                    }}
+                  />
+                )}
               </span>
             </div>
           </li>

@@ -21,7 +21,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
   const color = slide.group ? sectionColor(slide.sectionType) : '#6b7280'
   const ring = live ? 'ring-[3px] ring-live' : checked ? 'ring-[3px] ring-select' : selected ? 'ring-2 ring-select' : 'ring-1 ring-line-strong hover:ring-fg-2'
   return (
-    <div className={`group relative overflow-hidden rounded-md bg-surface transition-shadow duration-150 ${ring}`}>
+    <div className={`slide-tile group relative overflow-hidden rounded-md bg-surface ${live ? 'is-live' : ''} ${ring}`}>
       <button
         type="button"
         onClick={onClick}

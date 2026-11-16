@@ -113,6 +113,18 @@ export function DisplaySettings() {
       <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">
         <input
           type="checkbox"
+          checked={settings.uiMotion}
+          onChange={(e) => updateSettings({ uiMotion: e.target.checked })}
+          className="mt-0.5 accent-select"
+        />
+        <span>
+          Hiệu ứng giao diện (nảy khi bấm, slide vừa chiếu nhún nhẹ)
+          <span className="block text-2xs text-muted">Chỉ trong cửa sổ điều khiển, không ảnh hưởng màn chiếu. Tắt nếu máy yếu; cũng tự tắt khi macOS bật Giảm chuyển động.</span>
+        </span>
+      </label>
+      <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">
+        <input
+          type="checkbox"
           checked={settings.autoHotKeys}
           onChange={(e) => updateSettings({ autoHotKeys: e.target.checked })}
           className="mt-0.5 accent-select"

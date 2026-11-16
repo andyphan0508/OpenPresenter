@@ -29,7 +29,7 @@ export function Pro6Layout({ output, stage, outputOpen, stageOpen }: LayoutProps
           <PanelHandle vertical />
           <Panel id="library" order={2} defaultSize={30} minSize={12}>
             <section aria-label="Thư viện" className="flex h-full flex-col bg-panel">
-              <h2 className="panel-title px-3 pb-1 pt-2">Thư viện</h2>
+              <h2 className="panel-head panel-title">Thư viện</h2>
               <div className="min-h-0 flex-1">
                 <LibrarySidebar />
               </div>

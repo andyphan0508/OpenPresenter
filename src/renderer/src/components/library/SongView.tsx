@@ -5,6 +5,7 @@ import { orderedSections } from '../../helpers/arrangement'
 import { songToOpenLyrics } from '../../helpers/openLyrics'
 import { createThemedSlide } from '../../helpers/slideFactory'
 import { songRefLabel } from '../../helpers/songSearch'
+import { addToService as addWithToast } from '../../hooks/addToService'
 import { useSelectedSong } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
 import { SlideTile } from '../show/SlideTile'
@@ -35,8 +36,7 @@ export function SongView() {
   }
 
   const addToService = (live: boolean) => {
-    if (!currentPresentationId) return
-    const first = addSongToService(currentPresentationId, song)
+    const first = addWithToast(song.title, (id) => addSongToService(id, song))
     if (live && first) goLive(first)
   }
 

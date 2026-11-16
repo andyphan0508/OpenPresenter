@@ -31,7 +31,7 @@ export function LiveFrame({ payload, message, keyBackground, master = false, onV
   const textSlide = layers.text ? slide : null
 
   return (
-    <div ref={ref} className="relative h-full w-full overflow-hidden" style={{ backgroundColor: keyBackground ?? '#000' }}>
+    <div ref={ref} className="op-content relative h-full w-full overflow-hidden" style={{ backgroundColor: keyBackground ?? '#000' }}>
       <div
         className="absolute overflow-hidden"
         style={{ ...box, left: (size.width - box.width) / 2, top: (size.height - box.height) / 2, backgroundColor: keyBackground ?? settings.backgroundColor }}

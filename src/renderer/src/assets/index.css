@@ -6,16 +6,21 @@
    Dark = ProPresenter-like operator console. Text tokens keep ≥4.5:1 on panel, `faint` is decorative only. */
 :root,
 .dark {
-  --c-app: 18 18 18;
-  --c-panel: 28 28 28;
-  --c-surface: 38 38 38;
-  --c-raised: 48 48 48;
-  --c-line: 46 46 46;
-  --c-line-strong: 64 64 64;
-  --c-fg: 242 242 242;
-  --c-fg-2: 190 190 190;
-  --c-muted: 150 150 150;
-  --c-faint: 105 105 105;
+  /* Surfaces, darkest → lightest, one step per region so each reads at a glance:
+     app = slide canvas (content stage) · panel = side columns · head = section header bands ·
+     chrome = toolbar + status bar · surface = inputs/cards · raised = hover. Slight cool tint, broadcast-console style. */
+  --c-app: 13 14 17;
+  --c-panel: 24 26 30;
+  --c-head: 31 33 38;
+  --c-chrome: 36 38 44;
+  --c-surface: 38 41 47;
+  --c-raised: 50 53 60;
+  --c-line: 50 53 60;
+  --c-line-strong: 72 76 85;
+  --c-fg: 240 242 245;
+  --c-fg-2: 190 195 203;
+  --c-muted: 148 154 164;
+  --c-faint: 104 110 120;
   --c-live: 249 115 22;
   --c-select: 59 130 246;
   --c-danger: 239 68 68;
@@ -24,12 +29,14 @@
 }
 
 .light {
-  --c-app: 236 238 241;
+  --c-app: 226 229 234;
   --c-panel: 255 255 255;
+  --c-head: 244 245 247;
+  --c-chrome: 236 238 242;
   --c-surface: 243 244 246;
   --c-raised: 229 231 235;
-  --c-line: 226 229 233;
-  --c-line-strong: 203 208 214;
+  --c-line: 216 220 226;
+  --c-line-strong: 194 199 207;
   --c-fg: 17 24 39;
   --c-fg-2: 55 65 81;
   --c-muted: 75 85 99;
@@ -68,6 +75,10 @@ body {
   }
   .panel-title {
     @apply text-2xs font-semibold uppercase tracking-wider text-muted;
+  }
+  /* Header band at the top of every panel section: separates sections inside a column. */
+  .panel-head {
+    @apply flex h-8 flex-shrink-0 items-center gap-2 border-b border-line bg-head px-3;
   }
 }
 
@@ -109,11 +120,68 @@ body {
 @keyframes op-slide-in { from { transform: translateX(100%); } }
 @keyframes op-slide-out { to { transform: translateX(-100%); } }
 
+/* ─── Operator-console motion ───
+   Press = quick squash (70 ms), release = small spring overshoot (the "bounce"). GPU-only (scale / opacity),
+   ≤ 300 ms, and it never delays anything: the click fires on release exactly as before.
+   Scoped to .app-ui (the operator window) — output / stage / keyer windows never get UI motion. */
+.app-ui button,
+.app-ui [role='tab'] {
+  transition-property: color, background-color, border-color, opacity, box-shadow, scale;
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 280ms;
+  transition-timing-function: ease, ease, ease, ease, ease, cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.app-ui button:not(:disabled):active,
+.app-ui [role='tab']:active {
+  scale: 0.94;
+  transition-duration: 150ms, 150ms, 150ms, 150ms, 150ms, 70ms;
+  transition-timing-function: ease, ease, ease, ease, ease, ease-out;
+}
+/* Slide tiles squash as a whole (ring included) and gently: big targets, small travel. */
+.app-ui .slide-tile {
+  transition: scale 280ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 150ms ease;
+}
+.app-ui .slide-tile:has(> button:active) {
+  scale: 0.97;
+  transition-duration: 70ms, 150ms;
+}
+.app-ui .slide-tile > button:active {
+  scale: 1;
+}
+/* The tile that just went live (click, arrows, hot key, remote…) pops once. */
+@keyframes op-live-pop {
+  0% { scale: 0.97; }
+  45% { scale: 1.035; }
+  100% { scale: 1; }
+}
+.app-ui .slide-tile.is-live {
+  animation: op-live-pop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes op-pop-in {
+  from { opacity: 0; scale: 0.97; }
+}
+@keyframes op-toast-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+.app-ui .op-pop-in {
+  animation: op-pop-in 160ms ease-out;
+}
+.app-ui .op-toast-in {
+  animation: op-toast-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Effects off: OS "Reduce motion", or Settings › Hiệu ứng giao diện (old church PCs). Operator UI only —
+   the audience's slide transitions (op-*-in/out above) are content and must keep playing. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  .app-ui *:not(.op-content, .op-content *),
+  .app-ui *:not(.op-content, .op-content *)::before,
+  .app-ui *:not(.op-content, .op-content *)::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+.app-ui.motion-off *:not(.op-content, .op-content *),
+.app-ui.motion-off *:not(.op-content, .op-content *)::before,
+.app-ui.motion-off *:not(.op-content, .op-content *)::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
 }

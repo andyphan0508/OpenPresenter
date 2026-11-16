@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { BIBLE_VERSION_LABEL, getChapter, getChapterCounts } from '../../api/bible'
 import { BOOKS } from '../../constants/bibleBooks'
 import { bookName, parseRef, passageItems } from '../../helpers/bibleRef'
+import { addToService } from '../../hooks/addToService'
 import { useStore } from '../../store'
 import { Button } from '../ui/Button'
 
@@ -53,7 +54,7 @@ export function BibleBin() {
   const add = (live: boolean) => {
     if (!currentPresentationId || !range) return
     const items = passageItems(name, chapter, from, to, verses, secondary ? english : undefined)
-    const first = addSlideGroup(currentPresentationId, title, 'bible', items, bibleThemeId)
+    const first = addToService(title, (id) => addSlideGroup(id, title, 'bible', items, bibleThemeId))
     if (live && first) goLive(first)
   }
 

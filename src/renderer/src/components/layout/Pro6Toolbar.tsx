@@ -49,7 +49,7 @@ export function Pro6Toolbar(props: ToolbarProps) {
   const toggleDock = useStore((s) => s.toggleDock)
 
   return (
-    <header className="app-drag flex h-14 flex-shrink-0 items-center gap-0.5 overflow-hidden border-b border-line bg-raised pl-20 pr-3">
+    <header className="app-drag flex h-12 flex-shrink-0 items-center gap-0.5 overflow-hidden border-b border-line-strong bg-chrome pl-20 pr-3">
       <ClearBar variant="toolbar" />
       <Divider />
       <ToolButton label="Soạn thảo" icon={<PencilSimple size={18} />} active={mode === 'edit'} onClick={() => setMode(mode === 'edit' ? 'show' : 'edit')} />

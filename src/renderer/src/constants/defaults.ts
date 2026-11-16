@@ -89,5 +89,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   uiLayout: 'pro7',
   contiguous: true,
   logoMediaId: '',
-  autoHotKeys: true
+  autoHotKeys: true,
+  uiMotion: true
 }

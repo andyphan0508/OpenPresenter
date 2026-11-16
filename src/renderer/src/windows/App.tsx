@@ -34,6 +34,7 @@ export function App() {
 
   const colorScheme = useStore((s) => s.colorScheme)
   const pro6 = useStore((s) => s.settings.uiLayout === 'pro6')
+  const motion = useStore((s) => s.settings.uiMotion)
   const dialog = useStore((s) => s.dialog)
   const openDialog = useStore((s) => s.openDialog)
   const close = () => openDialog(null)
@@ -41,7 +42,7 @@ export function App() {
   const layout = { output, stage, outputOpen: displays.open.output, stageOpen: displays.open.stage }
 
   return (
-    <div className={`${colorScheme} flex h-screen flex-col overflow-hidden bg-app text-fg`}>
+    <div className={`${colorScheme} app-ui ${motion ? '' : 'motion-off'} flex h-screen flex-col overflow-hidden bg-app text-fg`}>
       {pro6 ? <Pro6Toolbar {...toolbar} /> : <Toolbar {...toolbar} />}
 
       {pro6 ? <Pro6Layout {...layout} /> : <Pro7Layout {...layout} />}

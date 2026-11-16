@@ -53,7 +53,11 @@ export const createControlsSlice: SliceCreator<ControlsSlice> = (set) => ({
 
   updateTimer: (id, updates) => set((s) => ({ timers: s.timers.map((t) => (t.id === id ? { ...t, ...updates } : t)) })),
 
-  deleteTimer: (id) => set((s) => ({ timers: s.timers.filter((t) => t.id !== id) })),
+  deleteTimer: (id) =>
+    set((s) => ({
+      timers: s.timers.filter((t) => t.id !== id),
+      messages: s.messages.map((m) => (m.timerId === id ? { ...m, timerId: undefined } : m))
+    })),
 
   timerCommand: (id, command) => {
     const now = Date.now()

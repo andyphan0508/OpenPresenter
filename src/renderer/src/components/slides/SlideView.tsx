@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { memo, type ReactNode } from 'react'
 import { ALL_LAYERS_ON, DESIGN_HEIGHT, DESIGN_WIDTH } from '../../constants/defaults'
 import { resolveSlide, translationStyle } from '../../helpers/theme'
 import { useElementSize } from '../../hooks/useElementSize'
@@ -22,7 +22,9 @@ interface SlideViewProps {
 }
 
 // The single renderer for slides: output window, preview, grid tiles and editor all use it.
-export function SlideView({
+// Memoized: going live re-renders the grid, but untouched slides keep their object identity
+// (store updates copy only what changed), so their thumbnails skip re-rendering.
+export const SlideView = memo(function SlideView({
   slide,
   themes,
   media = null,
@@ -77,4 +79,4 @@ export function SlideView({
       </div>
     </div>
   )
-}
+})

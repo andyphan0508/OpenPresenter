@@ -6,6 +6,7 @@ import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { RangeInput } from '../ui/Field'
 import { IconButton } from '../ui/IconButton'
+import { commitStep } from '../../store/history'
 
 const POSITIONS: { id: PropPosition; label: string }[] = [
   { id: 'top-left', label: 'Trên trái' },
@@ -35,7 +36,7 @@ export function PropsTab() {
             <div className="flex items-center gap-2">
               <img src={mediaUrl(p.mediaPath)} alt="" className="h-9 w-14 rounded bg-black object-contain" />
               <input aria-label="Tên prop" value={p.name} onChange={(e) => updateProp(p.id, { name: e.target.value })} className="input h-7 py-0" />
-              <IconButton size="sm" tone="danger" label="Xóa prop" icon={<Trash size={13} />} onClick={() => deleteProp(p.id)} />
+              <IconButton size="sm" tone="danger" label="Xóa prop" icon={<Trash size={13} />} onClick={() => { commitStep(); deleteProp(p.id); useStore.getState().showToast(`Đã xóa prop “${p.name}”`, true) }} />
             </div>
             <select aria-label="Vị trí" value={p.position} onChange={(e) => updateProp(p.id, { position: e.target.value as PropPosition })} className="input h-7 py-0 text-xs">
               {POSITIONS.map((pos) => (
