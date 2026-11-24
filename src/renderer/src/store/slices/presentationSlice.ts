@@ -1,12 +1,13 @@
 import { v4 as uuidv4 } from 'uuid'
 import { DEFAULT_TEXT_BLOCK } from '../../constants/defaults'
 import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedItem } from '../../helpers/program'
-import { moveItem, removeItem, serviceItems } from '../../helpers/serviceItems'
+import { moveItem, moveItemTo, removeItem, serviceItems } from '../../helpers/serviceItems'
+import { cloneSlides, insertAfter, mediaSlide, moveSlides } from '../../helpers/slideMoves'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
 import { labelHotKeys, withHotKey } from '../../helpers/hotKeys'
 import { nextSunday, serviceName } from '../../helpers/serviceDates'
 import { detachTheme } from '../../helpers/theme'
-import type { Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
+import type { MediaItem, Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
 import type { AppState, SliceCreator } from '../types'
 
 // Presentations = services (buổi nhóm); slides grouped into service items.
@@ -31,6 +32,11 @@ export interface PresentationSlice {
   deleteSlides: (presId: string, slideIds: string[]) => void
   replaceItemSlides: (presId: string, itemKey: string, slides: Slide[]) => void // reflow editor
   setSlideHotKey: (presId: string, slideId: string, key: string | undefined) => void
+  // Drag & drop / clipboard (ids of moved slides are kept; pasted and media slides are new)
+  moveSlides: (presId: string, ids: string[], targetId: string | null, place?: 'before' | 'after') => void
+  moveItemTo: (presId: string, itemKey: string, beforeKey: string | null) => void
+  pasteSlides: (presId: string, source: Slide[], anchorId: string | null) => string[]
+  insertMediaSlide: (presId: string, media: MediaItem, anchorId: string | null) => string
   labelItemHotKeys: (presId: string, itemKey: string) => number // keys added
   duplicateSlide: (presId: string, slideId: string) => void
   detachSlideTheme: (presId: string, slideId: string) => void
@@ -152,6 +158,25 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     }),
 
   setSlideHotKey: (presId, slideId, key) => set((s) => withSlides(s, presId, (slides) => withHotKey(slides, slideId, key))),
+
+  moveSlides: (presId, ids, targetId, place = 'before') =>
+    set((s) => withSlides(s, presId, (slides) => moveSlides(slides, ids, targetId, place))),
+
+  moveItemTo: (presId, itemKey, beforeKey) => set((s) => withSlides(s, presId, (slides) => moveItemTo(slides, itemKey, beforeKey))),
+
+  pasteSlides: (presId, source, anchorId) => {
+    const anchor = anchorId ? get().presentations.find((p) => p.id === presId)?.slides.find((x) => x.id === anchorId) : undefined
+    const copies = cloneSlides(source, anchor)
+    set((s) => withSlides(s, presId, (slides) => insertAfter(slides, copies, anchor ? anchor.id : null)))
+    return copies.map((c) => c.id)
+  },
+
+  insertMediaSlide: (presId, media, anchorId) => {
+    const anchor = anchorId ? get().presentations.find((p) => p.id === presId)?.slides.find((x) => x.id === anchorId) : undefined
+    const slide = mediaSlide(media, anchor)
+    set((s) => ({ ...withSlides(s, presId, (slides) => insertAfter(slides, [slide], anchor ? anchor.id : null)), currentSlideId: slide.id }))
+    return slide.id
+  },
 
   labelItemHotKeys: (presId, itemKey) => {
     const before = get().presentations.find((p) => p.id === presId)?.slides ?? []

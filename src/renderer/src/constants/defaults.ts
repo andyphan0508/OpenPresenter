@@ -90,5 +90,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   contiguous: true,
   logoMediaId: '',
   autoHotKeys: true,
+  colorTagNames: {},
   uiMotion: true
 }

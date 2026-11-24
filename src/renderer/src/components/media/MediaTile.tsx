@@ -1,0 +1,63 @@
+import { ImageSquare, Star, VideoCamera } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { mediaBackground } from '../../api/media'
+import { colorTag } from '../../constants/colorTags'
+import { setDrag } from '../../helpers/dnd'
+import { useStore } from '../../store'
+import type { MediaItem } from '../../types'
+import { BackgroundLayer } from '../slides/BackgroundLayer'
+import { useContextMenu } from '../ui/ContextMenu'
+import { InlineInput } from './InlineInput'
+import { mediaMenu } from './mediaMenu'
+
+// One thumbnail: click puts it on the media layer, right-click menu, drag onto the service order.
+export function MediaTile({ m }: { m: MediaItem }) {
+  const live = useStore((s) => s.liveMediaId === m.id)
+  const isLogo = useStore((s) => s.settings.logoMediaId === m.id)
+  const [renaming, setRenaming] = useState(false)
+  const { openMenu, menuElement } = useContextMenu()
+  const tag = colorTag(m.tag)
+
+  return (
+    <li
+      draggable={!renaming}
+      onDragStart={(e) => setDrag(e, 'media', m.id, 'copy')}
+      onContextMenu={(e) => openMenu(e, mediaMenu(m, () => setRenaming(true)))}
+      className={`relative overflow-hidden rounded-md bg-black ${live ? 'ring-[3px] ring-live' : 'ring-1 ring-line-strong hover:ring-fg-2'}`}
+    >
+      <button type="button" onClick={() => useStore.getState().setLiveMedia(live ? null : m.id)} aria-pressed={live} className="block w-full cursor-pointer text-left">
+        <div className="relative aspect-video">
+          <BackgroundLayer bg={mediaBackground(m)} play={false} />
+          <span className="absolute left-1 top-1 flex items-center gap-1">
+            {tag && <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/40" style={{ backgroundColor: tag.color }} />}
+            <span className="rounded bg-black/60 px-1 text-[9px] font-bold text-white">{m.role === 'foreground' ? 'FG' : 'BG'}</span>
+          </span>
+          <span className="absolute right-1 top-1 flex items-center gap-1 text-white">
+            {isLogo && <Star size={12} weight="fill" className="text-yellow-400" aria-label="Logo" />}
+            {m.type === 'video' && <VideoCamera size={12} />}
+          </span>
+        </div>
+        {!renaming && (
+          <span className="flex h-6 items-center gap-1.5 bg-surface px-2 text-2xs text-fg-2">
+            {m.type === 'video' ? <VideoCamera size={12} /> : <ImageSquare size={12} />}
+            <span className="truncate">{m.name}</span>
+            {live && <span className="ml-auto font-bold text-live">LIVE</span>}
+          </span>
+        )}
+      </button>
+      {renaming && (
+        <div className="bg-surface p-0.5">
+          <InlineInput
+            initial={m.name}
+            label="Tên media"
+            onDone={(name) => {
+              setRenaming(false)
+              if (name) useStore.getState().updateMedia(m.id, { name })
+            }}
+          />
+        </div>
+      )}
+      {menuElement}
+    </li>
+  )
+}

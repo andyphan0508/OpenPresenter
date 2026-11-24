@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
 type Kind = 'output' | 'stage'
 type Filter = { name: string; extensions: string[] }
@@ -41,6 +41,8 @@ const api = {
       ipcRenderer.invoke('file:open-text', filters, multiple),
     saveText: (defaultName: string, content: string, filters: Filter[]): Promise<string | null> =>
       ipcRenderer.invoke('file:save-text', defaultName, content, filters),
+    // Real path of a file dropped from Finder / Explorer (File.path is going away in newer Electron).
+    pathForFile: (file: File): string => webUtils.getPathForFile(file),
     pickMedia: (imagesOnly = false): Promise<{ path: string; name: string; type: 'image' | 'video' }[]> =>
       ipcRenderer.invoke('file:pick-media', imagesOnly)
   },

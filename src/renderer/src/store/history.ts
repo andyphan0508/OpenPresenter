@@ -47,7 +47,7 @@ function reconcile(prev: AppState, doc: Doc): Partial<AppState> {
   const exists = (id: string | null) => !!id && doc.presentations.some((p) => p.id === id)
   const current = back?.id ?? (exists(s.currentPresentationId) ? s.currentPresentationId : (doc.presentations[0]?.id ?? null))
   const slides = doc.presentations.find((p) => p.id === current)?.slides ?? []
-  const liveOk = !!s.liveSlideId && doc.presentations.some((p) => p.slides.some((x) => x.id === s.liveSlideId))
+  const liveOk = !!s.liveSlideId && (!!s.libraryShow?.slides.some((x) => x.id === s.liveSlideId) || doc.presentations.some((p) => p.slides.some((x) => x.id === s.liveSlideId)))
   return {
     currentPresentationId: current,
     currentSlideId: slides.some((x) => x.id === s.currentSlideId) ? s.currentSlideId : (slides[0]?.id ?? null),

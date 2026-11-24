@@ -1,3 +1,4 @@
+import type { Slide } from '../../types'
 import type { SliceCreator } from '../types'
 
 export interface Toast {
@@ -12,6 +13,7 @@ export interface SelectionSlice {
   selectionAnchor: string | null
   toast: Toast | null
   slideJump: string // digits typed for "number + Enter" slide jump ('' = closed)
+  clipboard: Slide[] // Cắt / Sao chép slides (pasted as fresh copies)
 
   toggleSlideSelection: (id: string) => void
   selectSlideRange: (ids: string[], id: string) => void // ids = slides in display order
@@ -20,6 +22,7 @@ export interface SelectionSlice {
   showToast: (text: string, undoable?: boolean) => void
   dismissToast: () => void
   setSlideJump: (digits: string) => void
+  copySlides: (slides: Slide[]) => void
 }
 
 export const createSelectionSlice: SliceCreator<SelectionSlice> = (set, get) => ({
@@ -27,6 +30,7 @@ export const createSelectionSlice: SliceCreator<SelectionSlice> = (set, get) => 
   selectionAnchor: null,
   toast: null,
   slideJump: '',
+  clipboard: [],
 
   toggleSlideSelection: (id) =>
     set((s) => ({
@@ -47,5 +51,6 @@ export const createSelectionSlice: SliceCreator<SelectionSlice> = (set, get) => 
 
   showToast: (text, undoable) => set({ toast: { id: Date.now(), text, undoable } }),
   dismissToast: () => set({ toast: null }),
-  setSlideJump: (slideJump) => set({ slideJump })
+  setSlideJump: (slideJump) => set({ slideJump }),
+  copySlides: (clipboard) => set({ clipboard })
 })

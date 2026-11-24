@@ -53,19 +53,29 @@ export interface SlideGroup {
 // 'slide' = push in from the right (ProPresenter "Push").
 export type SlideTransition = 'none' | 'fade' | 'slide' | 'zoom'
 
+// Actions a slide runs when it goes live (ProPresenter "cues"). Clear cues never touch the slide's own text.
+export type SlideCue =
+  | { type: 'clear'; what: 'media' | 'props' | 'messages' | 'all' } // all = media + props + messages
+  | { type: 'media'; mediaId: string } // put a media-bin item on the media layer
+  | { type: 'timer'; timerId: string } // start a countdown
+  | { type: 'message'; messageId: string } // show a message
+
 export interface Slide {
   id: string
   background: SlideBackground
   textBlocks: TextBlock[]
   notes: string
   transition: SlideTransition
-  duration: number
+  duration: number // seconds before going to the next slide by itself (0 = off) — ProPresenter "Go to Next Timer"
   group?: SlideGroup
   label?: string // e.g. "Chorus", "Giăng 3:16"
   sectionType?: SongSection
   translation?: string // second language, rendered under the main text
   themeId?: string // when set, the theme styles text block 0 + background
   hotKey?: string // a–z: press in Show mode to jump here (ProPresenter 6 hot keys)
+  color?: string // label-bar color override ("Màu slide"; "Màu nhóm" writes it to every slide with the same label)
+  disabled?: boolean // skipped by ←/→ and can't go live ("Tắt slide")
+  cues?: SlideCue[]
 }
 
 export interface Presentation {

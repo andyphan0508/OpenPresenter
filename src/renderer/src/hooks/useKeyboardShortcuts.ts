@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
 import { hotKeyTarget } from '../helpers/hotKeys'
+import { songPreviewSlides } from '../helpers/libraryShow'
 import { isContiguous, visibleSlides } from '../helpers/serviceItems'
-import { runLogo, runShowCommand } from '../store/commands'
+import { deleteSlidesSafely, runLogo, runShowCommand } from '../store/commands'
 import type { AppState } from '../store'
 import { useStore } from '../store'
 import { commitStep, redo, undo } from '../store/history'
@@ -25,6 +26,8 @@ export function useKeyboardShortcuts(): void {
         e.preventDefault()
         return runShowCommand({ type: 'clear', what: clear })
       }
+      // A context menu owns the keyboard while open: Esc / arrows / letters must not reach the output.
+      if (document.querySelector('[role=menu]')) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
         e.preventDefault()
         return useStore.getState().openDialog('findReplace')
@@ -32,11 +35,28 @@ export function useKeyboardShortcuts(): void {
       if (isTyping(e.target)) return
       const st = useStore.getState()
       const pres = st.getCurrentPresentation()
+      // ⌘C / ⌘X / ⌘V on slides (selection, else the current slide) — same as the slide menu.
+      if ((e.metaKey || e.ctrlKey) && st.mode === 'show' && pres && /^[cxv]$/.test(e.key.toLowerCase()) && !document.querySelector('[role=dialog]')) {
+        const shown = visibleSlideIds(st)
+        const sel = st.selectedSlideIds.filter((id) => shown.includes(id))
+        const ids = sel.length ? sel : st.currentSlideId && shown.includes(st.currentSlideId) ? [st.currentSlideId] : []
+        const k = e.key.toLowerCase()
+        e.preventDefault()
+        if (k === 'v') {
+          if (!st.clipboard.length) return
+          commitStep()
+          st.pasteSlides(pres.id, st.clipboard, ids[ids.length - 1] ?? null)
+          return st.showToast(`Đã dán ${st.clipboard.length} slide`, true)
+        }
+        if (!ids.length) return
+        st.copySlides(pres.slides.filter((x) => ids.includes(x.id)))
+        return k === 'x' ? deleteSlidesSafely(pres.id, ids) : st.showToast(`Đã sao chép ${ids.length} slide`)
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return
 
       // ProPresenter 6 slide picking (Show mode, no dialog open): "12" + Enter → slide 12; a letter → its hot key.
       // Handled before the selection keys so Esc / Backspace while typing a number never touch slides or output.
-      if (st.mode === 'show' && pres && !document.querySelector('[role=dialog]')) {
+      if (st.mode === 'show' && (pres || libraryPreviews(st)) && !document.querySelector('[role=dialog]')) {
         if (/^[0-9]$/.test(e.key)) {
           e.preventDefault()
           return typeJumpDigit(e.key)
@@ -47,8 +67,9 @@ export function useKeyboardShortcuts(): void {
           if (e.key === 'Backspace') return void (e.preventDefault(), st.setSlideJump(st.slideJump.slice(0, -1)))
         }
         if (/^[a-z]$/i.test(e.key)) {
-          const target = hotKeyTarget(pres.slides, e.key.toLowerCase(), st.liveSlideId ?? st.currentSlideId)
-          if (target) return void (e.preventDefault(), st.goLive(target.id))
+          const lib = libraryPreviews(st)
+          const target = hotKeyTarget(lib?.slides ?? pres!.slides, e.key.toLowerCase(), st.liveSlideId ?? (lib ? null : st.currentSlideId))
+          if (target) return void (e.preventDefault(), target.disabled ? st.showToast(`Slide phím ${e.key.toUpperCase()} đang tắt`) : goLiveSlide(st, lib, target.id))
         }
       }
 
@@ -60,10 +81,7 @@ export function useKeyboardShortcuts(): void {
         if (e.key === 'Escape') return st.clearSlideSelection()
         if ((e.key === 'Delete' || e.key === 'Backspace') && pres) {
           e.preventDefault()
-          const n = ids.length
-          commitStep()
-          st.deleteSlides(pres.id, ids)
-          return st.showToast(`Đã xóa ${n} slide`, true)
+          return deleteSlidesSafely(pres.id, ids)
         }
       }
 
@@ -123,8 +141,21 @@ function endJump(): void {
 function finishJump(): void {
   const st = useStore.getState()
   const n = Number(st.slideJump)
-  const id = visibleSlideIds(st)[n - 1]
+  const lib = libraryPreviews(st)
+  const slide = lib ? lib.slides[n - 1] : st.getCurrentPresentation()?.slides.find((x) => x.id === visibleSlideIds(st)[n - 1])
   endJump()
-  if (id) st.goLive(id)
-  else st.showToast(`Không có slide số ${n}`)
+  if (!slide) st.showToast(`Không có slide số ${n}`)
+  else if (slide.disabled) st.showToast(`Slide ${n} đang tắt`)
+  else goLiveSlide(st, lib, slide.id)
+}
+
+// While a library song is open in the center, hot keys / number jumps address its preview slides.
+function libraryPreviews(st: AppState) {
+  const song = st.mode === 'show' && st.leftTab === 'library' ? st.songs.find((x) => x.id === st.selectedSongId) : undefined
+  return song ? { song, slides: songPreviewSlides(song, st.settings.songThemeId, st.settings.autoHotKeys) } : null
+}
+
+function goLiveSlide(st: AppState, lib: ReturnType<typeof libraryPreviews>, id: string): void {
+  if (lib) st.goLiveLibrary(lib.song, lib.slides, id)
+  else st.goLive(id)
 }

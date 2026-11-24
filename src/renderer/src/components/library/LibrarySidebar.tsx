@@ -7,7 +7,11 @@ import { songMatches, songRefLabel } from '../../helpers/songSearch'
 import { addToService } from '../../hooks/addToService'
 import { useSongImport } from '../../hooks/useSongImport'
 import { useStore } from '../../store'
+import { setDrag } from '../../helpers/dnd'
+import { commitStep } from '../../store/history'
+import type { Song } from '../../types'
 import { Button } from '../ui/Button'
+import { useContextMenu } from '../ui/ContextMenu'
 import { EmptyState } from '../ui/EmptyState'
 import { Menu } from '../ui/Menu'
 
@@ -25,6 +29,7 @@ export function LibrarySidebar() {
   const songs = useStore((s) => s.songs)
   const selectedSongId = useStore((s) => s.selectedSongId)
   const { selectSong, importSongMarkdown, setMode, addSongToService, openDialog } = useStore.getState()
+  const { openMenu, menuElement } = useContextMenu()
   const { importOpenLyrics, importMarkdown } = useSongImport()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('all')
@@ -49,6 +54,38 @@ export function LibrarySidebar() {
     selectSong(importSongMarkdown(NEW_SONG_TEMPLATE))
     setMode('edit')
   }
+
+  const songMenu = (song: Song) => [
+    { label: 'Thêm vào buổi nhóm', onSelect: () => addToService(song.title, (id) => addSongToService(id, song)) },
+    {
+      label: 'Thêm & chiếu',
+      onSelect: () => {
+        const first = addToService(song.title, (id) => addSongToService(id, song))
+        if (first) useStore.getState().goLive(first)
+      }
+    },
+    { label: 'Sửa bài', onSelect: () => (selectSong(song.id), setMode('edit')) },
+    {
+      label: 'Nhân bản bài',
+      onSelect: () => {
+        const { id: _id, createdAt: _c, updatedAt: _u, ...fields } = song
+        commitStep()
+        const s = useStore.getState()
+        s.updateSong(s.addSong(fields), { title: `${song.title} (bản sao)` })
+        s.showToast(`Đã nhân bản “${song.title}”`, true)
+      }
+    },
+    'separator' as const,
+    {
+      label: 'Xóa bài',
+      danger: true,
+      onSelect: () => {
+        commitStep()
+        useStore.getState().deleteSong(song.id)
+        useStore.getState().showToast(`Đã xóa bài “${song.title}”`, true)
+      }
+    }
+  ]
 
   return (
     <div className="flex h-full flex-col">
@@ -114,7 +151,7 @@ export function LibrarySidebar() {
         )}
         {shown.map(({ song, ref, types }) => {
           return (
-            <li key={song.id}>
+            <li key={song.id} draggable onDragStart={(e) => setDrag(e, 'song', song.id, 'copy')} onContextMenu={(e) => openMenu(e, songMenu(song))}>
               <button
                 type="button"
                 onClick={() => selectSong(song.id)}
@@ -141,6 +178,7 @@ export function LibrarySidebar() {
           )
         })}
       </ul>
+      {menuElement}
     </div>
   )
 }

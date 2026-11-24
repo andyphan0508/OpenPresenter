@@ -23,6 +23,10 @@ import { checkHotKeys } from './checks/hotkeys'
 import { checkLayout } from './checks/layout'
 import { checkLibrary } from './checks/library'
 import { checkLive } from './checks/live'
+import { checkMediaBin } from './checks/mediaBin'
+import { checkLibraryLive } from './checks/libraryLive'
+import { checkSlideOps } from './checks/slideOps'
+import { checkSlideMenu } from './checks/slideMenu'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
@@ -162,6 +166,10 @@ checkLayout()
 checkLibrary()
 checkHotKeys()
 checkLive()
+checkMediaBin()
+checkLibraryLive()
+checkSlideOps()
+checkSlideMenu()
 checkContent()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode

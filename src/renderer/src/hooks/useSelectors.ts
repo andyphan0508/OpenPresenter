@@ -1,3 +1,4 @@
+import { LIBRARY_LIVE_ID } from '../helpers/libraryShow'
 import { useStore, type AppState } from '../store'
 
 export const useCurrentPresentation = () =>
@@ -5,7 +6,9 @@ export const useCurrentPresentation = () =>
 
 // The service on air: the live slide's service, else the one on screen (what ←/→ would start).
 export const livePresentation = (s: AppState) =>
-  s.presentations.find((p) => p.id === (s.liveSlideId ? (s.livePresentationId ?? s.currentPresentationId) : s.currentPresentationId))
+  s.livePresentationId === LIBRARY_LIVE_ID && s.liveSlideId
+    ? s.libraryShow ?? undefined
+    : s.presentations.find((p) => p.id === (s.liveSlideId ? (s.livePresentationId ?? s.currentPresentationId) : s.currentPresentationId))
 
 export const useLivePresentation = () => useStore(livePresentation)
 

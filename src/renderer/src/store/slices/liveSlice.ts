@@ -1,5 +1,6 @@
 import { ALL_LAYERS_ON } from '../../constants/defaults'
-import type { ClearTarget, MediaClock, OutputLayers } from '../../types'
+import { LIBRARY_LIVE_ID } from '../../helpers/libraryShow'
+import type { ClearTarget, MediaClock, OutputLayers, Presentation, Slide, Song } from '../../types'
 import type { SliceCreator } from '../types'
 
 // What is on the audience screen right now.
@@ -8,6 +9,8 @@ export interface LiveSlice {
   // The service the live slide belongs to: the operator may open another service to prepare it
   // while this one keeps playing (output, stage, remote, ←/→ all follow the live service).
   livePresentationId: string | null
+  // Frozen copy of a library song projected from its preview (not a document: no undo, no autosave).
+  libraryShow: Presentation | null
   layers: OutputLayers
   liveMediaId: string | null
   activePropIds: string[]
@@ -16,6 +19,7 @@ export interface LiveSlice {
   logoOn: boolean // the media layer holds the logo (shown with fit: contain)
 
   goLive: (slideId: string | null) => void
+  goLiveLibrary: (song: Song, slides: Slide[], slideId: string) => void
   goNext: () => void
   goPrev: () => void
   clear: (target: ClearTarget) => void
@@ -28,19 +32,43 @@ export interface LiveSlice {
 
 export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
   const step = (dir: 1 | -1) => {
-    const { liveSlideId, currentSlideId, livePresentationId, presentations } = get()
-    // Continue in the live service; with nothing live, start in the one on screen.
-    const livePres = liveSlideId ? presentations.find((p) => p.id === livePresentationId) : undefined
+    const { liveSlideId, currentSlideId, livePresentationId, presentations, libraryShow } = get()
+    // Continue in the live service (or library song); with nothing live, start in the one on screen.
+    const livePres = liveSlideId ? (livePresentationId === LIBRARY_LIVE_ID ? libraryShow : presentations.find((p) => p.id === livePresentationId)) ?? undefined : undefined
     const slides = (livePres ?? get().getCurrentPresentation())?.slides ?? []
     const idx = slides.findIndex((s) => s.id === liveSlideId)
-    // Nothing live yet: start from the selected slide (or the first one).
-    const target = idx < 0 ? (slides.find((s) => s.id === currentSlideId) ?? slides[0]) : slides[idx + dir]
-    if (target) get().goLive(target.id)
+    // Nothing live yet: start from the selected slide (or the first one). Disabled slides are skipped.
+    const from = idx < 0 ? Math.max(0, slides.findIndex((s) => s.id === currentSlideId)) : idx + dir
+    for (let i = from; i >= 0 && i < slides.length; i += idx < 0 ? 1 : dir) {
+      if (!slides[i].disabled) return get().goLive(slides[i].id)
+    }
+  }
+
+  // Cues of the slide that just went live, in a fixed order: clears, then media, timers, messages.
+  // References to deleted media / timers / messages are ignored. The slide's own text is never cleared.
+  const runCues = (slide: Slide) => {
+    const cues = slide.cues ?? []
+    if (!cues.length) return
+    const st = get()
+    const patch: Partial<LiveSlice> = {}
+    for (const c of cues) {
+      if (c.type !== 'clear') continue
+      if (c.what === 'media' || c.what === 'all') Object.assign(patch, { liveMediaId: null, logoOn: false })
+      if (c.what === 'props' || c.what === 'all') patch.activePropIds = []
+      if (c.what === 'messages' || c.what === 'all') patch.activeMessageId = null
+    }
+    for (const c of cues) {
+      if (c.type === 'media' && st.media.some((m) => m.id === c.mediaId)) Object.assign(patch, { liveMediaId: c.mediaId, logoOn: false })
+      if (c.type === 'message' && st.messages.some((m) => m.id === c.messageId)) patch.activeMessageId = c.messageId
+    }
+    set(patch)
+    for (const c of cues) if (c.type === 'timer' && st.timers.some((t) => t.id === c.timerId)) st.timerCommand(c.timerId, 'start')
   }
 
   return {
     liveSlideId: null,
     livePresentationId: null,
+    libraryShow: null,
     layers: ALL_LAYERS_ON,
     liveMediaId: null,
     activePropIds: [],
@@ -49,22 +77,35 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     logoOn: false,
 
     // Taking a slide live brings the slide layers back (like ProPresenter after a Clear Slide).
-    goLive: (slideId) =>
-      set((s) => {
-        // The open service first (same ids can't repeat, but it is the common case), then any other.
-        const owner =
-          (slideId && s.presentations.find((p) => p.id === s.currentPresentationId && p.slides.some((x) => x.id === slideId))) ||
-          (slideId ? s.presentations.find((p) => p.slides.some((x) => x.id === slideId)) : undefined)
-        return {
-          liveSlideId: slideId,
-          livePresentationId: owner ? owner.id : null,
-          layers: ALL_LAYERS_ON,
-          // Select it only where the operator is looking; a live service in the background keeps their view.
-          ...(slideId && owner?.id === s.currentPresentationId ? { currentSlideId: slideId } : {}),
+    goLive: (slideId) => {
+      const s = get()
+      // The open service first (same ids can't repeat, but it is the common case), then any other.
+      const owner =
+        (slideId && s.presentations.find((p) => p.id === s.currentPresentationId && p.slides.some((x) => x.id === slideId))) ||
+        (slideId ? s.presentations.find((p) => p.slides.some((x) => x.id === slideId)) : undefined)
+      const lib = !owner && slideId && s.libraryShow?.slides.some((x) => x.id === slideId) ? s.libraryShow : null
+      const slide = (owner ?? lib)?.slides.find((x) => x.id === slideId)
+      if (slide?.disabled) return // "Tắt slide": never on screen, from any trigger
+      const changed = slideId !== s.liveSlideId
+      set({
+        liveSlideId: slideId,
+        livePresentationId: owner ? owner.id : lib ? LIBRARY_LIVE_ID : null,
+        ...(lib ? {} : { libraryShow: null }),
+        layers: ALL_LAYERS_ON,
+        // Select it only where the operator is looking; a live service in the background keeps their view.
+        ...(slideId && owner?.id === s.currentPresentationId ? { currentSlideId: slideId } : {}),
         // Leaving the logo: a slide replaces it (it would otherwise sit behind the lyrics).
-          ...(s.logoOn ? { logoOn: false, liveMediaId: null } : {})
-        }
-      }),
+        ...(s.logoOn ? { logoOn: false, liveMediaId: null } : {})
+      })
+      // Cues fire when the slide changes — re-clicking the live slide (e.g. after F2) doesn't restart timers.
+      if (slide && changed) runCues(slide)
+    },
+
+    goLiveLibrary: (song, slides, slideId) => {
+      const stamp = new Date().toISOString()
+      set({ libraryShow: { id: LIBRARY_LIVE_ID, name: song.title, slides, createdAt: stamp, updatedAt: stamp } })
+      get().goLive(slideId)
+    },
 
     goNext: () => step(1),
     goPrev: () => step(-1),
@@ -72,7 +113,7 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     clear: (target) => {
       switch (target) {
         case 'all':
-          return set({ liveSlideId: null, livePresentationId: null, liveMediaId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
+          return set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
         case 'text':
           return set((s) => ({ layers: { ...s.layers, text: false } }))
         case 'media':
@@ -90,7 +131,7 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     showLogo: () => {
       const logo = get().media.find((m) => m.id === get().settings.logoMediaId)
       if (!logo) return false
-      set({ liveSlideId: null, livePresentationId: null, liveMediaId: logo.id, logoOn: true, layers: ALL_LAYERS_ON })
+      set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: logo.id, logoOn: true, layers: ALL_LAYERS_ON })
       return true
     },
 

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { nextSunday, serviceName } from '../../helpers/serviceDates'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
+import { useContextMenu } from '../ui/ContextMenu'
 import { IconButton } from '../ui/IconButton'
 import { ProgramSyncDialog } from './ProgramSyncDialog'
 
@@ -33,8 +34,35 @@ export function PresentationList() {
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
   const openDialog = useStore((s) => s.openDialog)
+  const { openMenu, menuElement } = useContextMenu()
   const liveId = useStore((s) => s.livePresentationId)
   const sorted = [...presentations].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+
+  const menuFor = (p: (typeof presentations)[number]) => [
+    { label: 'Mở', onSelect: () => setCurrentPresentation(p.id) },
+    { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: () => setRenamingId(p.id) },
+    {
+      label: 'Nhân bản',
+      icon: <Copy size={14} />,
+      onSelect: () => {
+        commitStep()
+        duplicatePresentation(p.id)
+        useStore.getState().showToast(`Đã nhân bản “${p.name}”`, true)
+      }
+    },
+    'separator' as const,
+    {
+      label: p.id === liveId ? 'Đang chiếu — không xóa được' : 'Xóa',
+      icon: <Trash size={14} />,
+      danger: true,
+      disabled: p.id === liveId,
+      onSelect: () => {
+        commitStep()
+        deletePresentation(p.id)
+        useStore.getState().showToast(`Đã xóa buổi nhóm “${p.name}”`, true)
+      }
+    }
+  ]
 
   const defaultName = () => serviceName(nextSunday(new Date()))
 
@@ -86,6 +114,7 @@ export function PresentationList() {
               </div>
             ) : (
               <div
+                onContextMenu={(e) => openMenu(e, menuFor(p))}
                 className={`flex h-10 items-center gap-2 rounded-md px-2 text-[13px] ${
                   p.id === currentId ? 'bg-select/15 text-fg' : 'text-fg-2 hover:bg-raised'
                 }`}
@@ -137,6 +166,7 @@ export function PresentationList() {
           </li>
         ))}
       </ul>
+      {menuElement}
     </div>
   )
 }

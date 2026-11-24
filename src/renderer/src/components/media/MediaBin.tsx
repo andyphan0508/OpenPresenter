@@ -1,54 +1,105 @@
-import { ImageSquare, Plus, Trash, VideoCamera } from '@phosphor-icons/react'
-import { mediaBackground, pickMediaFiles } from '../../api/media'
+import { ImageSquare, MagnifyingGlass, Plus } from '@phosphor-icons/react'
+import { useMemo, useState, type DragEvent } from 'react'
+import { pathForFile, pickMediaFiles } from '../../api/media'
+import { hasFiles, mediaTypeOf } from '../../helpers/dnd'
+import { filterMedia, sortMedia, type MediaFilter, type MediaSort } from '../../helpers/mediaFilter'
 import { useStore } from '../../store'
-import { BackgroundLayer } from '../slides/BackgroundLayer'
+import type { MediaItem } from '../../types'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
-import { IconButton } from '../ui/IconButton'
-import { commitStep } from '../../store/history'
+import { Menu } from '../ui/Menu'
+import { MediaSidebar } from './MediaSidebar'
+import { MediaTile } from './MediaTile'
 
-// Media bin: click an item to put it on the media layer (behind lyrics). F3 clears it.
+const SORTS: { id: MediaSort; label: string }[] = [
+  { id: 'manual', label: 'Thủ công' },
+  { id: 'name', label: 'Tên' },
+  { id: 'type', label: 'Loại' }
+]
+
+// Media bin (ProPresenter 6 "Video/Image"): category list + thumbnails. Click puts an item on the
+// media layer (behind lyrics, F3 clears); Finder files can be dropped in.
 export function MediaBin() {
   const media = useStore((s) => s.media)
-  const liveMediaId = useStore((s) => s.liveMediaId)
-  const { addMedia, removeMedia, setLiveMedia } = useStore.getState()
+  const [filter, setFilter] = useState<MediaFilter>({ by: 'all' })
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<MediaSort>('manual')
+  const [size, setSize] = useState(150)
+  const [dropping, setDropping] = useState(false)
 
-  const add = async () => addMedia(await pickMediaFiles())
+  const shown = useMemo(() => sortMedia(filterMedia(media, filter, query), sort), [media, filter, query, sort])
+
+  // New items inherit the open category so they land where the user is looking.
+  const inherit = (): Pick<MediaItem, 'tag' | 'role'> => (filter.by === 'tag' ? { tag: filter.tag } : filter.by === 'role' ? { role: filter.role } : {})
+  const add = async () => useStore.getState().addMedia((await pickMediaFiles()).map((m) => ({ ...m, ...inherit() })))
+
+  const onDrop = (e: DragEvent) => {
+    setDropping(false)
+    if (!hasFiles(e)) return
+    e.preventDefault()
+    const items: Omit<MediaItem, 'id'>[] = []
+    let skipped = 0
+    for (const f of [...e.dataTransfer.files]) {
+      const path = pathForFile(f)
+      const type = path ? mediaTypeOf(path) : null
+      if (!type) skipped++
+      else items.push({ name: f.name.replace(/\.[^.]+$/, ''), path, type, ...inherit() })
+    }
+    const s = useStore.getState()
+    if (items.length) s.addMedia(items)
+    if (items.length || skipped) s.showToast(`${items.length ? `Đã thêm ${items.length} media` : 'Không có file hỗ trợ'}${skipped && items.length ? ` · bỏ qua ${skipped} file không hỗ trợ` : ''}`)
+  }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-2 px-3 py-2">
-        <Button size="sm" icon={<Plus size={13} />} onClick={add}>
-          Thêm ảnh / video
-        </Button>
-        <span className="text-2xs text-muted">Bấm để chiếu làm nền phía sau lời · F3 để xóa</span>
+    <div
+      className={`flex h-full ${dropping ? 'outline outline-2 -outline-offset-2 outline-select bg-select/5' : ''}`}
+      onDragOver={(e) => {
+        if (!hasFiles(e)) return
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'copy'
+        setDropping(true)
+      }}
+      onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setDropping(false)}
+      onDrop={onDrop}
+    >
+      <MediaSidebar media={media} filter={filter} onFilter={setFilter} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-2 px-3 py-2">
+          <Menu
+            trigger={(toggle) => (
+              <Button size="sm" onClick={toggle}>
+                Sắp xếp: {SORTS.find((x) => x.id === sort)?.label} ▾
+              </Button>
+            )}
+            items={SORTS.map((x) => ({ label: `${sort === x.id ? '✓ ' : '   '}${x.label}`, onSelect: () => setSort(x.id) }))}
+          />
+          <div className="relative min-w-0 flex-1">
+            <MagnifyingGlass size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="Tìm media…" aria-label="Tìm media" className="input h-7 pl-8" />
+          </div>
+          <span className="text-2xs text-muted">{shown.length} mục</span>
+          <Button size="sm" icon={<Plus size={13} />} onClick={add}>
+            Thêm
+          </Button>
+        </div>
+        {shown.length === 0 ? (
+          <EmptyState
+            icon={<ImageSquare size={32} />}
+            title={media.length === 0 ? 'Chưa có media' : 'Không có media phù hợp'}
+            hint="Bấm “Thêm” hoặc kéo ảnh / video từ Finder vào đây."
+          />
+        ) : (
+          <ul className="grid flex-1 content-start gap-2.5 overflow-y-auto px-3 pb-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
+            {shown.map((m) => (
+              <MediaTile key={m.id} m={m} />
+            ))}
+          </ul>
+        )}
+        <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-1 text-2xs text-muted">
+          <span>Bấm để chiếu làm nền phía sau lời · F3 để xóa</span>
+          <input type="range" min={100} max={260} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Cỡ hình thu nhỏ" className="w-28" />
+        </div>
       </div>
-      {media.length === 0 ? (
-        <EmptyState icon={<ImageSquare size={32} />} title="Chưa có media" hint="Thêm video nền lặp (loop) hoặc hình ảnh để dùng trong buổi nhóm." />
-      ) : (
-        <ul className="grid flex-1 content-start gap-2.5 overflow-y-auto px-3 pb-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
-          {media.map((m) => {
-            const live = m.id === liveMediaId
-            return (
-              <li key={m.id} className={`group relative overflow-hidden rounded-md bg-black ${live ? 'ring-[3px] ring-live' : 'ring-1 ring-line-strong hover:ring-fg-2'}`}>
-                <button type="button" onClick={() => setLiveMedia(live ? null : m.id)} aria-pressed={live} className="block w-full cursor-pointer text-left">
-                  <div className="relative aspect-video">
-                    <BackgroundLayer bg={mediaBackground(m)} play={false} />
-                  </div>
-                  <span className="flex h-6 items-center gap-1.5 bg-surface px-2 text-2xs text-fg-2">
-                    {m.type === 'video' ? <VideoCamera size={12} /> : <ImageSquare size={12} />}
-                    <span className="truncate">{m.name}</span>
-                    {live && <span className="ml-auto font-bold text-live">LIVE</span>}
-                  </span>
-                </button>
-                <div className="absolute right-1 top-1 hidden rounded bg-black/60 group-hover:block">
-                  <IconButton size="sm" tone="danger" label="Xóa khỏi ngăn media" icon={<Trash size={12} />} className="text-white" onClick={() => { commitStep(); removeMedia(m.id); useStore.getState().showToast(`Đã xóa “${m.name}”`, true) }} />
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-      )}
     </div>
   )
 }

@@ -10,3 +10,6 @@ export function mediaBackground(item: MediaItem): SlideBackground {
     ? { type: 'video', url: mediaUrl(item.path), loop: !!item.loop, muted: false }
     : { type: 'image', url: mediaUrl(item.path), fit: 'cover' }
 }
+
+// Real path of a file dropped from Finder / Explorer.
+export const pathForFile = (file: File) => window.api.files.pathForFile(file)

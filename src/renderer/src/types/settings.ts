@@ -38,5 +38,6 @@ export interface AppSettings {
   contiguous: boolean // Pro6 layout: whole service in one scroll (true) or only the selected item
   logoMediaId: string // F6 / Logo button: media bin item shown full screen; '' = not set
   uiMotion: boolean // press bounce / live pop in the operator window (never affects the output)
+  colorTagNames: Record<string, string> // custom names for media color tags (id → name)
   autoHotKeys: boolean // new service items get hot keys from their labels (ĐK → C…), like ProPresenter 6
 }

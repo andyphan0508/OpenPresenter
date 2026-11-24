@@ -11,7 +11,7 @@ const PERSISTED = [
 
 type Saved = Partial<Pick<AppState, (typeof PERSISTED)[number]>>
 
-const snapshot = (s: AppState): Saved => Object.fromEntries(PERSISTED.map((k) => [k, s[k]]))
+export const snapshot = (s: AppState): Saved => Object.fromEntries(PERSISTED.map((k) => [k, s[k]]))
 
 // Data saved before themes existed: song/Bible slides get the default theme for their kind.
 function linkLegacySlides(presentations: AppState['presentations'], settings: AppState['settings']) {

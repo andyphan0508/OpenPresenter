@@ -1,13 +1,13 @@
 import { Export, MusicNotes, PencilSimple, Play, Plus, Trash } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { FILTERS, saveTextFile } from '../../api/files'
-import { orderedSections } from '../../helpers/arrangement'
 import { songToOpenLyrics } from '../../helpers/openLyrics'
-import { createThemedSlide } from '../../helpers/slideFactory'
+import { LIBRARY_LIVE_ID, songPreviewSlides } from '../../helpers/libraryShow'
 import { songRefLabel } from '../../helpers/songSearch'
 import { addToService as addWithToast } from '../../hooks/addToService'
 import { useSelectedSong } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
+import { useContextMenu } from '../ui/ContextMenu'
 import { SlideTile } from '../show/SlideTile'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
@@ -21,15 +21,13 @@ export function SongView() {
   const songThemeId = useStore((s) => s.settings.songThemeId)
   const gridSize = useStore((s) => s.settings.gridSize)
   const currentPresentationId = useStore((s) => s.currentPresentationId)
-  const { updateSong, deleteSong, selectSong, setMode, addSongToService, goLive } = useStore.getState()
+  const autoHotKeys = useStore((s) => s.settings.autoHotKeys)
+  const liveSlideId = useStore((s) => s.liveSlideId)
+  const livePresentationId = useStore((s) => s.livePresentationId)
+  const { updateSong, deleteSong, selectSong, setMode, addSongToService, goLive, goLiveLibrary } = useStore.getState()
+  const { openMenu, menuElement } = useContextMenu()
 
-  const previews = useMemo(() => {
-    if (!song) return []
-    const group = { id: song.id, title: song.title, kind: 'song' as const }
-    return orderedSections(song).map((s) =>
-      createThemedSlide({ label: s.sectionLabel, content: s.content, translation: s.translation, sectionType: s.sectionType }, group, songThemeId)
-    )
-  }, [song, songThemeId])
+  const previews = useMemo(() => (song ? songPreviewSlides(song, songThemeId, autoHotKeys) : []), [song, songThemeId, autoHotKeys])
 
   if (!song) {
     return <EmptyState icon={<MusicNotes size={36} />} title="Chọn một bài hát" hint="Tìm theo tên, lời hoặc số bài ở cột bên trái." />
@@ -84,14 +82,31 @@ export function SongView() {
 
       <ArrangementBar song={song} onChange={(u) => updateSong(song.id, u)} />
 
+      <p className="px-4 pt-2 text-xs text-muted">Bấm slide để chiếu ngay — không cần thêm vào chương trình.</p>
       <div
         className="grid flex-1 content-start gap-3 overflow-y-auto p-4"
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}
       >
         {previews.map((slide, i) => (
-          <SlideTile key={i} slide={slide} themes={themes} index={i} />
+          <SlideTile
+            key={slide.id}
+            slide={slide}
+            themes={themes}
+            index={i}
+            live={slide.id === liveSlideId && livePresentationId === LIBRARY_LIVE_ID}
+            onClick={() => goLiveLibrary(song, previews, slide.id)}
+            onContextMenu={(e) =>
+              openMenu(e, [
+                { label: 'Chiếu', icon: <Play size={15} weight="fill" />, onSelect: () => goLiveLibrary(song, previews, slide.id) },
+                { label: 'Thêm bài vào chương trình', icon: <Plus size={15} />, disabled: !currentPresentationId, onSelect: () => addToService(false) },
+                'separator',
+                { label: 'Soạn lời', icon: <PencilSimple size={15} />, onSelect: () => setMode('edit') }
+              ])
+            }
+          />
         ))}
       </div>
+      {menuElement}
     </div>
   )
 }

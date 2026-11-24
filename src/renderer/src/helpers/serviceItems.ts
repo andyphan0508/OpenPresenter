@@ -45,3 +45,15 @@ export function shownItems(items: ServiceItem[], contiguous: boolean, currentSli
   const current = items.find((i) => i.slides.some((s) => s.id === currentSlideId)) ?? items[0]
   return current ? [current] : []
 }
+
+// Drag & drop in the service order: put item `key` before `beforeKey` (null = at the end).
+export function moveItemTo(slides: Slide[], key: string, beforeKey: string | null): Slide[] {
+  const items = serviceItems(slides)
+  const item = items.find((i) => i.key === key)
+  if (!item || key === beforeKey) return slides
+  const rest = items.filter((i) => i.key !== key)
+  const at = beforeKey ? rest.findIndex((i) => i.key === beforeKey) : rest.length
+  if (at < 0) return slides
+  rest.splice(at, 0, item)
+  return rest.flatMap((i) => i.slides)
+}

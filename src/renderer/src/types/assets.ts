@@ -16,6 +16,8 @@ export interface MediaItem {
   path: string
   type: 'image' | 'video'
   loop?: boolean // videos play once unless set
+  tag?: string // color tag id (constants/colorTags.ts)
+  role?: 'background' | 'foreground' // ProPresenter bins: behind the lyrics (default) or replacing them
 }
 
 export type PropPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | 'center'

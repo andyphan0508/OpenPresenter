@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { mediaUrl } from '../../api/media'
 import { withBackground, withLabel, withTheme, withTransition } from '../../helpers/bulkEdit'
 import { useStore } from '../../store'
+import { deleteSlidesSafely } from '../../store/commands'
 import { commitStep } from '../../store/history'
 import type { Slide, SlideTransition } from '../../types'
 import { Button } from '../ui/Button'
@@ -24,7 +25,7 @@ export function BulkBar({ presId }: { presId: string }) {
   const themes = useStore((s) => s.themes)
   const media = useStore((s) => s.media)
   const single = useStore((s) => (s.selectedSlideIds.length === 1 ? s.presentations.find((p) => p.id === presId)?.slides.find((x) => x.id === s.selectedSlideIds[0]) : undefined))
-  const { updateSlides, deleteSlides, clearSlideSelection, showToast } = useStore.getState()
+  const { updateSlides, clearSlideSelection, showToast } = useStore.getState()
   const [label, setLabel] = useState('')
   if (!ids.length) return null
 
@@ -34,11 +35,7 @@ export function BulkBar({ presId }: { presId: string }) {
     updateSlides(presId, ids, fn)
     showToast(`Đã ${what} cho ${n} slide`, true)
   }
-  const remove = () => {
-    commitStep()
-    deleteSlides(presId, ids)
-    showToast(`Đã xóa ${n} slide`, true)
-  }
+  const remove = () => deleteSlidesSafely(presId, ids)
 
   return (
     <div
