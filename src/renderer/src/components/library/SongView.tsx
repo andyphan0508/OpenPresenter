@@ -88,8 +88,8 @@ export function SongView() {
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}
       >
         {previews.map((slide, i) => (
+          <div key={slide.id} className="-m-1 p-1" style={{ contentVisibility: 'auto', containIntrinsicHeight: `auto ${Math.round((gridSize * 9) / 16) + 32}px` }}>
           <SlideTile
-            key={slide.id}
             slide={slide}
             themes={themes}
             index={i}
@@ -104,6 +104,7 @@ export function SongView() {
               ])
             }
           />
+          </div>
         ))}
       </div>
       {menuElement}

@@ -51,7 +51,8 @@ export const SlideView = memo(function SlideView({
       className={`relative overflow-hidden ${fill ? 'h-full w-full' : 'aspect-video w-full'} ${className}`}
       style={{ backgroundColor: fill && backgroundColor !== 'transparent' ? '#000' : backgroundColor }}
     >
-      <div
+      {/* Tiles skipped by content-visibility measure 0: draw nothing until measured. */}
+      {size.width > 0 && <div
         className="absolute"
         style={{
           width: DESIGN_WIDTH,
@@ -76,7 +77,7 @@ export const SlideView = memo(function SlideView({
         <PropsLayer props={props} />
         {message && <MessageBar text={message} />}
         {children}
-      </div>
+      </div>}
     </div>
   )
 })

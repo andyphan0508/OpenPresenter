@@ -144,16 +144,16 @@ export const decklinkStatus = () => status
 // Sync output: the device keeps showing the last frame, so we only push when the page repaints.
 // While a frame is in flight only the newest one is kept; older ones are dropped.
 let busy = false
-let pending: Buffer | null = null
+let pending: (() => Buffer) | null = null
 
-export async function pushFrame(frame: Buffer): Promise<void> {
+export async function pushFrame(frame: () => Buffer): Promise<void> {
   if (busy) {
     pending = frame
     return
   }
   busy = true
   try {
-    await playback?.displayFrame(frame)
+    await playback?.displayFrame(frame())
   } catch (e) {
     console.error('[decklink] displayFrame', message(e))
   }

@@ -122,7 +122,8 @@ export function SlideGrid() {
                 <div
                   key={slide.id}
                   data-slide-id={slide.id}
-                  className="relative"
+                  className="relative -m-1 p-1"
+                  style={{ contentVisibility: 'auto', containIntrinsicHeight: `auto ${Math.round((gridSize * 9) / 16) + 32}px` }} // skip off-screen tiles; p-1 keeps rings inside the paint clip
                   draggable
                   onDragStart={(e) => setDrag(e, 'slides', checkedIds.includes(slide.id) ? checkedIds : [slide.id])}
                   onDragEnd={clearOver}
@@ -162,7 +163,7 @@ export function SlideGrid() {
                   {over?.id === slide.id && (
                     <span
                       aria-hidden
-                      className={`pointer-events-none absolute z-10 ${over.side ? `inset-y-0 w-[3px] rounded bg-select ${over.side === 'before' ? '-left-[7px]' : '-right-[7px]'}` : 'inset-0 rounded-md bg-select/25 ring-2 ring-select'}`}
+                      className={`pointer-events-none absolute z-10 ${over.side ? `inset-y-0 w-[3px] rounded bg-select ${over.side === 'before' ? 'left-0' : 'right-0'}` : 'inset-0 rounded-md bg-select/25 ring-2 ring-select'}`}
                     />
                   )}
                   <SlideTile

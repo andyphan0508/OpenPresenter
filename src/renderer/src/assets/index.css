@@ -185,3 +185,7 @@ body {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+/* Low-end mode also drops backdrop blur (costly on weak GPUs). */
+.app-ui.motion-off * {
+  backdrop-filter: none !important;
+}

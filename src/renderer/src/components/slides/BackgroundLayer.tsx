@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePosterUrl } from '../../helpers/videoPoster'
 import { useMediaClockFollower } from '../../hooks/useMediaClock'
 import type { MediaClock, SlideBackground } from '../../types'
 
@@ -29,7 +30,19 @@ export function BackgroundLayer({ bg, ...rest }: BackgroundLayerProps) {
   return <VideoBackground key={bg.url} bg={bg} {...rest} />
 }
 
-function VideoBackground({ bg, play, audio, clock, onVideo }: Omit<BackgroundLayerProps, 'bg'> & { bg: VideoBg }) {
+function VideoBackground(props: Omit<BackgroundLayerProps, 'bg'> & { bg: VideoBg }) {
+  return props.play ? <LiveVideo {...props} /> : <PosterBackground {...props} />
+}
+
+// Thumbnails: a cached still instead of a <video>; falls back to one if the frame can't be extracted.
+function PosterBackground(props: Omit<BackgroundLayerProps, 'bg'> & { bg: VideoBg }) {
+  const poster = usePosterUrl(props.bg.url)
+  if (poster === undefined) return <div className="absolute inset-0 bg-black" />
+  if (poster === null) return <LiveVideo {...props} />
+  return <img src={poster} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+}
+
+function LiveVideo({ bg, play, audio, clock, onVideo }: Omit<BackgroundLayerProps, 'bg'> & { bg: VideoBg }) {
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   useMediaClockFollower(video, bg.url, clock)
   useEffect(() => {

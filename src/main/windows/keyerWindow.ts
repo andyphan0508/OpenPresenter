@@ -1,28 +1,28 @@
-import { BrowserWindow, screen } from 'electron'
+import { BrowserWindow } from 'electron'
 import { attachDisplay } from './displayWindows'
 import { loadRenderer, preloadPath } from './loadRenderer'
 
 let win: BrowserWindow | null = null
 
 // Hidden offscreen copy of the audience output; every repaint is handed to the video device as BGRA.
-export function openKeyerWindow(width: number, height: number, fps: number, keyMode: string, onFrame: (bgra: Buffer) => void): void {
+export function openKeyerWindow(width: number, height: number, fps: number, keyMode: string, onFrame: (bgra: () => Buffer) => void): void {
   closeKeyerWindow()
-  // Offscreen pages paint at the primary display's scale (2× on Retina): size the page so pixels = video size.
-  const scale = screen.getPrimaryDisplay().scaleFactor
   win = new BrowserWindow({
-    width: Math.round(width / scale),
-    height: Math.round(height / scale),
+    width,
+    height,
     show: false,
     frame: false,
     transparent: true,
     backgroundColor: '#00000000',
-    webPreferences: { preload: preloadPath(), sandbox: false, contextIsolation: true, offscreen: true, backgroundThrottling: false }
+    // deviceScaleFactor 1 → frame pixels = video size (Electron ≥42 defaults to 1; pinned so it never follows the screen).
+    webPreferences: { preload: preloadPath(), sandbox: false, contextIsolation: true, offscreen: { deviceScaleFactor: 1 }, backgroundThrottling: false }
   })
   win.webContents.setFrameRate(fps)
   win.webContents.on('paint', (_e, _dirty, image) => {
-    // Fallback for fractional scales where the rounding above misses by a pixel.
+    // Safety net if the frame ever comes out at another size.
     const { width: w, height: h } = image.getSize()
-    onFrame((w === width && h === height ? image : image.resize({ width, height, quality: 'best' })).toBitmap())
+    // Lazy: dropped frames never pay for the resize + bitmap copy.
+    onFrame(() => (w === width && h === height ? image : image.resize({ width, height, quality: 'good' })).toBitmap())
   })
   attachDisplay('keyer', win)
   loadRenderer(win, 'keyer', { key: keyMode })

@@ -9,7 +9,9 @@
     "preview": "electron-vite preview",
     "start": "electron-vite dev",
     "check": "esbuild scripts/check.ts --bundle --platform=node --log-level=warning | node",
-    "setup:blackmagic": "node scripts/setup-blackmagic.mjs"
+    "setup:blackmagic": "node scripts/setup-blackmagic.mjs",
+    "dist:mac": "electron-vite build && electron-builder --mac",
+    "dist:win": "electron-vite build && electron-builder --win"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",
@@ -30,7 +32,8 @@
     "@types/uuid": "^9.0.7",
     "@vitejs/plugin-react": "^4.2.1",
     "autoprefixer": "^10.4.17",
-    "electron": "^29.0.1",
+    "electron": "43.8.8",
+    "electron-builder": "26.18.1",
     "electron-vite": "^2.0.0",
     "postcss": "^8.4.33",
     "tailwindcss": "^3.4.1",

@@ -27,6 +27,7 @@ import { checkMediaBin } from './checks/mediaBin'
 import { checkLibraryLive } from './checks/libraryLive'
 import { checkSlideOps } from './checks/slideOps'
 import { checkSlideMenu } from './checks/slideMenu'
+import { checkPerf } from './checks/perf'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
@@ -166,6 +167,7 @@ checkLayout()
 checkLibrary()
 checkHotKeys()
 checkLive()
+checkPerf()
 checkMediaBin()
 checkLibraryLive()
 checkSlideOps()

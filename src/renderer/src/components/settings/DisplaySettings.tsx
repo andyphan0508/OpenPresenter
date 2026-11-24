@@ -118,8 +118,8 @@ export function DisplaySettings() {
           className="mt-0.5 accent-select"
         />
         <span>
-          Hiệu ứng giao diện (nảy khi bấm, slide vừa chiếu nhún nhẹ)
-          <span className="block text-2xs text-muted">Chỉ trong cửa sổ điều khiển, không ảnh hưởng màn chiếu. Tắt nếu máy yếu; cũng tự tắt khi macOS bật Giảm chuyển động.</span>
+          Hiệu ứng giao diện
+          <span className="block text-2xs text-muted">Tắt trên máy yếu: bỏ hiệu ứng nảy, làm mờ nền, chuyển động của giao diện điều khiển (không ảnh hưởng màn hình chiếu).</span>
         </span>
       </label>
       <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">

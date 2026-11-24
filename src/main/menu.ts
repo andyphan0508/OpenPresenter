@@ -1,4 +1,4 @@
-import { Menu, type BrowserWindow, type MenuItemConstructorOptions } from 'electron'
+import { BrowserWindow, Menu, type BaseWindow, type MenuItemConstructorOptions } from 'electron'
 
 export type EditCommand = 'undo' | 'redo' | 'selectAll'
 
@@ -9,7 +9,7 @@ export type EditCommand = 'undo' | 'redo' | 'selectAll'
  */
 export function buildAppMenu(): void {
   const isMac = process.platform === 'darwin'
-  const edit = (command: EditCommand) => (_: unknown, win?: BrowserWindow) => win?.webContents.send('edit-command', command)
+  const edit = (command: EditCommand) => (_: unknown, win?: BaseWindow) => win instanceof BrowserWindow && win.webContents.send('edit-command', command)
 
   const template: MenuItemConstructorOptions[] = [
     ...(isMac ? [{ role: 'appMenu' as const }] : []),
