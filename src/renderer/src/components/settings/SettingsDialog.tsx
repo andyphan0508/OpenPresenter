@@ -39,6 +39,7 @@ export function SettingsDialog({
       {tab === 'blackmagic' && <BlackmagicSettings control={decklink} />}
       {tab === 'remote' && <RemoteSettings status={remoteStatus} />}
       {tab === 'midi' && <MidiSettings />}
+      <p className="mt-6 text-right text-2xs text-faint">OpenPresenter {__APP_VERSION__}</p>
     </Modal>
   )
 }
