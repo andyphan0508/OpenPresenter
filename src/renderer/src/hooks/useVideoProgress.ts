@@ -3,7 +3,7 @@ import { useEffect, useReducer } from 'react'
 const EVENTS = ['timeupdate', 'durationchange', 'play', 'pause', 'seeked', 'ended'] as const
 
 // Re-renders on playback events and reads position/duration straight from the element.
-export function useVideoProgress(video: HTMLVideoElement | null) {
+export function useVideoProgress(video: HTMLMediaElement | null) {
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   useEffect(() => {
     if (!video) return

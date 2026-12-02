@@ -1,13 +1,16 @@
+import { mediaLoops } from '../helpers/liveVideo'
 import type { MediaItem, SlideBackground } from '../types'
 
 // Served by the main process "media://" protocol, so every window can show local files.
 export const mediaUrl = (path: string) => `media://local/${encodeURIComponent(path)}`
 
-export const pickMediaFiles = (imagesOnly = false) => window.api.files.pickMedia(imagesOnly)
+// imagesOnly: images; noAudio: images + video (backgrounds); default: everything incl. audio.
+export const pickMediaFiles = (imagesOnly = false, noAudio = false) => window.api.files.pickMedia(imagesOnly, noAudio)
 
+// Image / video items only — audio is never a background (callers check `item.type !== 'audio'`).
 export function mediaBackground(item: MediaItem): SlideBackground {
   return item.type === 'video'
-    ? { type: 'video', url: mediaUrl(item.path), loop: !!item.loop, muted: false }
+    ? { type: 'video', url: mediaUrl(item.path), loop: mediaLoops(item), muted: false }
     : { type: 'image', url: mediaUrl(item.path), fit: 'cover' }
 }
 

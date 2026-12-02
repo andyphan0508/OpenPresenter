@@ -28,6 +28,8 @@ import { checkLibraryLive } from './checks/libraryLive'
 import { checkSlideOps } from './checks/slideOps'
 import { checkSlideMenu } from './checks/slideMenu'
 import { checkPerf } from './checks/perf'
+import { checkAudio } from './checks/audio'
+import { checkVideoLoop } from './checks/videoLoop'
 import { checkPptx } from './checks/pptx'
 import type { Song, Timer } from '../src/renderer/src/types'
 
@@ -168,6 +170,8 @@ checkLibrary()
 checkHotKeys()
 checkLive()
 checkPerf()
+checkVideoLoop()
+checkAudio()
 checkMediaBin()
 checkLibraryLive()
 checkSlideOps()

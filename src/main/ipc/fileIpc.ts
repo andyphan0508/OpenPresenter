@@ -6,6 +6,7 @@ import { MEDIA_EXTENSIONS } from '../services/mediaProtocol'
 type Filter = { name: string; extensions: string[] }
 const MAX_TEXT_BYTES = 20 * 1024 * 1024
 const VIDEO = new Set(['mp4', 'm4v', 'mov', 'webm'])
+const AUDIO = new Set(['mp3', 'm4a', 'aac', 'wav', 'ogg', 'flac'])
 
 // The renderer can only touch files the user picked in a native dialog.
 export function registerFileIpc(): void {
@@ -24,17 +25,16 @@ export function registerFileIpc(): void {
     return res.filePath
   })
 
-  ipcMain.handle('file:pick-media', async (_e, imagesOnly: boolean) => {
-    const extensions = imagesOnly ? MEDIA_EXTENSIONS.filter((e) => !VIDEO.has(e)) : MEDIA_EXTENSIONS
+  ipcMain.handle('file:pick-media', async (_e, imagesOnly: boolean, noAudio = false) => {
+    const extensions = imagesOnly ? MEDIA_EXTENSIONS.filter((e) => !VIDEO.has(e) && !AUDIO.has(e)) : noAudio ? MEDIA_EXTENSIONS.filter((e) => !AUDIO.has(e)) : MEDIA_EXTENSIONS
     const res = await dialog.showOpenDialog({
-      filters: [{ name: imagesOnly ? 'Ảnh' : 'Ảnh & video', extensions }],
+      filters: [{ name: imagesOnly ? 'Ảnh' : noAudio ? 'Ảnh & video' : 'Ảnh, video & âm thanh', extensions }],
       properties: ['openFile', 'multiSelections']
     })
     if (res.canceled) return []
-    return res.filePaths.map((p) => ({
-      path: p,
-      name: path.basename(p, path.extname(p)),
-      type: VIDEO.has(path.extname(p).slice(1).toLowerCase()) ? 'video' : 'image'
-    }))
+    return res.filePaths.map((p) => {
+      const ext = path.extname(p).slice(1).toLowerCase()
+      return { path: p, name: path.basename(p, path.extname(p)), type: VIDEO.has(ext) ? 'video' : AUDIO.has(ext) ? 'audio' : 'image' }
+    })
   })
 }

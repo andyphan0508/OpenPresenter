@@ -3,10 +3,11 @@ import fs from 'fs'
 import path from 'path'
 import { Readable } from 'stream'
 
-// media://local/<encodeURIComponent(absolute path)> — lets every window (dev server or file://) show local images/videos.
+// media://local/<encodeURIComponent(absolute path)> — lets every window (dev server or file://) show local images/videos/audio.
 const MIME: Record<string, string> = {
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.gif': 'image/gif', '.webp': 'image/webp',
-  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm'
+  '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/quicktime', '.webm': 'video/webm',
+  '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.aac': 'audio/aac', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.flac': 'audio/flac'
 }
 export const MEDIA_EXTENSIONS = Object.keys(MIME).map((e) => e.slice(1))
 

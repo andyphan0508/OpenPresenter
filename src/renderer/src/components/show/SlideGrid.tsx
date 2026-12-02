@@ -13,7 +13,7 @@ import { useContextMenu } from '../ui/ContextMenu'
 import { BulkBar } from './BulkBar'
 import { ItemHeader } from './ItemHeader'
 import { QuickEditDialog } from './QuickEditDialog'
-import { applyMediaBackground } from './slideActions'
+import { applyAudioCue, applyMediaBackground } from './slideActions'
 import { slideMenuItems } from './SlideContextMenu'
 import { SlideTile } from './SlideTile'
 
@@ -156,7 +156,10 @@ export function SlideGrid() {
                       st.showToast(e.altKey ? `Đã sao chép ${ids.length} slide` : `Đã chuyển ${ids.length} slide`, true)
                     } else {
                       const item = st.media.find((m) => m.id === readDrag(e, 'media'))
-                      if (item) applyMediaBackground(presId, checkedIds.includes(slide.id) ? checkedIds : [slide.id], item)
+                      if (!item) return
+                      const target = checkedIds.includes(slide.id) ? checkedIds : [slide.id]
+                      if (item.type === 'audio') applyAudioCue(presId, target, item)
+                      else applyMediaBackground(presId, target, item)
                     }
                   }}
                 >

@@ -23,6 +23,7 @@ const CLEARS: { what: Extract<SlideCue, { type: 'clear' }>['what']; label: strin
   { what: 'media', label: 'Nền' },
   { what: 'props', label: 'Props' },
   { what: 'messages', label: 'Tin nhắn' },
+  { what: 'audio', label: 'Âm thanh' },
   { what: 'all', label: 'Tất cả (trừ chữ)' }
 ]
 
@@ -41,6 +42,8 @@ export function slideMenuItems(presId: string, target: Slide, ids: string[], qui
     s.updateSlides(presId, ids, fn)
     s.showToast(`Đã ${what} (${n} slide)`, true)
   }
+  const visual = s.media.filter((m) => m.type !== 'audio') // audio is never a background / media cue
+  const sounds = s.media.filter((m) => m.type === 'audio')
   const cue = (c: SlideCue, what: string) => apply(withCue(c), what)
 
   const disabled = all((x) => !!x.disabled) // all disabled → "Bật"; any enabled → "Tắt"
@@ -92,8 +95,13 @@ export function slideMenuItems(presId: string, target: Slide, ids: string[], qui
         { label: 'Xóa', submenu: CLEARS.map((c) => ({ label: c.label, onSelect: () => cue({ type: 'clear', what: c.what }, `thêm cue xóa ${c.label.toLowerCase()}`) })) },
         {
           label: 'Media',
-          disabled: !s.media.length,
-          submenu: s.media.map((m) => ({ label: m.name, color: colorTag(m.tag)?.color, onSelect: () => cue({ type: 'media', mediaId: m.id }, 'thêm cue media') }))
+          disabled: !visual.length,
+          submenu: visual.map((m) => ({ label: m.name, color: colorTag(m.tag)?.color, onSelect: () => cue({ type: 'media', mediaId: m.id }, 'thêm cue media') }))
+        },
+        {
+          label: 'Phát âm thanh',
+          disabled: !sounds.length,
+          submenu: sounds.map((m) => ({ label: m.name, color: colorTag(m.tag)?.color, onSelect: () => cue({ type: 'audio', mediaId: m.id }, 'thêm cue âm thanh') }))
         },
         {
           label: 'Bắt đầu hẹn giờ',
@@ -113,10 +121,19 @@ export function slideMenuItems(presId: string, target: Slide, ids: string[], qui
       label: 'Nền',
       icon: <Image size={14} />,
       submenu: [
+        // Own video backgrounds only (a theme's video loops per theme, from the transport under the preview).
+        slides.length > 0 && slides.every((x) => !x.themeId && x.background.type === 'video') && {
+          label: 'Lặp lại video',
+          checked: all((x) => x.background.type === 'video' && x.background.loop),
+          onSelect: () => {
+            const loop = !all((x) => x.background.type === 'video' && x.background.loop)
+            apply((x) => (x.background.type === 'video' ? { ...x, background: { ...x.background, loop } } : x), loop ? 'bật lặp video' : 'tắt lặp video')
+          }
+        },
         { label: 'Màu đen', onSelect: () => applyBackground(presId, ids, { type: 'color', value: '#000000' }) },
         { label: 'Màu trắng', onSelect: () => applyBackground(presId, ids, { type: 'color', value: '#ffffff' }) },
-        ...(s.media.length ? ['separator' as const] : []),
-        ...s.media.map((m) => ({ label: m.name, color: colorTag(m.tag)?.color, onSelect: () => applyMediaBackground(presId, ids, m) }))
+        ...(visual.length ? ['separator' as const] : []),
+        ...visual.map((m) => ({ label: m.name, color: colorTag(m.tag)?.color, onSelect: () => applyMediaBackground(presId, ids, m) }))
       ]
     },
     {

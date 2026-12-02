@@ -10,7 +10,7 @@ const SWATCHES = ['#000000', '#0b1a2e', '#16213e', '#1a1a1a', '#2d1b69', '#14532
 // Color / image / video background picker (slide inspector + theme editor).
 export function BackgroundFields({ bg, onChange }: { bg: SlideBackground; onChange: (bg: SlideBackground) => void }) {
   const pick = async (type: 'image' | 'video') => {
-    const [file] = await pickMediaFiles(type === 'image')
+    const [file] = await pickMediaFiles(type === 'image', true)
     if (!file) return
     onChange(file.type === 'video' ? { type: 'video', url: mediaUrl(file.path), loop: true, muted: true } : { type: 'image', url: mediaUrl(file.path), fit: 'cover' })
   }

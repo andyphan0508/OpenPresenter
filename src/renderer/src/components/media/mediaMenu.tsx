@@ -1,5 +1,6 @@
-import { Flag, Image, PencilSimple, Plus, Repeat, Star, Trash } from '@phosphor-icons/react'
+import { Flag, Image, MusicNotes, PencilSimple, Plus, Repeat, Star, Stop, Trash } from '@phosphor-icons/react'
 import { COLOR_TAGS } from '../../constants/colorTags'
+import { mediaLoops } from '../../helpers/liveVideo'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { MediaItem } from '../../types'
@@ -8,7 +9,8 @@ import type { MenuItems } from '../ui/ContextMenu'
 // Right-click menu of a media item. `rename` starts the inline rename in the tile.
 export function mediaMenu(m: MediaItem, rename: () => void): MenuItems {
   const s = useStore.getState()
-  const live = s.liveMediaId === m.id
+  const audio = m.type === 'audio'
+  const live = audio ? s.liveAudioId === m.id : s.liveMediaId === m.id
   const isLogo = s.settings.logoMediaId === m.id
   const names = s.settings.colorTagNames
   const patch = (p: Partial<MediaItem>) => {
@@ -22,17 +24,40 @@ export function mediaMenu(m: MediaItem, rename: () => void): MenuItems {
     s.insertMediaSlide(presId, m, null) // end of the service: never splits an item
     s.showToast(`Đã tạo slide từ “${m.name}”`, true)
   }
+  const tagMenu = {
+    label: 'Thẻ màu',
+    submenu: [
+      { label: 'Không có', checked: !m.tag, onSelect: () => patch({ tag: undefined }) },
+      ...COLOR_TAGS.map((t) => ({ label: names[t.id] ?? t.name, color: t.color, checked: m.tag === t.id, onSelect: () => patch({ tag: t.id }) }))
+    ]
+  }
+  const remove = {
+    label: 'Xóa',
+    icon: <Trash size={14} />,
+    danger: true,
+    onSelect: () => {
+      commitStep()
+      s.removeMedia(m.id)
+      s.showToast(`Đã xóa “${m.name}”`, true)
+    }
+  }
+  if (audio) {
+    return [
+      { label: live ? 'Dừng' : 'Phát', icon: live ? <Stop size={14} /> : <MusicNotes size={14} />, onSelect: () => s.setLiveAudio(live ? null : m.id) },
+      { label: 'Tạo slide mới từ âm thanh này', icon: <Plus size={14} />, onSelect: newSlide },
+      'separator',
+      { label: 'Lặp lại', icon: <Repeat size={14} />, checked: m.loop === true, onSelect: () => patch({ loop: m.loop !== true }) },
+      tagMenu,
+      { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: rename },
+      'separator',
+      remove
+    ]
+  }
   return [
     { label: live ? 'Bỏ khỏi màn hình' : 'Chiếu làm nền', icon: <Image size={14} />, onSelect: () => s.setLiveMedia(live ? null : m.id) },
     { label: 'Tạo slide mới từ media này', icon: <Plus size={14} />, onSelect: newSlide },
     'separator',
-    {
-      label: 'Thẻ màu',
-      submenu: [
-        { label: 'Không có', checked: !m.tag, onSelect: () => patch({ tag: undefined }) },
-        ...COLOR_TAGS.map((t) => ({ label: names[t.id] ?? t.name, color: t.color, checked: m.tag === t.id, onSelect: () => patch({ tag: t.id }) }))
-      ]
-    },
+    tagMenu,
     {
       label: 'Vai trò',
       icon: <Flag size={14} />,
@@ -41,19 +66,10 @@ export function mediaMenu(m: MediaItem, rename: () => void): MenuItems {
         { label: 'Tiền cảnh', checked: m.role === 'foreground', onSelect: () => patch({ role: 'foreground' }) }
       ]
     },
-    m.type === 'video' && { label: 'Lặp lại', icon: <Repeat size={14} />, checked: !!m.loop, onSelect: () => patch({ loop: !m.loop }) },
+    m.type === 'video' && { label: 'Lặp lại', icon: <Repeat size={14} />, checked: mediaLoops(m), onSelect: () => patch({ loop: !mediaLoops(m) }) },
     { label: 'Đặt làm Logo (F6)', icon: <Star size={14} />, checked: isLogo, onSelect: () => s.updateSettings({ logoMediaId: isLogo ? '' : m.id }) },
     { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: rename },
     'separator',
-    {
-      label: 'Xóa',
-      icon: <Trash size={14} />,
-      danger: true,
-      onSelect: () => {
-        commitStep()
-        s.removeMedia(m.id)
-        s.showToast(`Đã xóa “${m.name}”`, true)
-      }
-    }
+    remove
   ]
 }

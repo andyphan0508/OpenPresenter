@@ -30,6 +30,7 @@ export function BulkBar({ presId }: { presId: string }) {
   if (!ids.length) return null
 
   const n = ids.length
+  const visual = media.filter((m) => m.type !== 'audio') // audio is never a background
   const apply = (fn: (slide: Slide) => Slide, what: string) => {
     commitStep()
     updateSlides(presId, ids, fn)
@@ -75,7 +76,7 @@ export function BulkBar({ presId }: { presId: string }) {
         value=""
         onChange={(e) => {
           const v = e.target.value
-          const item = media.find((m) => m.id === v)
+          const item = visual.find((m) => m.id === v)
           const bg = item
             ? item.type === 'video'
               ? { type: 'video' as const, url: mediaUrl(item.path), loop: true, muted: true }
@@ -88,9 +89,9 @@ export function BulkBar({ presId }: { presId: string }) {
         <option value="" disabled>Nền…</option>
         <option value="#000000">Màu đen</option>
         <option value="#ffffff">Màu trắng</option>
-        {media.length > 0 && (
+        {visual.length > 0 && (
           <optgroup label="Media">
-            {media.map((m) => (
+            {visual.map((m) => (
               <option key={m.id} value={m.id}>{m.name}</option>
             ))}
           </optgroup>

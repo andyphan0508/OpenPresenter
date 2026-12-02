@@ -14,8 +14,8 @@ export interface MediaItem {
   id: string
   name: string
   path: string
-  type: 'image' | 'video'
-  loop?: boolean // videos play once unless set
+  type: 'image' | 'video' | 'audio'
+  loop?: boolean // videos loop unless set to false (helpers/liveVideo.ts mediaLoops); audio plays once unless true
   tag?: string // color tag id (constants/colorTags.ts)
   role?: 'background' | 'foreground' // ProPresenter bins: behind the lyrics (default) or replacing them
 }

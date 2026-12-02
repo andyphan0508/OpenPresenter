@@ -10,6 +10,7 @@ import { Toolbar } from '../components/layout/Toolbar'
 import { PptxImportDialog } from '../components/import/PptxImportDialog'
 import { SongRepoDialog } from '../components/library/SongRepoDialog'
 import { SettingsDialog } from '../components/settings/SettingsDialog'
+import { useAudioPlayer } from '../hooks/useAudioPlayer'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
 import { useDecklink } from '../hooks/useDecklink'
 import { useDisplayWindows } from '../hooks/useDisplayWindows'
@@ -30,6 +31,7 @@ export function App() {
   const decklink = useDecklink()
   useKeyboardShortcuts()
   useAutoAdvance()
+  useAudioPlayer() // the only place that plays audio
   useMidi()
 
   const colorScheme = useStore((s) => s.colorScheme)

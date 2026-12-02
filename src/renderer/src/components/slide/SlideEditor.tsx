@@ -887,7 +887,7 @@ function BackgroundMediaBar({
               </p>
             ) : (
               <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto">
-                {media.map((m) => (
+                {media.filter((m) => m.type !== 'audio').map((m) => (
                   <div key={m.id} className="relative group aspect-video">
                     {m.type === 'image' ? (
                       <img

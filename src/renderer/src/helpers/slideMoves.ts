@@ -47,6 +47,9 @@ export function insertAfter(slides: Slide[], extra: Slide[], anchorId: string | 
 }
 
 // A slide that is just a media item (dragged from the media bin onto the grid): no text, labeled by name.
+// Audio items become a slide with an audio cue.
 export function mediaSlide(item: MediaItem, anchor?: Slide): Slide {
-  return { ...createBlankSlide(), textBlocks: [], background: mediaBackground(item), label: item.name, group: anchor?.group }
+  const base = { ...createBlankSlide(), textBlocks: [], label: item.name, group: anchor?.group }
+  // Audio: keeps the default black background and plays through a cue (no visual layer).
+  return item.type === 'audio' ? { ...base, cues: [{ type: 'audio', mediaId: item.id }] } : { ...base, background: mediaBackground(item) }
 }

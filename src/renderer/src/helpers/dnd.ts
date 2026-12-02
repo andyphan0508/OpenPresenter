@@ -42,9 +42,9 @@ export function dropSide(e: DragEvent, axis: 'x' | 'y' = 'x'): 'before' | 'after
 }
 
 // Media files the media:// protocol can serve (main/services/mediaProtocol.ts).
-export const MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'm4v', 'mov', 'webm']
-export const mediaTypeOf = (path: string): 'image' | 'video' | null => {
+export const MEDIA_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'mp4', 'm4v', 'mov', 'webm', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'flac']
+export const mediaTypeOf = (path: string): 'image' | 'video' | 'audio' | null => {
   const ext = path.split('.').pop()?.toLowerCase() ?? ''
   if (!MEDIA_EXTENSIONS.includes(ext)) return null
-  return ['mp4', 'm4v', 'mov', 'webm'].includes(ext) ? 'video' : 'image'
+  return ['mp4', 'm4v', 'mov', 'webm'].includes(ext) ? 'video' : ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'flac'].includes(ext) ? 'audio' : 'image'
 }

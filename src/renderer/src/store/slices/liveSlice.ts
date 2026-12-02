@@ -13,6 +13,7 @@ export interface LiveSlice {
   libraryShow: Presentation | null
   layers: OutputLayers
   liveMediaId: string | null
+  liveAudioId: string | null // audio item playing (own layer: survives slide changes; never a visual background)
   activePropIds: string[]
   activeMessageId: string | null
   mediaClock: MediaClock | null
@@ -24,6 +25,7 @@ export interface LiveSlice {
   goPrev: () => void
   clear: (target: ClearTarget) => void
   setLiveMedia: (mediaId: string | null) => void
+  setLiveAudio: (mediaId: string | null) => void // same id = no-op (restart is the transport's job)
   showLogo: () => boolean // false = no logo configured
   toggleProp: (propId: string) => void
   setActiveMessage: (messageId: string | null) => void
@@ -44,7 +46,7 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     }
   }
 
-  // Cues of the slide that just went live, in a fixed order: clears, then media, timers, messages.
+  // Cues of the slide that just went live, in a fixed order: clears, then media / audio, timers, messages.
   // References to deleted media / timers / messages are ignored. The slide's own text is never cleared.
   const runCues = (slide: Slide) => {
     const cues = slide.cues ?? []
@@ -56,9 +58,11 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
       if (c.what === 'media' || c.what === 'all') Object.assign(patch, { liveMediaId: null, logoOn: false })
       if (c.what === 'props' || c.what === 'all') patch.activePropIds = []
       if (c.what === 'messages' || c.what === 'all') patch.activeMessageId = null
+      if (c.what === 'audio' || c.what === 'all') patch.liveAudioId = null
     }
     for (const c of cues) {
-      if (c.type === 'media' && st.media.some((m) => m.id === c.mediaId)) Object.assign(patch, { liveMediaId: c.mediaId, logoOn: false })
+      if (c.type === 'media' && st.media.some((m) => m.id === c.mediaId && m.type !== 'audio')) Object.assign(patch, { liveMediaId: c.mediaId, logoOn: false })
+      if (c.type === 'audio' && st.media.some((m) => m.id === c.mediaId && m.type === 'audio')) patch.liveAudioId = c.mediaId
       if (c.type === 'message' && st.messages.some((m) => m.id === c.messageId)) patch.activeMessageId = c.messageId
     }
     set(patch)
@@ -71,6 +75,7 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     libraryShow: null,
     layers: ALL_LAYERS_ON,
     liveMediaId: null,
+    liveAudioId: null,
     activePropIds: [],
     activeMessageId: null,
     mediaClock: null,
@@ -113,17 +118,21 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     clear: (target) => {
       switch (target) {
         case 'all':
-          return set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
+          return set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: null, liveAudioId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
         case 'text':
           return set((s) => ({ layers: { ...s.layers, text: false } }))
         case 'media':
           return set((s) => ({ liveMediaId: null, logoOn: false, layers: { ...s.layers, media: false } }))
+        case 'audio':
+          return set({ liveAudioId: null })
         case 'props':
           return set({ activePropIds: [] })
         case 'messages':
           return set({ activeMessageId: null })
       }
     },
+
+    setLiveAudio: (mediaId) => get().liveAudioId !== mediaId && set({ liveAudioId: mediaId }),
 
     setLiveMedia: (mediaId) => set((s) => ({ liveMediaId: mediaId, logoOn: false, layers: { ...s.layers, media: true } })),
 

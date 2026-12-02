@@ -55,8 +55,9 @@ export type SlideTransition = 'none' | 'fade' | 'slide' | 'zoom'
 
 // Actions a slide runs when it goes live (ProPresenter "cues"). Clear cues never touch the slide's own text.
 export type SlideCue =
-  | { type: 'clear'; what: 'media' | 'props' | 'messages' | 'all' } // all = media + props + messages
+  | { type: 'clear'; what: 'media' | 'props' | 'messages' | 'audio' | 'all' } // all = media + props + messages + audio
   | { type: 'media'; mediaId: string } // put a media-bin item on the media layer
+  | { type: 'audio'; mediaId: string } // play a media-bin audio item (keeps playing across slides)
   | { type: 'timer'; timerId: string } // start a countdown
   | { type: 'message'; messageId: string } // show a message
 

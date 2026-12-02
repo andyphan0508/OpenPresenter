@@ -1,14 +1,16 @@
 import { Pause, Play, Repeat, SkipBack } from '@phosphor-icons/react'
+import { liveVideoSource, toggleLiveLoop } from '../../helpers/liveVideo'
 import { formatSeconds } from '../../helpers/timer'
 import { useVideoProgress } from '../../hooks/useVideoProgress'
+import { useShallow } from 'zustand/react/shallow'
 import { useStore } from '../../store'
+import { commitStep } from '../../store/history'
 import { IconButton } from '../ui/IconButton'
 
 // ProPresenter-style transport for the live video: play/pause, restart, scrubber, elapsed and remaining time.
 export function MediaTransport({ video }: { video: HTMLVideoElement | null }) {
   const progress = useVideoProgress(video)
-  const mediaItem = useStore((s) => s.media.find((m) => m.id === s.liveMediaId && m.type === 'video'))
-  const updateMedia = useStore((s) => s.updateMedia)
+  const source = useStore(useShallow(liveVideoSource))
   if (!video || !progress) return null
   const { time, duration, paused } = progress
 
@@ -43,13 +45,20 @@ export function MediaTransport({ video }: { video: HTMLVideoElement | null }) {
       <span className="w-11 font-mono text-2xs tabular-nums text-live" title="Thời gian còn lại">
         -{formatSeconds(Math.max(0, duration - time))}
       </span>
-      {mediaItem && (
+      {source && (
         <IconButton
           size="sm"
-          label="Lặp lại video"
-          active={!!mediaItem.loop}
+          label={source.kind === 'theme' ? 'Lặp lại video (mọi slide dùng theme này)' : 'Lặp lại video'}
+          active={source.loop}
           icon={<Repeat size={14} />}
-          onClick={() => updateMedia(mediaItem.id, { loop: !mediaItem.loop })}
+          onClick={() => {
+            commitStep()
+            const loop = toggleLiveLoop(useStore.getState, useStore.setState)
+            if (loop !== null) {
+              video.loop = loop // the master follows at once; outputs get it with the next payload
+              if (loop && video.ended) video.play().catch(() => {})
+            }
+          }}
         />
       )}
     </div>

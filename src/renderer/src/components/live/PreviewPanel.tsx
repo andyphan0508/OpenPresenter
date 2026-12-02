@@ -3,16 +3,19 @@ import { useState } from 'react'
 import { messageText } from '../../helpers/timer'
 import { useClock } from '../../hooks/useClock'
 import { useMediaClockPublisher } from '../../hooks/useMediaClock'
+import { useStore } from '../../store'
 import { runShowCommand } from '../../store/commands'
 import type { OutputPayload } from '../../types'
 import { LiveFrame } from '../output/LiveFrame'
 import { IconButton } from '../ui/IconButton'
+import { AudioTransport } from './AudioTransport'
 import { MediaTransport } from './MediaTransport'
 
 // Exactly what the audience sees (same payload as the output window). Its video is the master: it plays the
 // audio (even with no output window open) and the output windows follow its clock.
 export function PreviewPanel({ payload, outputOpen }: { payload: OutputPayload; outputOpen: boolean }) {
   const now = useClock()
+  const audioLive = useStore((s) => !!s.liveAudioId)
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   useMediaClockPublisher(video)
   const message = payload.message && payload.message.target !== 'stage' ? messageText(payload.message, payload.timers, now) : null
@@ -32,6 +35,7 @@ export function PreviewPanel({ payload, outputOpen }: { payload: OutputPayload; 
         </div>
       </div>
       <MediaTransport video={video} />
+      {audioLive && <AudioTransport />}
       <div className="flex items-center justify-center gap-2 pt-2">
         <IconButton label="Slide trước (←)" icon={<CaretLeft size={18} weight="bold" />} onClick={() => runShowCommand({ type: 'prev' })} />
         <IconButton label="Slide kế (→)" icon={<CaretRight size={18} weight="bold" />} onClick={() => runShowCommand({ type: 'next' })} />

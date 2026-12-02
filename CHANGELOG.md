@@ -1,5 +1,20 @@
 # Nhật ký phát hành
 
+## v1.0.1 — 02/12/2026
+
+### Âm thanh
+- Thư viện media nhận file âm thanh (mp3, m4a, aac, wav, ogg, flac): kéo từ Finder vào hoặc bấm "Thêm". Mục lọc "Âm thanh" riêng.
+- Slide âm thanh: kéo file âm thanh vào lưới slide để tạo slide; chiếu slide đó là phát nhạc. Nhạc vẫn phát tiếp khi chuyển sang slide khác.
+- Cue "Phát âm thanh" cho bất kỳ slide nào (chuột phải → Thêm cue, hoặc kéo âm thanh thả lên slide).
+- Thanh điều khiển dưới khung xem trước: phát/tạm dừng, phát lại, tua, thời gian còn lại, lặp, âm lượng, dừng.
+- Nút "Âm thanh" trên thanh xoá và F1 (Xoá hết) dừng nhạc bằng cách giảm dần âm lượng, không cắt đột ngột. Có lệnh MIDI "Dừng âm thanh".
+- Chỉ cửa sổ điều khiển phát tiếng; màn hình chiếu và sân khấu không phát.
+
+### Video lặp
+- Video trong thư viện media mặc định tự lặp.
+- Nút "Lặp lại" dưới khung xem trước dùng được với mọi video đang chiếu: lớp media, nền slide, nền theme, bài chiếu từ thư viện.
+- Chuột phải slide → Nền → "Lặp lại video".
+
 ## v1.0a (1.0.0-alpha) — 28/11/2026
 
 Bản phát hành thử nghiệm đầu tiên của OpenPresenter: phần mềm trình chiếu thờ phượng miễn phí, mã nguồn mở, dành cho Hội Thánh Việt Nam, lấy cảm hứng từ ProPresenter.

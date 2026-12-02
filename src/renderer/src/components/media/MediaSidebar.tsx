@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { COLOR_TAGS } from '../../constants/colorTags'
-import { countByTag, roleOf, type MediaFilter } from '../../helpers/mediaFilter'
+import { countAudio, countByTag, roleOf, type MediaFilter } from '../../helpers/mediaFilter'
 import { useStore } from '../../store'
 import type { MediaItem } from '../../types'
 import { useContextMenu } from '../ui/ContextMenu'
@@ -8,7 +8,7 @@ import { InlineInput } from './InlineInput'
 
 const same = (a: MediaFilter, b: MediaFilter) => JSON.stringify(a) === JSON.stringify(b)
 
-// ProPresenter 6 bin list: everything, background / foreground, then the color tags (renamable).
+// ProPresenter 6 bin list: everything, background / foreground, audio, then the color tags (renamable).
 export function MediaSidebar({ media, filter, onFilter }: { media: MediaItem[]; filter: MediaFilter; onFilter: (f: MediaFilter) => void }) {
   const names = useStore((s) => s.settings.colorTagNames)
   const [renaming, setRenaming] = useState<string | null>(null)
@@ -46,8 +46,9 @@ export function MediaSidebar({ media, filter, onFilter }: { media: MediaItem[]; 
   return (
     <ul className="w-44 flex-shrink-0 space-y-0.5 overflow-y-auto border-r border-line p-1.5" aria-label="Danh mục media">
       {row({ by: 'all' }, 'Tất cả', media.length)}
-      {row({ by: 'role', role: 'background' }, 'Nền (Background)', media.filter((m) => roleOf(m) === 'background').length)}
-      {row({ by: 'role', role: 'foreground' }, 'Tiền cảnh (Foreground)', media.filter((m) => roleOf(m) === 'foreground').length)}
+      {row({ by: 'role', role: 'background' }, 'Nền (Background)', media.filter((m) => m.type !== 'audio' && roleOf(m) === 'background').length)}
+      {row({ by: 'role', role: 'foreground' }, 'Tiền cảnh (Foreground)', media.filter((m) => m.type !== 'audio' && roleOf(m) === 'foreground').length)}
+      {row({ by: 'audio' }, 'Âm thanh', countAudio(media))}
       <li role="separator" className="my-1 border-t border-line" />
       {COLOR_TAGS.map((t) => row({ by: 'tag', tag: t.id }, names[t.id] ?? t.name, countByTag(media, t.id), t.color, t.id))}
       {menuElement}

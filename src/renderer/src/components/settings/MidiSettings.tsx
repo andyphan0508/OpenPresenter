@@ -9,7 +9,8 @@ const ACTIONS: { id: MidiActionType; label: string }[] = [
   { id: 'prev', label: 'Slide trước' },
   { id: 'clear:all', label: 'Xóa hết' },
   { id: 'clear:text', label: 'Xóa chữ' },
-  { id: 'clear:media', label: 'Xóa nền' }
+  { id: 'clear:media', label: 'Xóa nền' },
+  { id: 'clear:audio', label: 'Dừng âm thanh' }
 ]
 
 // Map MIDI notes (foot pedal, keyboard, controller) to show commands with a "learn" button.

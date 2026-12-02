@@ -43,8 +43,8 @@ const api = {
       ipcRenderer.invoke('file:save-text', defaultName, content, filters),
     // Real path of a file dropped from Finder / Explorer (File.path is going away in newer Electron).
     pathForFile: (file: File): string => webUtils.getPathForFile(file),
-    pickMedia: (imagesOnly = false): Promise<{ path: string; name: string; type: 'image' | 'video' }[]> =>
-      ipcRenderer.invoke('file:pick-media', imagesOnly)
+    pickMedia: (imagesOnly = false, noAudio = false): Promise<{ path: string; name: string; type: 'image' | 'video' | 'audio' }[]> =>
+      ipcRenderer.invoke('file:pick-media', imagesOnly, noAudio)
   },
   net: {
     fetchText: (url: string): Promise<{ ok: true; text: string } | { ok: false; error: string }> =>

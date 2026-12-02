@@ -58,6 +58,7 @@ export const createAssetsSlice: SliceCreator<AssetsSlice> = (set, get) => ({
     set((s) => ({
       media: s.media.filter((m) => m.id !== id),
       liveMediaId: s.liveMediaId === id ? null : s.liveMediaId,
+      liveAudioId: s.liveAudioId === id ? null : s.liveAudioId,
       ...(s.liveMediaId === id ? { logoOn: false } : {}),
       ...(s.settings.logoMediaId === id ? { settings: { ...s.settings, logoMediaId: '' } } : {})
     })),

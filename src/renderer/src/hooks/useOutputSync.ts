@@ -33,7 +33,7 @@ export function useOutputSync(): OutputPayload {
     const mediaItem = s.media.find((m) => m.id === s.liveMediaId)
     return {
       slide: slide ?? null,
-      media: mediaItem ? logoFit(mediaBackground(mediaItem), s.logoOn) : null,
+      media: mediaItem && mediaItem.type !== 'audio' ? logoFit(mediaBackground(mediaItem), s.logoOn) : null,
       clock: s.clock,
       props: s.props.filter((p) => s.activePropIds.includes(p.id)),
       message: s.messages.find((m) => m.id === s.activeMessageId) ?? null,

@@ -8,7 +8,7 @@ export type RemoteAction =
   | { type: 'goto'; slideId: string }
   | { type: 'clear'; what: ClearTarget }
 
-export type ClearTarget = 'all' | 'text' | 'media' | 'props' | 'messages'
+export type ClearTarget = 'all' | 'text' | 'media' | 'props' | 'messages' | 'audio'
 
 export type MidiActionType = 'next' | 'prev' | `clear:${ClearTarget}`
 
@@ -36,6 +36,7 @@ export interface AppSettings {
   anthropicApiKey: string // OCR bin; empty = SDK reads ANTHROPIC_API_KEY
   uiLayout: 'pro7' | 'pro6' // operator console arrangement (ProPresenter 7 or 6 style)
   contiguous: boolean // Pro6 layout: whole service in one scroll (true) or only the selected item
+  audioVolume: number // 0–1, live audio player
   logoMediaId: string // F6 / Logo button: media bin item shown full screen; '' = not set
   uiMotion: boolean // press bounce / live pop in the operator window (never affects the output)
   colorTagNames: Record<string, string> // custom names for media color tags (id → name)

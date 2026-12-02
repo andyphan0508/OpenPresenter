@@ -18,3 +18,11 @@ export function applyBackground(presId: string, ids: string[], bg: SlideBackgrou
 }
 
 export const applyMediaBackground = (presId: string, ids: string[], item: MediaItem) => applyBackground(presId, ids, mediaBackground(item), item)
+
+// Audio dropped on a tile / selection: add the cue only (background untouched; plays the next time it goes live).
+export function applyAudioCue(presId: string, ids: string[], item: MediaItem): void {
+  const { updateSlides, showToast } = useStore.getState()
+  commitStep()
+  updateSlides(presId, ids, withCue({ type: 'audio', mediaId: item.id }))
+  showToast('Đã thêm cue âm thanh', true)
+}

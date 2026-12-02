@@ -1,4 +1,4 @@
-import { Check, ChatText, Eraser, Image, MonitorPlay, Timer, VideoCamera } from '@phosphor-icons/react'
+import { Check, ChatText, Eraser, Image, MonitorPlay, MusicNotes, Timer, VideoCamera } from '@phosphor-icons/react'
 import type { MouseEvent, ReactNode } from 'react'
 import { sectionColor } from '../../constants/sections'
 import { cueTitle } from '../../helpers/cues'
@@ -31,7 +31,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
     timer: (id: string) => timers.find((t) => t.id === id)?.name ?? '?',
     message: (id: string) => messages.find((m) => m.id === id)?.text.slice(0, 30) ?? '?'
   }
-  const cueIcon = { clear: Eraser, media: MonitorPlay, timer: Timer, message: ChatText }
+  const cueIcon = { clear: Eraser, media: MonitorPlay, audio: MusicNotes, timer: Timer, message: ChatText }
   const bgType = slide.background.type
   const chip = 'flex items-center gap-0.5 rounded bg-black/60 px-1 text-2xs font-semibold text-white'
   const ring = live ? 'ring-[3px] ring-live' : checked ? 'ring-[3px] ring-select' : selected ? 'ring-2 ring-select' : 'ring-1 ring-line-strong hover:ring-fg-2'
