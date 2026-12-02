@@ -1,5 +1,11 @@
 # Nhật ký phát hành
 
+## v1.0.2 — 02/12/2026
+
+### Màn hình chiếu
+- Màn hình chiếu và màn hình sân khấu giờ phủ kín toàn màn hình, che cả menu bar và Dock của macOS, không còn góc bo tròn.
+- Khi màn hình chiếu phủ lên chính màn hình điều khiển (chỉ có một màn hình), bấm Esc để đóng. Chiếu ra màn hình ngoài thì Esc không có tác dụng, tránh tắt nhầm.
+
 ## v1.0.1 — 02/12/2026
 
 ### Âm thanh

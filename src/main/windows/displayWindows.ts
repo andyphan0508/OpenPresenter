@@ -40,8 +40,25 @@ function createDisplayWindow(kind: DisplayKind): BrowserWindow {
     show: false,
     backgroundColor: '#000000',
     frame: !target,
+    // macOS keeps frameless windows below the menu bar unless allowed to take the full screen rect.
+    enableLargerThanScreen: !!target,
+    hasShadow: !target,
+    roundedCorners: !target,
     webPreferences: { preload: preloadPath(), sandbox: false, contextIsolation: true }
   })
+  if (target) {
+    // Above the menu bar and Dock, on the same Space (no fullscreen animation, control window stays usable).
+    win.setAlwaysOnTop(true, 'screen-saver')
+    win.setBounds(target.bounds)
+    // Output covering the operator's own screen: Esc closes it, otherwise the control window is unreachable.
+    win.webContents.on('before-input-event', (e, input) => {
+      const main = getMainWindow()
+      if (input.type !== 'keyDown' || input.key !== 'Escape' || !main) return
+      if (screen.getDisplayMatching(main.getBounds()).id !== target.id) return
+      e.preventDefault()
+      win.close()
+    })
+  }
   win.on('ready-to-show', () => win.show())
   win.on('closed', () => {
     windows[kind] = null

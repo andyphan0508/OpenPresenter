@@ -1,6 +1,6 @@
 {
   "name": "open-presenter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Open-source presentation software inspired by ProPresenter",
   "license": "MIT",
   "main": "out/main/index.js",
