@@ -1,4 +1,5 @@
 import type { OutputPayload, StagePayload } from '../../types'
+import { AudioPanel } from './AudioPanel'
 import { ClearBar } from './ClearBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ShowControls } from './ShowControls'
@@ -16,6 +17,7 @@ export function LivePanel({ output, stage, outputOpen, stageOpen }: LivePanelPro
     <aside className="flex h-full flex-col bg-panel">
       <PreviewPanel payload={output} outputOpen={outputOpen} />
       <ClearBar />
+      <AudioPanel />
       <ShowControls stage={stage} stageOpen={stageOpen} />
     </aside>
   )

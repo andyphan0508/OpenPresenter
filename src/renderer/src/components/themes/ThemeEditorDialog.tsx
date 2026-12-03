@@ -12,7 +12,8 @@ import { sampleSlide } from '../../helpers/themeSample'
 // Edits apply live to every slide linked to this theme.
 export function ThemeEditorDialog({ themeId, onClose, footer }: { themeId: string; onClose: () => void; footer?: ReactNode }) {
   const themes = useStore((s) => s.themes)
-  const updateTheme = useStore((s) => s.updateTheme)
+  const folders = useStore((s) => s.themeFolders)
+  const updateTheme =useStore((s) => s.updateTheme)
   const theme = themes.find((t) => t.id === themeId)
   const sample = useMemo(() => sampleSlide(themeId), [themeId])
   if (!theme) return null
@@ -35,6 +36,19 @@ export function ThemeEditorDialog({ themeId, onClose, footer }: { themeId: strin
       <div className="flex gap-5">
         <div className="w-80 flex-shrink-0 space-y-4">
           <Field label="Tên theme">{(id) => <input id={id} value={theme.name} onChange={(e) => update({ name: e.target.value })} className="input" />}</Field>
+          <Field label="Thư mục">
+            {(id) => (
+              <select
+                id={id}
+                value={theme.folderId && folders.some((f) => f.id === theme.folderId) ? theme.folderId : ''}
+                onChange={(e) => update({ folderId: e.target.value || undefined })}
+                className="input"
+              >
+                <option value="">Chưa phân loại</option>
+                {folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+              </select>
+            )}
+          </Field>
           <div>
             <span className="label">Nền</span>
             <BackgroundFields bg={theme.background} onChange={(background) => update({ background })} />

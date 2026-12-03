@@ -2,6 +2,7 @@ import { v4 as uuidv4 } from 'uuid'
 import { DEFAULT_TEXT_BLOCK } from '../../constants/defaults'
 import { itemCue, mergeProgramSlides, programName, type Program, type ResolvedItem } from '../../helpers/program'
 import { moveItem, moveItemTo, removeItem, serviceItems } from '../../helpers/serviceItems'
+import { addSlideToItem, addStackAfter, renameItem } from '../../helpers/stacks'
 import { cloneSlides, insertAfter, mediaSlide, moveSlides } from '../../helpers/slideMoves'
 import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type GroupItem } from '../../helpers/slideFactory'
 import { labelHotKeys, withHotKey } from '../../helpers/hotKeys'
@@ -24,6 +25,10 @@ export interface PresentationSlice {
   setCurrentSlide: (slideId: string | null) => void
 
   addSlide: (presId: string) => string
+  // Stacks: new slide inside an item (after `afterSlideId`, default its end) / new stack after an item (null = end) / rename. Id '' = no-op.
+  addSlideToItem: (presId: string, itemKey: string, afterSlideId?: string) => string
+  addStackAfter: (presId: string, itemKey: string | null) => string
+  renameItem: (presId: string, itemKey: string, title: string) => void
   updateSlide: (presId: string, slideId: string, updates: Partial<Slide>) => void
   setAllTransitions: (presId: string, transition: SlideTransition) => void
   deleteSlide: (presId: string, slideId: string) => void
@@ -125,6 +130,22 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     set((s) => ({ ...withSlides(s, presId, (slides) => [...slides, slide]), currentSlideId: slide.id }))
     return slide.id
   },
+
+  addSlideToItem: (presId, itemKey, afterSlideId) => {
+    const slides = get().presentations.find((p) => p.id === presId)?.slides ?? []
+    const r = addSlideToItem(slides, itemKey, afterSlideId)
+    if (r.id) set((s) => ({ ...withSlides(s, presId, () => r.slides), currentSlideId: r.id }))
+    return r.id
+  },
+
+  addStackAfter: (presId, itemKey) => {
+    const slides = get().presentations.find((p) => p.id === presId)?.slides ?? []
+    const r = addStackAfter(slides, itemKey)
+    if (r.id) set((s) => ({ ...withSlides(s, presId, () => r.slides), currentSlideId: r.id }))
+    return r.id
+  },
+
+  renameItem: (presId, itemKey, title) => set((s) => withSlides(s, presId, (slides) => renameItem(slides, itemKey, title))),
 
   updateSlide: (presId, slideId, updates) =>
     set((s) => withSlides(s, presId, (slides) => mapSlide(slides, slideId, (sl) => ({ ...sl, ...updates })))),

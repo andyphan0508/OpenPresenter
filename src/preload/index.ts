@@ -43,8 +43,18 @@ const api = {
       ipcRenderer.invoke('file:save-text', defaultName, content, filters),
     // Real path of a file dropped from Finder / Explorer (File.path is going away in newer Electron).
     pathForFile: (file: File): string => webUtils.getPathForFile(file),
-    pickMedia: (imagesOnly = false, noAudio = false): Promise<{ path: string; name: string; type: 'image' | 'video' | 'audio' }[]> =>
-      ipcRenderer.invoke('file:pick-media', imagesOnly, noAudio)
+    pickMedia: (imagesOnly = false, noAudio = false, audioOnly = false): Promise<{ path: string; name: string; type: 'image' | 'video' | 'audio' }[]> =>
+      ipcRenderer.invoke('file:pick-media', imagesOnly, noAudio, audioOnly)
+  },
+  media: {
+    probe: (file: string): Promise<VideoProbe | null> => ipcRenderer.invoke('media:probe', file),
+    optimize: (src: string): Promise<{ ok: true; path: string } | { ok: false; error: string; cancelled?: boolean }> => ipcRenderer.invoke('media:optimize', src),
+    cancelOptimize: (): Promise<void> => ipcRenderer.invoke('media:optimize-cancel'),
+    onOptimizeProgress: (cb: (fraction: number) => void) => on('media:optimize-progress', cb)
+  },
+  perf: {
+    gpuStatus: (): Promise<{ features: Record<string, string>; ignoreBlocklist: boolean }> => ipcRenderer.invoke('perf:gpu-status'),
+    setIgnoreBlocklist: (on: boolean): Promise<void> => ipcRenderer.invoke('perf:set-ignore-blocklist', on)
   },
   net: {
     fetchText: (url: string): Promise<{ ok: true; text: string } | { ok: false; error: string }> =>
@@ -70,6 +80,13 @@ const api = {
     stop: (): Promise<DecklinkStatus> => ipcRenderer.invoke('decklink:stop'),
     openHelp: (target: DecklinkHelp) => ipcRenderer.invoke('decklink:open-help', target)
   }
+}
+
+export interface VideoProbe {
+  fourcc: string
+  codec: string
+  width: number
+  height: number
 }
 
 export type PptxResult =

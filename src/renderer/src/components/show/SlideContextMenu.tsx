@@ -1,4 +1,4 @@
-import { ArrowsLeftRight, ClipboardText, Copy, CopySimple, Eye, EyeSlash, Image, Keyboard, Lightning, Palette, PencilSimple, PencilSimpleLine, Play, Scissors, Tag, Timer, Trash } from '@phosphor-icons/react'
+import { ArrowsLeftRight, ClipboardText, Copy, CopySimple, Eye, EyeSlash, Image, Keyboard, Lightning, Palette, PencilSimple, Plus, Stack, PencilSimpleLine, Play, Scissors, Tag, Timer, Trash } from '@phosphor-icons/react'
 import { withLabel, withTheme, withTransition } from '../../helpers/bulkEdit'
 import { colorTag, COLOR_TAGS } from '../../constants/colorTags'
 import { withCue, withoutCues } from '../../helpers/cues'
@@ -9,6 +9,7 @@ import { deleteSlidesSafely } from '../../store/commands'
 import { commitStep } from '../../store/history'
 import type { Slide, SlideCue, SlideTransition } from '../../types'
 import type { MenuItems } from '../ui/ContextMenu'
+import { addStack, addToStack } from './stackActions'
 import { applyBackground, applyMediaBackground } from './slideActions'
 
 const TRANSITIONS: { id: SlideTransition; label: string }[] = [
@@ -47,7 +48,8 @@ export function slideMenuItems(presId: string, target: Slide, ids: string[], qui
   const cue = (c: SlideCue, what: string) => apply(withCue(c), what)
 
   const disabled = all((x) => !!x.disabled) // all disabled → "Bật"; any enabled → "Tắt"
-  const groupIds = target.label ? (itemOfSlide(pres?.slides ?? [], target.id)?.slides ?? []).filter((x) => x.label === target.label).map((x) => x.id) : []
+  const item = itemOfSlide(pres?.slides ?? [], target.id)
+  const groupIds = target.label ? (item?.slides ?? []).filter((x) => x.label === target.label).map((x) => x.id) : []
 
   return [
     { label: 'Chiếu', icon: <Play size={14} />, disabled: !!target.disabled, onSelect: () => s.goLive(target.id) },
@@ -162,6 +164,9 @@ export function slideMenuItems(presId: string, target: Slide, ids: string[], qui
         ...COLOR_TAGS.map((c) => ({ label: c.name, color: c.color, onSelect: () => group(presId, groupIds, c.color) }))
       ]
     },
+    'separator',
+    { label: 'Thêm slide sau slide này', icon: <Plus size={14} />, disabled: !item, onSelect: () => item && addToStack(presId, item.key, target.id) },
+    { label: 'Thêm stack mới sau stack này', icon: <Stack size={14} />, disabled: !item, onSelect: () => item && addStack(presId, item.key) },
     'separator',
     { label: 'Cắt', icon: <Scissors size={14} />, hint: '⌘X', onSelect: () => (s.copySlides(slides), deleteSlidesSafely(presId, ids)) },
     { label: 'Sao chép', icon: <Copy size={14} />, hint: '⌘C', onSelect: () => (s.copySlides(slides), s.showToast(`Đã sao chép ${n} slide`)) },

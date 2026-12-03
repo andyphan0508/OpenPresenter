@@ -14,6 +14,7 @@ import { BulkBar } from './BulkBar'
 import { ItemHeader } from './ItemHeader'
 import { QuickEditDialog } from './QuickEditDialog'
 import { applyAudioCue, applyMediaBackground } from './slideActions'
+import { addStack } from './stackActions'
 import { slideMenuItems } from './SlideContextMenu'
 import { SlideTile } from './SlideTile'
 
@@ -31,7 +32,8 @@ export function SlideGrid() {
   const checkedIds = useStore((s) => s.selectedSlideIds)
   const gridSize = useStore((s) => s.settings.gridSize)
   const contiguous = useStore((s) => isContiguous(s.settings))
-  const { goLive, setCurrentSlide, setMode, addSlide, duplicateSlide, deleteSlide, toggleSlideSelection, selectSlideRange, clearSlideSelection } =
+  const collapsedItems = useStore((s) => s.collapsedItems)
+  const { goLive, setCurrentSlide, setMode, duplicateSlide, deleteSlide, toggleSlideSelection, selectSlideRange, clearSlideSelection } =
     useStore.getState()
   const scrollRef = useRef<HTMLDivElement>(null)
   const { openMenu, menuElement } = useContextMenu()
@@ -89,7 +91,8 @@ export function SlideGrid() {
   const all = serviceItems(pres.slides)
   const items = shownItems(all, contiguous, currentSlideId)
   const order = items.flatMap((i) => i.slides.map((s) => s.id))
-  let index = 0
+  let index = 0 // collapsed stacks still count, so tile numbers never shift
+  const collapsed = (key: string) => contiguous && collapsedItems.includes(key)
 
   return (
     <div
@@ -114,7 +117,8 @@ export function SlideGrid() {
       )}
       {items.map((item, i) => (
         <section key={item.key} id={`item-${item.key}`} className="pt-2">
-          <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} />
+          <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} collapsible={contiguous} collapsed={collapsed(item.key)} />
+          {collapsed(item.key) ? (index += item.slides.length, null) : (
           <div className="grid gap-2.5 pt-2.5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}>
             {item.slides.map((slide) => {
               const n = index++
@@ -216,6 +220,7 @@ export function SlideGrid() {
               )
             })}
           </div>
+          )}
         </section>
       ))}
       <div
@@ -225,10 +230,10 @@ export function SlideGrid() {
       </div>
       <button
         type="button"
-        onClick={() => addSlide(pres.id)}
+        onClick={() => addStack(pres.id, null)}
         className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong text-xs text-muted cursor-pointer hover:border-select hover:text-fg"
       >
-        <Plus size={14} /> Thêm slide trống
+        <Plus size={14} /> Thêm stack mới
       </button>
       {menuElement}
       {quickSlide && <QuickEditDialog presId={presId} slide={quickSlide} focus={quick?.focus} onClose={() => setQuick(null)} />}

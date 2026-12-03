@@ -25,10 +25,10 @@ export function registerFileIpc(): void {
     return res.filePath
   })
 
-  ipcMain.handle('file:pick-media', async (_e, imagesOnly: boolean, noAudio = false) => {
-    const extensions = imagesOnly ? MEDIA_EXTENSIONS.filter((e) => !VIDEO.has(e) && !AUDIO.has(e)) : noAudio ? MEDIA_EXTENSIONS.filter((e) => !AUDIO.has(e)) : MEDIA_EXTENSIONS
+  ipcMain.handle('file:pick-media', async (_e, imagesOnly: boolean, noAudio = false, audioOnly = false) => {
+    const extensions = audioOnly ? MEDIA_EXTENSIONS.filter((e) => AUDIO.has(e)) : imagesOnly ? MEDIA_EXTENSIONS.filter((e) => !VIDEO.has(e) && !AUDIO.has(e)) : noAudio ? MEDIA_EXTENSIONS.filter((e) => !AUDIO.has(e)) : MEDIA_EXTENSIONS
     const res = await dialog.showOpenDialog({
-      filters: [{ name: imagesOnly ? 'Ảnh' : noAudio ? 'Ảnh & video' : 'Ảnh, video & âm thanh', extensions }],
+      filters: [{ name: audioOnly ? 'Âm thanh' : imagesOnly ? 'Ảnh' : noAudio ? 'Ảnh & video' : 'Ảnh, video & âm thanh', extensions }],
       properties: ['openFile', 'multiSelections']
     })
     if (res.canceled) return []

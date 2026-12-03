@@ -26,16 +26,16 @@ export function checkLibrary(): void {
   }
   assert.ok(songMatches(s, 'tinh yeu') && !songMatches(s, 'tc 9'))
 
-  // Deleting a theme used by settings falls back to the built-in default
+  // A theme that is the song/Bible default cannot be deleted (see checks/themes.ts); once unset it can
   const custom = { ...useStore.getState().themes[0], id: 'custom-x' } as Theme
   useStore.setState((st) => ({
     themes: [...st.themes, custom],
     settings: { ...st.settings, songThemeId: 'custom-x', bibleThemeId: 'custom-x' }
   }))
-  useStore.getState().deleteTheme('custom-x')
+  assert.ok(useStore.getState().deleteTheme('custom-x'))
+  useStore.getState().updateSettings({ songThemeId: DEFAULT_APP_SETTINGS.songThemeId, bibleThemeId: DEFAULT_APP_SETTINGS.bibleThemeId })
+  assert.equal(useStore.getState().deleteTheme('custom-x'), null)
   const st = useStore.getState()
-  assert.equal(st.settings.songThemeId, DEFAULT_APP_SETTINGS.songThemeId)
-  assert.equal(st.settings.bibleThemeId, DEFAULT_APP_SETTINGS.bibleThemeId)
   assert.ok(!st.themes.some((t) => t.id === 'custom-x'))
   console.log('check: library ok')
 }

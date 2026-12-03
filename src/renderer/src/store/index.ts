@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { createAudioSlice } from './slices/audioSlice'
 import { createAssetsSlice } from './slices/assetsSlice'
 import { createControlsSlice } from './slices/controlsSlice'
 import { createOcrSlice } from './slices/ocrSlice'
@@ -17,6 +18,7 @@ export const useStore = create<AppState>()((...a) => ({
   ...createSongSlice(...a),
   ...createLiveSlice(...a),
   ...createAssetsSlice(...a),
+  ...createAudioSlice(...a),
   ...createControlsSlice(...a),
   ...createSettingsSlice(...a),
   ...createUiSlice(...a),

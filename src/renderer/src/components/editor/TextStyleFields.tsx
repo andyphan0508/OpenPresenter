@@ -2,25 +2,14 @@ import { TextAlignCenter, TextAlignLeft, TextAlignRight, TextB, TextItalic } fro
 import type { Box, TextStyle } from '../../types'
 import { ColorInput, Field, RangeInput } from '../ui/Field'
 import { IconButton } from '../ui/IconButton'
-
-export const FONT_OPTIONS = [
-  'sans-serif', 'serif', 'Arial', 'Helvetica Neue', 'Georgia', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Tahoma', 'Impact'
-]
+import { FontPicker } from './FontPicker'
 
 // Shared by the slide text inspector and the theme editor.
 export function TextStyleFields({ style, onChange }: { style: TextStyle; onChange: (u: Partial<TextStyle>) => void }) {
   return (
     <div className="space-y-4">
       <Field label="Phông chữ">
-        {(id) => (
-          <select id={id} value={style.fontFamily} onChange={(e) => onChange({ fontFamily: e.target.value })} className="input" style={{ fontFamily: style.fontFamily }}>
-            {FONT_OPTIONS.map((f) => (
-              <option key={f} value={f} style={{ fontFamily: f }}>
-                {f}
-              </option>
-            ))}
-          </select>
-        )}
+        {(id) => <FontPicker id={id} value={style.fontFamily} onChange={(fontFamily) => onChange({ fontFamily })} />}
       </Field>
       <Field label="Cỡ chữ">{(id) => <RangeInput id={id} min={16} max={200} value={style.fontSize} unit="px" onChange={(fontSize) => onChange({ fontSize })} />}</Field>
       <Field label="Màu chữ">{(id) => <ColorInput id={id} value={style.color} onChange={(color) => onChange({ color })} />}</Field>

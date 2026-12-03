@@ -1,11 +1,11 @@
 import { useStore } from "../../store";
 import type { OutputSettings } from "../../types";
+import { ThemeSelect } from "../themes/ThemeSelect";
 import { ColorInput, Field } from "../ui/Field";
 
 export function DisplaySettings() {
   const output = useStore((s) => s.outputSettings);
   const settings = useStore((s) => s.settings);
-  const themes = useStore((s) => s.themes);
   const media = useStore((s) => s.media);
   const { updateOutputSettings, updateSettings } = useStore.getState();
 
@@ -48,34 +48,12 @@ export function DisplaySettings() {
       </Field>
       <Field label="Theme mặc định cho bài hát">
         {(id) => (
-          <select
-            id={id}
-            value={settings.songThemeId}
-            onChange={(e) => updateSettings({ songThemeId: e.target.value })}
-            className="input"
-          >
-            {themes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <ThemeSelect id={id} value={settings.songThemeId} onChange={(v) => updateSettings({ songThemeId: v })} />
         )}
       </Field>
       <Field label="Theme mặc định cho Kinh Thánh">
         {(id) => (
-          <select
-            id={id}
-            value={settings.bibleThemeId}
-            onChange={(e) => updateSettings({ bibleThemeId: e.target.value })}
-            className="input"
-          >
-            {themes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          <ThemeSelect id={id} value={settings.bibleThemeId} onChange={(v) => updateSettings({ bibleThemeId: v })} />
         )}
       </Field>
       <Field label="Bố cục giao diện" hint="Kiểu ProPresenter 6: xem trước, thư viện và chương trình xếp ở cột trái; nút xóa trên thanh công cụ.">

@@ -6,7 +6,7 @@ import { useStore, type AppState } from './index'
 
 // Only documents and preferences are saved; live/UI state starts fresh each launch.
 const PERSISTED = [
-  'presentations', 'songs', 'themes', 'media', 'props', 'messages', 'timers', 'outputSettings', 'settings', 'colorScheme'
+  'presentations', 'songs', 'themes', 'themeFolders', 'media', 'props', 'messages', 'audioPlaylists', 'timers', 'outputSettings', 'settings', 'colorScheme'
 ] as const satisfies readonly (keyof AppState)[]
 
 type Saved = Partial<Pick<AppState, (typeof PERSISTED)[number]>>
@@ -33,7 +33,11 @@ function migrate(saved: Saved, current: AppState): Saved {
     presentations: saved.themes ? saved.presentations : linkLegacySlides(saved.presentations ?? [], settings),
     songs: saved.songs?.length ? saved.songs.map(migrateSong) : current.songs,
     // Built-in themes must exist: settings and slides reference them by id.
+    themeFolders: saved.themeFolders ?? [],
     themes: [...DEFAULT_THEMES.filter((d) => !themes.some((t) => t.id === d.id)), ...themes],
+    audioPlaylists: Array.isArray(saved.audioPlaylists)
+      ? saved.audioPlaylists.map((p) => ({ ...p, items: Array.isArray(p.items) ? p.items : [] }))
+      : current.audioPlaylists,
     settings
   }
 }

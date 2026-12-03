@@ -1,8 +1,9 @@
-import { ImageSquare, MusicNotes, Star, VideoCamera } from '@phosphor-icons/react'
+import { ImageSquare, Lightning, MusicNotes, Star, VideoCamera } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { mediaBackground } from '../../api/media'
 import { colorTag } from '../../constants/colorTags'
 import { setDrag } from '../../helpers/dnd'
+import { isHeavy, perfLabel } from '../../helpers/videoPerf'
 import { useStore } from '../../store'
 import type { MediaItem } from '../../types'
 import { BackgroundLayer } from '../slides/BackgroundLayer'
@@ -39,6 +40,14 @@ export function MediaTile({ m }: { m: MediaItem }) {
             {tag && <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/40" style={{ backgroundColor: tag.color }} />}
             <span className="rounded bg-black/60 px-1 text-[9px] font-bold text-white">{audio ? '♪ AUDIO' : m.role === 'foreground' ? 'FG' : 'BG'}</span>
           </span>
+          {isHeavy(m) && !m.originalPath && m.perf && (
+            <span
+              title={`Video ${perfLabel(m.perf)} giải mã bằng CPU trên máy này — có thể giật trên máy yếu. Chuột phải → Tối ưu cho máy yếu`}
+              className="absolute bottom-1 left-1 flex items-center gap-0.5 rounded bg-amber-500 px-1 text-[9px] font-bold text-black"
+            >
+              <Lightning size={10} weight="fill" /> Nặng
+            </span>
+          )}
           <span className="absolute right-1 top-1 flex items-center gap-1 text-white">
             {isLogo && !audio && <Star size={12} weight="fill" className="text-yellow-400" aria-label="Logo" />}
             {m.type === 'video' && <VideoCamera size={12} />}

@@ -26,11 +26,16 @@ import { checkLive } from './checks/live'
 import { checkMediaBin } from './checks/mediaBin'
 import { checkLibraryLive } from './checks/libraryLive'
 import { checkSlideOps } from './checks/slideOps'
+import { checkStacks } from './checks/stacks'
 import { checkSlideMenu } from './checks/slideMenu'
 import { checkPerf } from './checks/perf'
 import { checkAudio } from './checks/audio'
+import { checkAudioPlaylist } from './checks/audioPlaylist'
 import { checkVideoLoop } from './checks/videoLoop'
+import { checkFonts } from './checks/fonts'
+import { checkVideoPerf } from './checks/videoPerf'
 import { checkPptx } from './checks/pptx'
+import { checkThemes } from './checks/themes'
 import type { Song, Timer } from '../src/renderer/src/types'
 
 // ── OCR text → slides: blank lines (even with spaces / CRLF) split, empty chunks dropped
@@ -172,9 +177,13 @@ checkLive()
 checkPerf()
 checkVideoLoop()
 checkAudio()
+checkFonts()
+checkAudioPlaylist()
 checkMediaBin()
+checkThemes()
 checkLibraryLive()
 checkSlideOps()
+checkStacks()
 checkSlideMenu()
 checkContent()
 
@@ -287,4 +296,4 @@ assert.equal(keyBackground('bogus'), undefined)
   })().catch((e) => { console.error(e); process.exit(1) })
 }
 
-checkPptx().then(() => console.log('check: ok'), (e) => { console.error(e); process.exit(1) })
+checkPptx().then(checkVideoPerf).then(() => console.log('check: ok'), (e) => { console.error(e); process.exit(1) })

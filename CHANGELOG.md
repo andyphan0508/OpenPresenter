@@ -1,5 +1,31 @@
 # Nhật ký phát hành
 
+## v1.1.0 — 03/12/2026
+
+### Playlist âm thanh
+- Khung "Âm thanh" riêng dưới khung xem trước (cả giao diện Pro7 và Pro6): đèn trạng thái, ⏮ ⏯ ⏹ ⏭, tua, âm lượng, lặp (tắt / cả list / một bài).
+- Nhiều playlist; thêm bài bằng cách kéo từ thư viện media hoặc Finder, nút "Thêm bài…", hoặc chuột phải media → "Thêm vào playlist".
+- Tự chuyển bài khi hết. Phát song song với video nền; F3 không tắt nhạc, F1 dừng hết.
+- Cue âm thanh của slide chen ngang playlist; bấm ▶ để quay lại đúng bài đang dở.
+
+### Themes
+- Tạo theme mới, xếp theme vào thư mục (kéo-thả), tìm kiếm không dấu.
+- Chuột phải theme: đổi tên, nhân bản, chuyển thư mục, đặt mặc định.
+- Ô chọn theme nhóm theo thư mục. Không xoá được theme có sẵn hoặc theme mặc định; xoá theme thì slide vẫn giữ hình thức.
+
+### Font
+- Bộ chọn font mới dùng font cài trên máy: tìm kiếm, xem trước chữ tiếng Việt, nhóm font gần đây.
+
+### Stack slide
+- Nút "+" thêm slide vào cuối stack; chuột phải slide → "Thêm slide sau slide này" / "Thêm stack mới sau stack này".
+- Nhấp đúp tên stack để đổi tên.
+- Thu gọn / mở rộng từng stack, "Thu gọn tất cả", "Thu gọn các stack khác". Stack có slide đang chiếu tự mở ra.
+
+### Hiệu năng (máy yếu, chỉ có iGPU)
+- Tự nhận ra video máy không giải mã được bằng phần cứng (ví dụ AV1 4K) và gắn nhãn "⚡ Nặng".
+- Chuột phải → "Tối ưu cho máy yếu (H.264 1080p)": chuyển ngay trong app, slide và theme tự trỏ sang bản mới, có "Khôi phục bản gốc". Thử trên máy M1: CPU giảm từ ~106% xuống ~5%.
+- Cài đặt → "Hiệu năng": trạng thái GPU và giải mã phần cứng, "Tối ưu tất cả", tuỳ chọn bỏ qua danh sách chặn GPU cho máy cũ.
+
 ## v1.0.2 — 02/12/2026
 
 ### Màn hình chiếu

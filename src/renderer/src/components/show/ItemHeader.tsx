@@ -1,9 +1,13 @@
-import { ArrowDown, ArrowUp, BookOpenText, Keyboard, MusicNotes, Repeat, Square, TextAlignLeft, TextT, Trash } from '@phosphor-icons/react'
+import { ArrowDown, ArrowUp, BookOpenText, CaretDown, CaretRight, Keyboard, MusicNotes, PencilSimple, Plus, Repeat, Square, TextAlignLeft, TextT, Trash } from '@phosphor-icons/react'
 import { useState } from 'react'
-import type { ServiceItem } from '../../helpers/serviceItems'
+import { serviceItems, type ServiceItem } from '../../helpers/serviceItems'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
+import { InlineInput } from '../media/InlineInput'
+import { useContextMenu } from '../ui/ContextMenu'
+import { ThemeSelect } from '../themes/ThemeSelect'
 import { IconButton } from '../ui/IconButton'
+import { addToStack } from './stackActions'
 import { ReflowDialog } from './ReflowDialog'
 
 const AUTO_OPTIONS = [0, 5, 8, 10, 15, 20, 30, 60]
@@ -13,40 +17,77 @@ interface ItemHeaderProps {
   item: ServiceItem
   isFirst: boolean
   isLast: boolean
+  collapsible: boolean // false in the Pro6 single-item view
+  collapsed: boolean
 }
 
 // Header above each service item in the grid: title, theme, auto-advance, reorder, remove.
-export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
-  const themes = useStore((s) => s.themes)
+export function ItemHeader({ presId, item, isFirst, isLast, collapsible, collapsed }: ItemHeaderProps) {
   const isLive = useStore((s) => !!s.liveSlideId && item.slides.some((sl) => sl.id === s.liveSlideId))
   const { setGroupTheme, updateGroup, moveGroup, deleteGroup } = useStore.getState()
   const group = item.group
   const themeId = item.slides[0]?.themeId ?? ''
   const auto = group?.autoAdvance
   const [reflow, setReflow] = useState(false)
+  const [renaming, setRenaming] = useState(false)
+  const { openMenu, menuElement } = useContextMenu()
+  const title = group?.title ?? 'Slide'
+
+  const rename = (name: string | null) => {
+    setRenaming(false)
+    if (!name) return
+    commitStep()
+    useStore.getState().renameItem(presId, item.key, name)
+  }
+  const headerMenu = (e: React.MouseEvent) => {
+    const st = useStore.getState()
+    const keys = serviceItems(st.presentations.find((p) => p.id === presId)?.slides ?? []).map((i) => i.key)
+    openMenu(e, [
+      { label: 'Đổi tên stack…', icon: <PencilSimple size={14} />, onSelect: () => setRenaming(true) },
+      { label: 'Thêm slide vào stack này', icon: <Plus size={14} />, onSelect: () => addToStack(presId, item.key) },
+      'separator',
+      { label: collapsed ? 'Mở rộng stack' : 'Thu gọn stack', onSelect: () => st.toggleItemCollapsed(item.key) },
+      { label: 'Thu gọn tất cả', onSelect: () => st.setCollapsedItems(keys) },
+      { label: 'Mở rộng tất cả', onSelect: () => st.setCollapsedItems([]) },
+      { label: 'Thu gọn các stack khác', onSelect: () => st.setCollapsedItems(keys.filter((k) => k !== item.key)) }
+    ])
+  }
 
   return (
-    <div className="sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur">
+    <div className="sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur" onContextMenu={headerMenu}>
+      {collapsible && (
+        <IconButton
+          size="sm"
+          label={collapsed ? 'Mở rộng stack' : 'Thu gọn stack'}
+          aria-expanded={!collapsed}
+          icon={collapsed ? <CaretRight size={13} /> : <CaretDown size={13} />}
+          onClick={() => useStore.getState().toggleItemCollapsed(item.key)}
+        />
+      )}
       <span className="text-muted">
         {group?.kind === 'bible' ? <BookOpenText size={15} /> : group?.kind === 'text' ? <TextT size={15} /> : group ? <MusicNotes size={15} /> : <Square size={15} />}
       </span>
-      <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg">{group?.title ?? 'Slide'}</h2>
+      {renaming ? (
+        <div className="min-w-0 flex-1">
+          <InlineInput initial={title} label="Tên stack" onDone={rename} className="w-full max-w-xs" />
+        </div>
+      ) : (
+        <h2 className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg" title="Nhấp đúp để đổi tên" onDoubleClick={() => setRenaming(true)}>
+          {title}
+          {collapsed && <span className="ml-2 font-normal text-muted">· {item.slides.length} slide</span>}
+        </h2>
+      )}
+      {collapsed && isLive && <span className="rounded bg-live px-1.5 py-0.5 text-[10px] font-bold leading-none text-white">LIVE</span>}
 
-      {group && (
+      {group && !collapsed && (
         <>
-          <select
+          <ThemeSelect
             aria-label="Theme của mục này"
             value={themeId}
-            onChange={(e) => setGroupTheme(presId, group.id, e.target.value)}
+            placeholder={themeId ? undefined : 'Không theme'}
+            onChange={(id) => setGroupTheme(presId, group.id, id)}
             className="input h-7 w-44 py-0 text-xs"
-          >
-            {!themeId && <option value="">Không theme</option>}
-            {themes.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+          />
 
           <label className="flex items-center gap-1.5 text-xs text-muted" title="Tự chuyển slide sau mỗi N giây (thông báo, lặp lại)">
             <Repeat size={14} aria-hidden />
@@ -81,6 +122,7 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
         </>
       )}
 
+      <IconButton size="sm" label="Thêm slide vào stack này" icon={<Plus size={13} />} onClick={() => addToStack(presId, item.key)} />
       <IconButton
         size="sm"
         label="Gán phím theo nhãn (ĐK → C, Cầu nối → B, Kết → E…)"
@@ -107,6 +149,7 @@ export function ItemHeader({ presId, item, isFirst, isLast }: ItemHeaderProps) {
           useStore.getState().showToast(`Đã bỏ “${group?.title ?? 'Slide'}” khỏi chương trình`, true)
         }}
       />
+      {menuElement}
       {reflow && <ReflowDialog presId={presId} item={item} onClose={() => setReflow(false)} />}
     </div>
   )

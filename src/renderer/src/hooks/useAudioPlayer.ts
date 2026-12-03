@@ -8,13 +8,17 @@ const FADE_MS = 600
 let el: HTMLAudioElement | null = null
 export const audioElement = (): HTMLAudioElement => (el ??= new Audio())
 
-// Follows liveAudioId / loop / volume. Stopping fades out (never a hard cut on a live PA).
+// Follows liveAudioId / loop / volume; a playlist queue advances on `ended`. Stopping fades out (never a hard cut on a live PA).
 export function useAudioPlayer(): void {
   const id = useStore((s) => s.liveAudioId)
   const item = useStore((s) => s.media.find((m) => m.id === s.liveAudioId && m.type === 'audio'))
   const volume = useStore((s) => s.settings.audioVolume)
+  const restart = useStore((s) => s.audioRestart)
+  const queued = useStore((s) => !!s.audioQueue)
+  const repeatOne = useStore((s) => s.settings.audioRepeat === 'one')
   const path = item?.path ?? null
-  const loop = item?.loop === true
+  // In a queue, repeat 'one' loops the element; the track's own loop flag is ignored (it would never advance).
+  const loop = queued ? repeatOne : item?.loop === true
 
   // Start / switch / stop.
   useEffect(() => {
@@ -37,7 +41,7 @@ export function useAudioPlayer(): void {
     a.src = mediaUrl(path)
     a.currentTime = 0
     a.play().catch(() => useStore.getState().setLiveAudio(null)) // missing / unsupported file
-  }, [id, path])
+  }, [id, path, restart])
 
   useEffect(() => {
     audioElement().loop = loop
@@ -47,10 +51,14 @@ export function useAudioPlayer(): void {
     if (path) audioElement().volume = volume
   }, [volume, path])
 
-  // Track finished (not looping): the layer is empty again.
+  // Track finished (not looping): next in the queue, or the layer is empty again.
   useEffect(() => {
     const a = audioElement()
-    const ended = () => useStore.getState().setLiveAudio(null)
+    const ended = () => {
+      const s = useStore.getState()
+      if (s.audioQueue) s.stepAudio(1, 0, true)
+      else s.setLiveAudio(null)
+    }
     a.addEventListener('ended', ended)
     return () => a.removeEventListener('ended', ended)
   }, [])

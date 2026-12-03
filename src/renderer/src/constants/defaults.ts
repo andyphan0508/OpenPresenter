@@ -89,8 +89,10 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   uiLayout: 'pro7',
   contiguous: true,
   audioVolume: 1,
+  audioRepeat: 'off',
   logoMediaId: '',
   autoHotKeys: true,
+  recentFonts: [],
   colorTagNames: {},
   uiMotion: typeof navigator === 'undefined' || navigator.hardwareConcurrency > 4 // weak machines start with effects off
 }

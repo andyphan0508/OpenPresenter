@@ -2,7 +2,7 @@ import { useStore, type AppState } from './index'
 
 // Undo covers documents only — live output, selection and preferences are not undoable.
 // Timers are left out: start/pause writes them, and ⌘Z must never stop a countdown that is on screen.
-const DOC_KEYS = ['presentations', 'songs', 'themes', 'media', 'props', 'messages'] as const
+const DOC_KEYS = ['presentations', 'songs', 'themes', 'themeFolders', 'media', 'props', 'messages', 'audioPlaylists'] as const
 type Doc = Pick<AppState, (typeof DOC_KEYS)[number]>
 
 const LIMIT = 100
@@ -36,6 +36,17 @@ export function startHistory(): void {
 // The next change starts its own undo step even if it follows quickly (bulk actions call this).
 export const commitStep = () => {
   breakNext = true
+}
+
+// For background bookkeeping (e.g. measured video cost) that must not become an undo step.
+export function untracked(fn: () => void): void {
+  const was = restoring
+  restoring = true
+  try {
+    fn()
+  } finally {
+    restoring = was
+  }
 }
 
 // Documents changed under the selection: keep what still exists, open a service that came back

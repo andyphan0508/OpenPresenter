@@ -1,6 +1,7 @@
 import { FindReplaceDialog } from '../components/find/FindReplaceDialog'
 import { ShortcutsDialog } from '../components/layout/ShortcutsDialog'
 import { StatusBar } from '../components/layout/StatusBar'
+import { OptimizeStatus } from '../components/media/OptimizeStatus'
 import { Toast } from '../components/ui/Toast'
 import { SlideJumpOverlay } from '../components/show/SlideJumpOverlay'
 import { Pro6Layout } from '../components/layout/Pro6Layout'
@@ -19,6 +20,7 @@ import { useMidi } from '../hooks/useMidi'
 import { useOutputSync } from '../hooks/useOutputSync'
 import { useRemoteBridge } from '../hooks/useRemoteBridge'
 import { useStageSync } from '../hooks/useStageSync'
+import { useVideoPerf } from '../hooks/useVideoPerf'
 import { useStore } from '../store'
 
 // Operator console. Side effects (output/stage/remote/MIDI/keys) live in hooks; the arrangement is
@@ -33,6 +35,7 @@ export function App() {
   useAutoAdvance()
   useAudioPlayer() // the only place that plays audio
   useMidi()
+  useVideoPerf()
 
   const colorScheme = useStore((s) => s.colorScheme)
   const pro6 = useStore((s) => s.settings.uiLayout === 'pro6')
@@ -51,6 +54,7 @@ export function App() {
 
       <StatusBar />
       <Toast />
+      <OptimizeStatus />
       <SlideJumpOverlay />
 
       {(dialog === 'settings' || dialog === 'remote' || dialog === 'blackmagic') && (

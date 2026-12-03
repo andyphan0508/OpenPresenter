@@ -2,6 +2,7 @@ import { Panel, PanelGroup } from 'react-resizable-panels'
 import { usePro6Focus } from '../../hooks/usePro6Focus'
 import { useStore } from '../../store'
 import { LibrarySidebar } from '../library/LibrarySidebar'
+import { AudioPanel } from '../live/AudioPanel'
 import { PreviewPanel } from '../live/PreviewPanel'
 import { ShowControls } from '../live/ShowControls'
 import { ServiceSidebar } from '../service/ServiceSidebar'
@@ -21,13 +22,19 @@ export function Pro6Layout({ output, stage, outputOpen, stageOpen }: LayoutProps
     <PanelGroup direction="horizontal" autoSaveId="op-main-pro6" className="min-h-0 flex-1">
       <Panel id="left" order={1} defaultSize={27} minSize={20} maxSize={40}>
         <PanelGroup direction="vertical" autoSaveId="op-left-pro6">
-          <Panel id="preview" order={1} defaultSize={34} minSize={20}>
+          <Panel id="preview" order={1} defaultSize={30} minSize={20}>
             <div className="h-full overflow-y-auto bg-panel">
               <PreviewPanel payload={output} outputOpen={outputOpen} />
             </div>
           </Panel>
           <PanelHandle vertical />
-          <Panel id="library" order={2} defaultSize={30} minSize={12}>
+          <Panel id="audio" order={2} defaultSize={20} minSize={6}>
+            <div className="h-full overflow-y-auto bg-panel">
+              <AudioPanel />
+            </div>
+          </Panel>
+          <PanelHandle vertical />
+          <Panel id="library" order={3} defaultSize={24} minSize={12}>
             <section aria-label="Thư viện" className="flex h-full flex-col bg-panel">
               <h2 className="panel-head panel-title">Thư viện</h2>
               <div className="min-h-0 flex-1">
@@ -36,7 +43,7 @@ export function Pro6Layout({ output, stage, outputOpen, stageOpen }: LayoutProps
             </section>
           </Panel>
           <PanelHandle vertical />
-          <Panel id="playlist" order={3} defaultSize={36} minSize={14}>
+          <Panel id="playlist" order={4} defaultSize={26} minSize={14}>
             <div className="h-full bg-panel">
               <ServiceSidebar />
             </div>

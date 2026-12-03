@@ -15,6 +15,7 @@ export interface UiSlice {
   rightTab: RightTab
   dialog: Dialog
   colorScheme: 'dark' | 'light'
+  collapsedItems: string[] // service item keys shown header-only (UI only: not persisted, not undoable)
   dockOpen: boolean // Pro6 layout: show-controls panel (rightTab) docked at the right
 
   setMode: (mode: Mode) => void
@@ -25,6 +26,8 @@ export interface UiSlice {
   openDialog: (dialog: Dialog) => void
   toggleColorScheme: () => void
   toggleDock: (tab: RightTab) => void
+  toggleItemCollapsed: (key: string) => void
+  setCollapsedItems: (keys: string[]) => void
 }
 
 export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
@@ -36,6 +39,7 @@ export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
   dialog: null,
   colorScheme: 'dark',
   dockOpen: false,
+  collapsedItems: [],
 
   setMode: (mode) => set({ mode, selectedSlideIds: [], selectionAnchor: null }), // selection lives in the show grid
   setLeftTab: (leftTab) => set({ leftTab }),
@@ -45,5 +49,7 @@ export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
   openDialog: (dialog) => set({ dialog }),
   toggleColorScheme: () => set((s) => ({ colorScheme: s.colorScheme === 'dark' ? 'light' : 'dark' })),
   // Same button again closes it; another panel's button switches to it.
+  toggleItemCollapsed: (key) => set((s) => ({ collapsedItems: s.collapsedItems.includes(key) ? s.collapsedItems.filter((k) => k !== key) : [...s.collapsedItems, key] })),
+  setCollapsedItems: (collapsedItems) => set({ collapsedItems }),
   toggleDock: (tab) => set((s) => (s.dockOpen && s.rightTab === tab ? { dockOpen: false } : { dockOpen: true, rightTab: tab }))
 })

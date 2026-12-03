@@ -7,7 +7,9 @@ export const DND = {
   slides: 'application/x-op-slides', // JSON string[] of slide ids (the whole selection when dragging a selected tile)
   item: 'application/x-op-item', // service item key
   song: 'application/x-op-song', // library song id
-  media: 'application/x-op-media' // media-bin item id
+  media: 'application/x-op-media', // media-bin item id
+  theme: 'application/x-op-theme', // theme id (drop on a theme folder to move it)
+  audiotrack: 'application/x-op-audiotrack' // position of a track inside the audio playlist being shown
 } as const
 
 export type DndKind = keyof typeof DND

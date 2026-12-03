@@ -1,7 +1,8 @@
 import { ALL_LAYERS_ON } from '../../constants/defaults'
 import { LIBRARY_LIVE_ID } from '../../helpers/libraryShow'
+import { itemOfSlide } from '../../helpers/serviceItems'
 import type { ClearTarget, MediaClock, OutputLayers, Presentation, Slide, Song } from '../../types'
-import type { SliceCreator } from '../types'
+import type { AppState, SliceCreator } from '../types'
 
 // What is on the audience screen right now.
 export interface LiveSlice {
@@ -52,17 +53,17 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     const cues = slide.cues ?? []
     if (!cues.length) return
     const st = get()
-    const patch: Partial<LiveSlice> = {}
+    const patch: Partial<AppState> = {}
     for (const c of cues) {
       if (c.type !== 'clear') continue
       if (c.what === 'media' || c.what === 'all') Object.assign(patch, { liveMediaId: null, logoOn: false })
       if (c.what === 'props' || c.what === 'all') patch.activePropIds = []
       if (c.what === 'messages' || c.what === 'all') patch.activeMessageId = null
-      if (c.what === 'audio' || c.what === 'all') patch.liveAudioId = null
+      if (c.what === 'audio' || c.what === 'all') Object.assign(patch, { liveAudioId: null, audioQueue: null })
     }
     for (const c of cues) {
       if (c.type === 'media' && st.media.some((m) => m.id === c.mediaId && m.type !== 'audio')) Object.assign(patch, { liveMediaId: c.mediaId, logoOn: false })
-      if (c.type === 'audio' && st.media.some((m) => m.id === c.mediaId && m.type === 'audio')) patch.liveAudioId = c.mediaId
+      if (c.type === 'audio' && st.media.some((m) => m.id === c.mediaId && m.type === 'audio')) Object.assign(patch, { liveAudioId: c.mediaId, audioQueue: null }) // a cue interrupts the playlist (its resume point stays)
       if (c.type === 'message' && st.messages.some((m) => m.id === c.messageId)) patch.activeMessageId = c.messageId
     }
     set(patch)
@@ -92,7 +93,10 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
       const slide = (owner ?? lib)?.slides.find((x) => x.id === slideId)
       if (slide?.disabled) return // "Tắt slide": never on screen, from any trigger
       const changed = slideId !== s.liveSlideId
+      // A slide going live inside a collapsed stack expands that stack (the operator can fold it again).
+      const itemKey = owner && s.collapsedItems.length ? itemOfSlide(owner.slides, slideId!)?.key : undefined
       set({
+        ...(itemKey && s.collapsedItems.includes(itemKey) ? { collapsedItems: s.collapsedItems.filter((k) => k !== itemKey) } : {}),
         liveSlideId: slideId,
         livePresentationId: owner ? owner.id : lib ? LIBRARY_LIVE_ID : null,
         ...(lib ? {} : { libraryShow: null }),
@@ -118,13 +122,13 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
     clear: (target) => {
       switch (target) {
         case 'all':
-          return set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: null, liveAudioId: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
+          return set({ liveSlideId: null, livePresentationId: null, libraryShow: null, liveMediaId: null, liveAudioId: null, audioQueue: null, logoOn: false, activePropIds: [], activeMessageId: null, layers: ALL_LAYERS_ON })
         case 'text':
           return set((s) => ({ layers: { ...s.layers, text: false } }))
         case 'media':
           return set((s) => ({ liveMediaId: null, logoOn: false, layers: { ...s.layers, media: false } }))
         case 'audio':
-          return set({ liveAudioId: null })
+          return set({ liveAudioId: null, audioQueue: null })
         case 'props':
           return set({ activePropIds: [] })
         case 'messages':
@@ -132,7 +136,7 @@ export const createLiveSlice: SliceCreator<LiveSlice> = (set, get) => {
       }
     },
 
-    setLiveAudio: (mediaId) => get().liveAudioId !== mediaId && set({ liveAudioId: mediaId }),
+    setLiveAudio: (mediaId) => get().liveAudioId !== mediaId && set({ liveAudioId: mediaId, audioQueue: null }), // a single track leaves the playlist (audioResume stays)
 
     setLiveMedia: (mediaId) => set((s) => ({ liveMediaId: mediaId, logoOn: false, layers: { ...s.layers, media: true } })),
 

@@ -8,6 +8,7 @@ import { commitStep } from '../../store/history'
 import type { Slide, SlideTransition } from '../../types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
+import { NO_THEME, ThemeSelect } from '../themes/ThemeSelect'
 import { HotKeySelect } from './HotKeySelect'
 
 const TRANSITIONS: { id: SlideTransition; label: string }[] = [
@@ -17,7 +18,6 @@ const TRANSITIONS: { id: SlideTransition; label: string }[] = [
   { id: 'zoom', label: 'Phóng' }
 ]
 const LABELS = ['Câu 1', 'Câu 2', 'Câu 3', 'Câu 4', 'ĐK', 'Cầu nối', 'Kết', 'Intro']
-const NO_THEME = '__none'
 
 // Shown above the slide grid while several slides are selected (⌘/⇧-click). Every action is one undo step.
 export function BulkBar({ presId }: { presId: string }) {
@@ -46,18 +46,14 @@ export function BulkBar({ presId }: { presId: string }) {
     >
       <span className="mr-1 rounded bg-select px-2 py-0.5 text-xs font-semibold text-white">{n} slide đã chọn</span>
 
-      <select
+      <ThemeSelect
         aria-label="Áp theme"
         value=""
-        onChange={(e) => apply(withTheme(e.target.value === NO_THEME ? null : e.target.value, themes), 'áp theme')}
+        placeholder="Theme…"
+        allowNone="Không theme (giữ kiểu hiện tại)"
+        onChange={(v) => apply(withTheme(v === NO_THEME ? null : v, themes), 'áp theme')}
         className="input h-7 w-auto py-0 text-xs"
-      >
-        <option value="" disabled>Theme…</option>
-        <option value={NO_THEME}>Không theme (giữ kiểu hiện tại)</option>
-        {themes.map((t) => (
-          <option key={t.id} value={t.id}>{t.name}</option>
-        ))}
-      </select>
+      />
 
       <select
         aria-label="Áp chuyển cảnh"
