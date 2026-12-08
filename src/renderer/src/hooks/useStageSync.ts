@@ -12,6 +12,7 @@ export function useStageSync(): StagePayload {
   const messages = useStore((s) => s.messages)
   const activeMessageId = useStore((s) => s.activeMessageId)
   const timers = useStore((s) => s.timers)
+  const language = useStore((s) => s.settings.language)
 
   const payload = useMemo<StagePayload>(() => {
     const idx = live && pres ? pres.slides.indexOf(live) : -1
@@ -25,9 +26,10 @@ export function useStageSync(): StagePayload {
       cue: live?.notes || itemSlides.find((s) => s.notes)?.notes || undefined,
       nextGroupTitle: next && next.group?.id !== live?.group?.id ? next.group?.title : undefined,
       message: message && message.target !== 'audience' ? message : null,
-      timers
+      timers,
+      language
     }
-  }, [pres, live, messages, activeMessageId, timers])
+  }, [pres, live, messages, activeMessageId, timers, language])
 
   useEffect(() => sendStage(payload), [payload])
   return payload

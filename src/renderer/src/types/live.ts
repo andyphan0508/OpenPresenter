@@ -46,4 +46,5 @@ export interface StagePayload {
   nextGroupTitle?: string // set when the next slide starts another item
   message: Message | null
   timers: Timer[]
+  language?: 'vi' | 'en' // operator UI language, for the stage window's own labels
 }
