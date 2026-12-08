@@ -7,14 +7,15 @@ import { useStore } from '../../store'
 import type { MediaItem } from '../../types'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
+import { t } from '../../i18n'
 import { Menu } from '../ui/Menu'
 import { MediaSidebar } from './MediaSidebar'
 import { MediaTile } from './MediaTile'
 
-const SORTS: { id: MediaSort; label: string }[] = [
-  { id: 'manual', label: 'Thủ công' },
-  { id: 'name', label: 'Tên' },
-  { id: 'type', label: 'Loại' }
+const sorts = (): { id: MediaSort; label: string }[] => [
+  { id: 'manual', label: t('Thủ công') },
+  { id: 'name', label: t('Tên') },
+  { id: 'type', label: t('Loại') }
 ]
 
 // Media bin (ProPresenter 6 "Video/Image"): category list + thumbnails. Click puts an item on the
@@ -24,7 +25,8 @@ export function MediaBin() {
   const [filter, setFilter] = useState<MediaFilter>({ by: 'all' })
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<MediaSort>('manual')
-  const [size, setSize] = useState(150)
+  const size = useStore((s) => s.settings.mediaTileSize)
+  const updateSettings = useStore((s) => s.updateSettings)
   const [dropping, setDropping] = useState(false)
 
   const shown = useMemo(() => sortMedia(filterMedia(media, filter, query), sort), [media, filter, query, sort])
@@ -47,7 +49,7 @@ export function MediaBin() {
     }
     const s = useStore.getState()
     if (items.length) s.addMedia(items)
-    if (items.length || skipped) s.showToast(`${items.length ? `Đã thêm ${items.length} media` : 'Không có file hỗ trợ'}${skipped && items.length ? ` · bỏ qua ${skipped} file không hỗ trợ` : ''}`)
+    if (items.length || skipped) s.showToast(`${items.length ? t('Đã thêm {n} media', { n: items.length }) : t('Không có file hỗ trợ')}${skipped && items.length ? ` · ${t('bỏ qua {n} file không hỗ trợ', { n: skipped })}` : ''}`)
   }
 
   return (
@@ -68,36 +70,37 @@ export function MediaBin() {
           <Menu
             trigger={(toggle) => (
               <Button size="sm" onClick={toggle}>
-                Sắp xếp: {SORTS.find((x) => x.id === sort)?.label} ▾
+                {t('Sắp xếp')}: {sorts().find((x) => x.id === sort)?.label} ▾
               </Button>
             )}
-            items={SORTS.map((x) => ({ label: `${sort === x.id ? '✓ ' : '   '}${x.label}`, onSelect: () => setSort(x.id) }))}
+            items={sorts().map((x) => ({ label: `${sort === x.id ? '✓ ' : '   '}${x.label}`, onSelect: () => setSort(x.id) }))}
           />
           <div className="relative min-w-0 flex-1">
             <MagnifyingGlass size={13} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder="Tìm media…" aria-label="Tìm media" className="input h-7 pl-8" />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.stopPropagation()} placeholder={t('Tìm media…')} aria-label={t('Tìm media')} className="input h-7 pl-8" />
           </div>
-          <span className="text-2xs text-muted">{shown.length} mục</span>
+          <span className="text-2xs text-muted">{t('{n} mục', { n: shown.length })}</span>
           <Button size="sm" icon={<Plus size={13} />} onClick={add}>
-            Thêm
+            {t('Thêm')}
           </Button>
         </div>
         {shown.length === 0 ? (
           <EmptyState
             icon={<ImageSquare size={32} />}
-            title={media.length === 0 ? 'Chưa có media' : 'Không có media phù hợp'}
-            hint="Bấm “Thêm” hoặc kéo ảnh / video từ Finder vào đây."
+            title={media.length === 0 ? t('Chưa có media') : t('Không có media phù hợp')}
+            hint={t('Bấm “Thêm” hoặc kéo ảnh / video từ Finder vào đây.')}
           />
         ) : (
-          <ul className="grid flex-1 content-start gap-2.5 overflow-y-auto px-3 pb-3" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${size}px, 1fr))` }}>
+          // Fixed column width = tile side (never stretched) and auto-rows-max so rows keep their height when the bin is short; the list scrolls.
+          <ul className="grid min-h-0 flex-1 auto-rows-max content-start justify-start gap-2.5 overflow-y-auto px-3 pb-3" style={{ gridTemplateColumns: `repeat(auto-fill, ${size}px)` }}>
             {shown.map((m) => (
               <MediaTile key={m.id} m={m} />
             ))}
           </ul>
         )}
         <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-1 text-2xs text-muted">
-          <span>Bấm để chiếu làm nền phía sau lời · F3 để xóa</span>
-          <input type="range" min={100} max={260} value={size} onChange={(e) => setSize(+e.target.value)} aria-label="Cỡ hình thu nhỏ" className="w-28" />
+          <span>{t('Bấm để chiếu làm nền phía sau lời · F3 để xóa')}</span>
+          <input type="range" min={80} max={280} value={size} onChange={(e) => updateSettings({ mediaTileSize: +e.target.value })} aria-label={t('Cỡ hình thu nhỏ')} className="w-28" />
         </div>
       </div>
     </div>

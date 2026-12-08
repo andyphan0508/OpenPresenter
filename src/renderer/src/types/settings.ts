@@ -30,6 +30,7 @@ export interface AppSettings {
   bibleThemeId: string
   bibleSecondary: '' | 'kjv'
   gridSize: number // slide tile width in px
+  mediaTileSize: number // media bin square tile side in px
   decklinkDevice: number
   decklinkFormat: string // DeckLink display-mode FourCC; must match the switcher's video standard
   decklinkKeyMode: KeyMode

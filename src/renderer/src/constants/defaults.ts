@@ -82,6 +82,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   bibleThemeId: 'theme-scripture',
   bibleSecondary: '',
   gridSize: 200,
+  mediaTileSize: 140,
   decklinkDevice: 0,
   decklinkFormat: 'Hp30',
   decklinkKeyMode: 'luma',

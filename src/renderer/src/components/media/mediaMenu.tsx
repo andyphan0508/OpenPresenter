@@ -3,6 +3,7 @@ import { COLOR_TAGS } from '../../constants/colorTags'
 import { isOptimizing, optimizeMedia, restoreOriginal } from '../../hooks/videoOptimizer'
 import { mediaLoops } from '../../helpers/liveVideo'
 import { canOptimize, isHeavy } from '../../helpers/videoPerf'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { MediaItem } from '../../types'
@@ -21,77 +22,77 @@ export function mediaMenu(m: MediaItem, rename: () => void): MenuItems {
   }
   const newSlide = () => {
     const presId = s.currentPresentationId
-    if (!presId) return s.showToast('Mở hoặc tạo một buổi nhóm trước')
+    if (!presId) return s.showToast(t('Mở hoặc tạo một buổi nhóm trước'))
     commitStep()
     s.insertMediaSlide(presId, m, null) // end of the service: never splits an item
-    s.showToast(`Đã tạo slide từ “${m.name}”`, true)
+    s.showToast(t('Đã tạo slide từ “{name}”', { name: m.name }), true)
   }
   const tagMenu = {
-    label: 'Thẻ màu',
+    label: t('Thẻ màu'),
     submenu: [
-      { label: 'Không có', checked: !m.tag, onSelect: () => patch({ tag: undefined }) },
-      ...COLOR_TAGS.map((t) => ({ label: names[t.id] ?? t.name, color: t.color, checked: m.tag === t.id, onSelect: () => patch({ tag: t.id }) }))
+      { label: t('Không có'), checked: !m.tag, onSelect: () => patch({ tag: undefined }) },
+      ...COLOR_TAGS.map((c) => ({ label: names[c.id] ?? t(c.name), color: c.color, checked: m.tag === c.id, onSelect: () => patch({ tag: c.id }) }))
     ]
   }
   const remove = {
-    label: 'Xóa',
+    label: t('Xóa'),
     icon: <Trash size={14} />,
     danger: true,
     onSelect: () => {
       commitStep()
       s.removeMedia(m.id)
-      s.showToast(`Đã xóa “${m.name}”`, true)
+      s.showToast(t('Đã xóa “{name}”', { name: m.name }), true)
     }
   }
   const addToPlaylist = (id: string | null) => {
     commitStep()
     const to = id ?? s.createAudioPlaylist()
     s.addToAudioPlaylist(to, [m.id])
-    s.showToast(`Đã thêm “${m.name}” vào ${useStore.getState().audioPlaylists.find((p) => p.id === to)?.name}`, true)
+    s.showToast(t('Đã thêm “{name}” vào {list}', { name: m.name, list: useStore.getState().audioPlaylists.find((p) => p.id === to)?.name ?? '' }), true)
   }
   if (audio) {
     return [
-      { label: live ? 'Dừng' : 'Phát', icon: live ? <Stop size={14} /> : <MusicNotes size={14} />, onSelect: () => s.setLiveAudio(live ? null : m.id) },
-      { label: 'Tạo slide mới từ âm thanh này', icon: <Plus size={14} />, onSelect: newSlide },
+      { label: live ? t('Dừng') : t('Phát'), icon: live ? <Stop size={14} /> : <MusicNotes size={14} />, onSelect: () => s.setLiveAudio(live ? null : m.id) },
+      { label: t('Tạo slide mới từ âm thanh này'), icon: <Plus size={14} />, onSelect: newSlide },
       {
-        label: 'Thêm vào playlist',
+        label: t('Thêm vào playlist'),
         icon: <ListPlus size={14} />,
-        submenu: [...s.audioPlaylists.map((p) => ({ label: p.name, onSelect: () => addToPlaylist(p.id) })), s.audioPlaylists.length ? ('separator' as const) : null, { label: 'Playlist mới…', onSelect: () => addToPlaylist(null) }]
+        submenu: [...s.audioPlaylists.map((p) => ({ label: p.name, onSelect: () => addToPlaylist(p.id) })), s.audioPlaylists.length ? ('separator' as const) : null, { label: t('Playlist mới…'), onSelect: () => addToPlaylist(null) }]
       },
       'separator',
-      { label: 'Lặp lại', icon: <Repeat size={14} />, checked: m.loop === true, onSelect: () => patch({ loop: m.loop !== true }) },
+      { label: t('Lặp lại'), icon: <Repeat size={14} />, checked: m.loop === true, onSelect: () => patch({ loop: m.loop !== true }) },
       tagMenu,
-      { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: rename },
+      { label: t('Đổi tên…'), icon: <PencilSimple size={14} />, onSelect: rename },
       'separator',
       remove
     ]
   }
   return [
-    { label: live ? 'Bỏ khỏi màn hình' : 'Chiếu làm nền', icon: <Image size={14} />, onSelect: () => s.setLiveMedia(live ? null : m.id) },
-    { label: 'Tạo slide mới từ media này', icon: <Plus size={14} />, onSelect: newSlide },
+    { label: live ? t('Bỏ khỏi màn hình') : t('Chiếu làm nền'), icon: <Image size={14} />, onSelect: () => s.setLiveMedia(live ? null : m.id) },
+    { label: t('Tạo slide mới từ media này'), icon: <Plus size={14} />, onSelect: newSlide },
     'separator',
     tagMenu,
     {
-      label: 'Vai trò',
+      label: t('Vai trò'),
       icon: <Flag size={14} />,
       submenu: [
-        { label: 'Nền', checked: (m.role ?? 'background') === 'background', onSelect: () => patch({ role: 'background' }) },
-        { label: 'Tiền cảnh', checked: m.role === 'foreground', onSelect: () => patch({ role: 'foreground' }) }
+        { label: t('Nền'), checked: (m.role ?? 'background') === 'background', onSelect: () => patch({ role: 'background' }) },
+        { label: t('Tiền cảnh'), checked: m.role === 'foreground', onSelect: () => patch({ role: 'foreground' }) }
       ]
     },
-    m.type === 'video' && { label: 'Lặp lại', icon: <Repeat size={14} />, checked: mediaLoops(m), onSelect: () => patch({ loop: !mediaLoops(m) }) },
+    m.type === 'video' && { label: t('Lặp lại'), icon: <Repeat size={14} />, checked: mediaLoops(m), onSelect: () => patch({ loop: !mediaLoops(m) }) },
     canOptimize(m) && {
-      label: isOptimizing(m.id) ? 'Đang tối ưu…' : isHeavy(m) ? 'Tối ưu cho máy yếu (H.264 1080p)…' : 'Giảm xuống 1080p…',
+      label: isOptimizing(m.id) ? t('Đang tối ưu…') : isHeavy(m) ? t('Tối ưu cho máy yếu (H.264 1080p)…') : t('Giảm xuống 1080p…'),
       icon: <Gauge size={14} />,
       disabled: isOptimizing(m.id),
       onSelect: () => {
         optimizeMedia([m.id])
-        s.showToast(`Bắt đầu tối ưu “${m.name}” — chạy nền, mất khoảng bằng thời lượng video`)
+        s.showToast(t('Bắt đầu tối ưu “{name}” — chạy nền, mất khoảng bằng thời lượng video', { name: m.name }))
       }
     },
-    !!m.originalPath && { label: 'Khôi phục bản gốc', icon: <ArrowCounterClockwise size={14} />, onSelect: () => restoreOriginal(m.id) },
-    { label: 'Đặt làm Logo (F6)', icon: <Star size={14} />, checked: isLogo, onSelect: () => s.updateSettings({ logoMediaId: isLogo ? '' : m.id }) },
-    { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: rename },
+    !!m.originalPath && { label: t('Khôi phục bản gốc'), icon: <ArrowCounterClockwise size={14} />, onSelect: () => restoreOriginal(m.id) },
+    { label: t('Đặt làm Logo (F6)'), icon: <Star size={14} />, checked: isLogo, onSelect: () => s.updateSettings({ logoMediaId: isLogo ? '' : m.id }) },
+    { label: t('Đổi tên…'), icon: <PencilSimple size={14} />, onSelect: rename },
     'separator',
     remove
   ]
