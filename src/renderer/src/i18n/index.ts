@@ -15,3 +15,9 @@ export function t(vi: string, vars?: Record<string, string | number>): string {
   const s = lang === 'en' ? (EN[vi] ?? vi) : vi
   return vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s
 }
+
+/**
+ * Marks a Vietnamese string as a translation key without translating it yet — for module-level constants
+ * (evaluated before the language is known). Translate where it is rendered: t(item.label).
+ */
+export const tk = (vi: string): string => vi
