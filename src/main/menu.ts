@@ -1,5 +1,6 @@
 import { checkForUpdates } from './services/updateService'
 import { app, BrowserWindow, Menu, shell, type BaseWindow, type MenuItemConstructorOptions } from 'electron'
+import { setMainLanguage, tm } from './i18n'
 import { getMainWindow } from './windows/mainWindow'
 
 export type EditCommand = 'undo' | 'redo' | 'selectAll'
@@ -9,9 +10,10 @@ export interface MenuState {
   simpleMode: boolean
   dark: boolean
   bin: string | null // open bottom bin: 'bible' | 'media' | 'themes' | 'ocr'
+  language: 'vi' | 'en'
 }
 
-export const DEFAULT_MENU_STATE: MenuState = { simpleMode: false, dark: true, bin: null }
+export const DEFAULT_MENU_STATE: MenuState = { simpleMode: false, dark: true, bin: null, language: 'vi' }
 
 const CHANGELOG_URL = 'https://github.com/andyphan0508/OpenPresenter/blob/main/CHANGELOG.md'
 const GITHUB_URL = 'https://github.com/andyphan0508/OpenPresenter'
@@ -26,16 +28,17 @@ const GITHUB_URL = 'https://github.com/andyphan0508/OpenPresenter'
  */
 export function buildAppMenu(state: MenuState = DEFAULT_MENU_STATE): void {
   const isMac = process.platform === 'darwin'
+  setMainLanguage(state.language ?? 'vi')
   const edit = (command: EditCommand) => (_: unknown, win?: BaseWindow) => win instanceof BrowserWindow && win.webContents.send('edit-command', command)
   const action = (id: string) => () => getMainWindow()?.webContents.send('menu-action', id)
   // Result shows in the toolbar's Thông báo popover, which the 'check-updates' action opens.
-  const checkUpdates: MenuItemConstructorOptions = { label: 'Kiểm tra cập nhật…', click: () => { void checkForUpdates(true); action('check-updates')() } }
+  const checkUpdates: MenuItemConstructorOptions = { label: tm('Kiểm tra cập nhật…'), click: () => { void checkForUpdates(true); action('check-updates')() } }
   const item = (label: string, id: string, extra: Partial<MenuItemConstructorOptions> = {}): MenuItemConstructorOptions => ({ label, click: action(id), ...extra })
   const sep: MenuItemConstructorOptions = { type: 'separator' }
   const bin = (label: string, id: string, enabled = true): MenuItemConstructorOptions =>
     item(label, `bin:${id}`, { type: 'checkbox', checked: state.bin === id, enabled })
 
-  const settings = item('Cài đặt…', 'settings', { accelerator: 'CmdOrCtrl+,' })
+  const settings = item(tm('Cài đặt…'), 'settings', { accelerator: 'CmdOrCtrl+,' })
 
   const template: MenuItemConstructorOptions[] = [
     ...(isMac
@@ -43,103 +46,104 @@ export function buildAppMenu(state: MenuState = DEFAULT_MENU_STATE): void {
           {
             label: app.name,
             submenu: [
-              { role: 'about', label: `Giới thiệu ${app.name}` },
+              { role: 'about', label: tm('Giới thiệu {app}', { app: app.name }) },
               checkUpdates,
               sep,
               settings,
               sep,
-              { role: 'services', label: 'Dịch vụ' },
+              { role: 'services', label: tm('Dịch vụ') },
               sep,
-              { role: 'hide', label: `Ẩn ${app.name}` },
-              { role: 'hideOthers', label: 'Ẩn các ứng dụng khác' },
-              { role: 'unhide', label: 'Hiện tất cả' },
+              { role: 'hide', label: tm('Ẩn {app}', { app: app.name }) },
+              { role: 'hideOthers', label: tm('Ẩn các ứng dụng khác') },
+              { role: 'unhide', label: tm('Hiện tất cả') },
               sep,
-              { role: 'quit', label: `Thoát ${app.name}` }
+              { role: 'quit', label: tm('Thoát {app}', { app: app.name }) }
             ]
           } as MenuItemConstructorOptions
         ]
       : []),
     {
-      label: 'Tệp',
+      label: tm('Tệp'),
       submenu: [
-        item('Chương trình mới', 'new-service', { accelerator: 'CmdOrCtrl+N' }),
-        item('Bài hát mới', 'new-song', { accelerator: 'Shift+CmdOrCtrl+N' }),
+        item(tm('Chương trình mới'), 'new-service', { accelerator: 'CmdOrCtrl+N' }),
+        item(tm('Bài hát mới'), 'new-song', { accelerator: 'Shift+CmdOrCtrl+N' }),
         sep,
-        item('Nhập PowerPoint…', 'import-pptx'),
-        item('Nhập OpenLyrics…', 'import-openlyrics'),
-        item('Kho bài hát — nhập / xuất…', 'song-repo'),
+        item(tm('Nhập văn bản từ clipboard…'), 'import-clipboard'),
+        item(tm('Nhập PowerPoint…'), 'import-pptx'),
+        item(tm('Nhập OpenLyrics…'), 'import-openlyrics'),
+        item(tm('Kho bài hát — nhập / xuất…'), 'song-repo'),
         sep,
-        ...(isMac ? [{ role: 'close', label: 'Đóng cửa sổ' } as MenuItemConstructorOptions] : [settings, sep, { role: 'quit', label: 'Thoát' } as MenuItemConstructorOptions])
+        ...(isMac ? [{ role: 'close', label: tm('Đóng cửa sổ') } as MenuItemConstructorOptions] : [settings, sep, { role: 'quit', label: tm('Thoát') } as MenuItemConstructorOptions])
       ]
     },
     {
-      label: 'Sửa',
+      label: tm('Sửa'),
       submenu: [
-        { label: 'Hoàn tác', accelerator: 'CmdOrCtrl+Z', click: edit('undo') },
-        { label: 'Làm lại', accelerator: isMac ? 'Shift+Cmd+Z' : 'Ctrl+Y', click: edit('redo') },
+        { label: tm('Hoàn tác'), accelerator: 'CmdOrCtrl+Z', click: edit('undo') },
+        { label: tm('Làm lại'), accelerator: isMac ? 'Shift+Cmd+Z' : 'Ctrl+Y', click: edit('redo') },
         sep,
-        { role: 'cut', label: 'Cắt' },
-        { role: 'copy', label: 'Sao chép' },
-        { role: 'paste', label: 'Dán' },
-        { label: 'Chọn tất cả', accelerator: 'CmdOrCtrl+A', click: edit('selectAll') },
+        { role: 'cut', label: tm('Cắt') },
+        { role: 'copy', label: tm('Sao chép') },
+        { role: 'paste', label: tm('Dán') },
+        { label: tm('Chọn tất cả'), accelerator: 'CmdOrCtrl+A', click: edit('selectAll') },
         sep,
-        item(isMac ? 'Tìm & thay thế… (⇧⌘F)' : 'Tìm & thay thế… (Ctrl+F)', 'find-replace')
+        item(tm(isMac ? 'Tìm & thay thế… (⇧⌘F)' : 'Tìm & thay thế… (Ctrl+F)'), 'find-replace')
       ]
     },
     {
-      label: 'Xem',
+      label: tm('Xem'),
       submenu: [
-        item('Chế độ đơn giản', 'toggle-simple', { type: 'checkbox', checked: state.simpleMode }),
-        item(state.dark ? 'Giao diện sáng' : 'Giao diện tối', 'toggle-scheme'),
+        item(tm('Chế độ đơn giản'), 'toggle-simple', { type: 'checkbox', checked: state.simpleMode }),
+        item(tm(state.dark ? 'Giao diện sáng' : 'Giao diện tối'), 'toggle-scheme'),
         sep,
-        bin('Media', 'media'),
-        bin('Kinh Thánh', 'bible', !state.simpleMode),
-        bin('Themes', 'themes', !state.simpleMode),
-        bin('OCR — đọc chữ từ ảnh', 'ocr', !state.simpleMode),
+        bin(tm('Media'), 'media'),
+        bin(tm('Kinh Thánh'), 'bible', !state.simpleMode),
+        bin(tm('Themes'), 'themes', !state.simpleMode),
+        bin(tm('OCR — đọc chữ từ ảnh'), 'ocr', !state.simpleMode),
         sep,
-        item('Phóng to ô slide', 'tile-bigger', { accelerator: 'CmdOrCtrl+Plus' }),
-        item('Thu nhỏ ô slide', 'tile-smaller', { accelerator: 'CmdOrCtrl+-' }),
+        item(tm('Phóng to ô slide'), 'tile-bigger', { accelerator: 'CmdOrCtrl+Plus' }),
+        item(tm('Thu nhỏ ô slide'), 'tile-smaller', { accelerator: 'CmdOrCtrl+-' }),
         sep,
-        item('Phím tắt…', 'shortcuts'),
+        item(tm('Phím tắt…'), 'shortcuts'),
         sep,
-        { role: 'reload', label: 'Tải lại' },
-        { role: 'forceReload', label: 'Tải lại (bỏ cache)' },
-        { role: 'toggleDevTools', label: 'Công cụ nhà phát triển' },
+        { role: 'reload', label: tm('Tải lại') },
+        { role: 'forceReload', label: tm('Tải lại (bỏ cache)') },
+        { role: 'toggleDevTools', label: tm('Công cụ nhà phát triển') },
         sep,
-        { role: 'togglefullscreen', label: 'Toàn màn hình' }
+        { role: 'togglefullscreen', label: tm('Toàn màn hình') }
       ]
     },
     {
-      label: 'Trình chiếu',
+      label: tm('Trình chiếu'),
       submenu: [
-        item('Slide trước (←)', 'prev'),
-        item('Slide tiếp (→)', 'next'),
+        item(tm('Slide trước (←)'), 'prev'),
+        item(tm('Slide tiếp (→)'), 'next'),
         sep,
-        item('Xoá hết (F1)', 'clear:all'),
-        item('Xoá chữ (F2)', 'clear:text'),
-        item('Xoá nền (F3)', 'clear:media'),
-        item('Xoá props (F4)', 'clear:props'),
-        item('Xoá tin nhắn (F5)', 'clear:messages'),
-        item('Dừng âm thanh', 'clear:audio'),
-        item('Logo (F6)', 'logo'),
+        item(tm('Xoá hết (F1)'), 'clear:all'),
+        item(tm('Xoá chữ (F2)'), 'clear:text'),
+        item(tm('Xoá nền (F3)'), 'clear:media'),
+        item(tm('Xoá props (F4)'), 'clear:props'),
+        item(tm('Xoá tin nhắn (F5)'), 'clear:messages'),
+        item(tm('Dừng âm thanh'), 'clear:audio'),
+        item(tm('Logo (F6)'), 'logo'),
         sep,
-        item('Bật/tắt màn hình khán phòng', 'toggle-output'),
-        item('Bật/tắt màn hình sân khấu', 'toggle-stage')
+        item(tm('Bật/tắt màn hình khán phòng'), 'toggle-output'),
+        item(tm('Bật/tắt màn hình sân khấu'), 'toggle-stage')
       ]
     },
     {
-      label: 'Công cụ',
-      submenu: [item('Điều khiển từ điện thoại…', 'remote'), item('MIDI…', 'midi'), item('Blackmagic…', 'blackmagic'), item('Hiệu năng…', 'performance')]
+      label: tm('Công cụ'),
+      submenu: [item(tm('Điều khiển từ điện thoại…'), 'remote'), item(tm('MIDI…'), 'midi'), item(tm('Blackmagic…'), 'blackmagic'), item(tm('Hiệu năng…'), 'performance')]
     },
-    { role: 'windowMenu', label: 'Cửa sổ' },
+    { role: 'windowMenu', label: tm('Cửa sổ') },
     {
-      label: 'Trợ giúp',
+      label: tm('Trợ giúp'),
       role: 'help',
       submenu: [
-        item('Phím tắt', 'shortcuts'),
+        item(tm('Phím tắt'), 'shortcuts'),
         ...(isMac ? [] : [checkUpdates]),
-        { label: 'Nhật ký phát hành', click: () => void shell.openExternal(CHANGELOG_URL) },
-        { label: 'Trang GitHub', click: () => void shell.openExternal(GITHUB_URL) }
+        { label: tm('Nhật ký phát hành'), click: () => void shell.openExternal(CHANGELOG_URL) },
+        { label: tm('Trang GitHub'), click: () => void shell.openExternal(GITHUB_URL) }
       ]
     }
   ]

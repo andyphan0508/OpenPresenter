@@ -43,4 +43,5 @@ export interface AppSettings {
   recentFonts: string[] // font picker: last used families, most recent first
   autoHotKeys: boolean // new service items get hot keys from their labels (ĐK → C…), like ProPresenter 6
   autoCheckUpdates: boolean // look for a newer release on GitHub at launch and every 6 hours
+  language: 'vi' | 'en' // operator UI language (menus + app); slide content is never translated
 }

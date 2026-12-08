@@ -14,9 +14,17 @@ async function root(): Promise<React.ReactNode> {
     const { StageWindow } = await import('./windows/StageWindow')
     return <StageWindow />
   }
-  const [{ App }, { setupAutosave }] = await Promise.all([import('./windows/App'), import('./store/persistence')])
+  const [{ App }, { setupAutosave }, { LanguageRoot }] = await Promise.all([
+    import('./windows/App'),
+    import('./store/persistence'),
+    import('./components/LanguageRoot')
+  ])
   await setupAutosave()
-  return <App />
+  return (
+    <LanguageRoot>
+      <App />
+    </LanguageRoot>
+  )
 }
 
 root().then((node) =>

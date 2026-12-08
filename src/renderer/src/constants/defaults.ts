@@ -92,6 +92,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   logoMediaId: '',
   autoHotKeys: true,
   autoCheckUpdates: true,
+  language: 'vi',
   recentFonts: [],
   colorTagNames: {},
   uiMotion: typeof navigator === 'undefined' || navigator.hardwareConcurrency > 4 // weak machines start with effects off

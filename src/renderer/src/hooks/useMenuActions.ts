@@ -22,7 +22,9 @@ export function useMenuActions(toggleDisplay: (kind: DisplayKind) => void): void
   const dark = useStore((s) => s.colorScheme === 'dark')
   const bin = useStore((s) => s.bottomBin)
 
-  useEffect(() => setMenuState({ simpleMode, dark, bin }), [simpleMode, dark, bin])
+  const language = useStore((s) => s.settings.language)
+
+  useEffect(() => setMenuState({ simpleMode, dark, bin, language }), [simpleMode, dark, bin, language])
 
   useEffect(() => {
     const resizeTiles = (delta: number) => {
