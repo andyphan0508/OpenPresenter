@@ -63,5 +63,8 @@ export const en: Record<string, string> = {
   'Giảm xuống 1080p…': 'Downscale to 1080p…',
   'Bắt đầu tối ưu “{name}” — chạy nền, mất khoảng bằng thời lượng video': 'Optimizing “{name}” in the background — takes about as long as the video',
   'Khôi phục bản gốc': 'Restore original',
-  'Đặt làm Logo (F6)': 'Set as Logo (F6)'
+  'Đặt làm Logo (F6)': 'Set as Logo (F6)',
+  'Đang tối ưu “{name}” {pct}%': 'Optimizing “{name}” {pct}%',
+  'Hủy tối ưu': 'Cancel optimization',
+  'Còn {n} video trong hàng đợi': '{n} video(s) in the queue'
 }

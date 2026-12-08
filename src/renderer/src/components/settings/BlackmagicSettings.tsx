@@ -2,6 +2,7 @@ import { ArrowSquareOut, ArrowsClockwise, Broadcast, CheckCircle, CircleNotch, S
 import { useEffect, type ReactNode } from 'react'
 import { openDecklinkHelp, type DecklinkInfo, type DecklinkStatus } from '../../api/decklink'
 import type { DecklinkControl } from '../../hooks/useDecklink'
+import { t, tk } from '../../i18n'
 import { useStore } from '../../store'
 import type { KeyMode } from '../../types'
 import { Button } from '../ui/Button'
@@ -18,32 +19,32 @@ interface Mode {
 
 const MODE_GROUPS: { title: string; modes: Mode[] }[] = [
   {
-    title: 'Key trên ATEM / mixer — 1 dây SDI',
+    title: tk('Key trên ATEM / mixer — 1 dây SDI'),
     modes: [
-      { id: 'luma', label: 'Luma Key — chữ trên nền đen', hint: 'ATEM: Upstream hoặc Downstream Key → Luma, chỉnh Clip/Gain. Chữ màu tối sẽ bị mất.' },
-      { id: 'chroma', label: 'Chroma Key — nền xanh lá', hint: 'ATEM: Upstream Key → Chroma, chọn màu xanh. Tránh chữ/viền màu xanh lá.' }
+      { id: 'luma', label: tk('Luma Key — chữ trên nền đen'), hint: tk('ATEM: Upstream hoặc Downstream Key → Luma, chỉnh Clip/Gain. Chữ màu tối sẽ bị mất.') },
+      { id: 'chroma', label: tk('Chroma Key — nền xanh lá'), hint: tk('ATEM: Upstream Key → Chroma, chọn màu xanh. Tránh chữ/viền màu xanh lá.') }
     ]
   },
   {
-    title: 'Key bằng thiết bị Blackmagic',
+    title: tk('Key bằng thiết bị Blackmagic'),
     modes: [
       {
         id: 'external',
-        label: 'Fill + Key — Downstream Key (DSK)',
-        hint: 'SDI ra 1 = Fill, SDI ra 2 = Key. ATEM: DSK → Fill / Key Source là 2 ngõ vào đó, bật "Pre Multiplied Key".',
+        label: tk('Fill + Key — Downstream Key (DSK)'),
+        hint: tk('SDI ra 1 = Fill, SDI ra 2 = Key. ATEM: DSK → Fill / Key Source là 2 ngõ vào đó, bật "Pre Multiplied Key".'),
         needs: 'externalKeying'
       },
       {
         id: 'internal',
-        label: 'Keyer trong UltraStudio',
-        hint: 'Thiết bị tự chồng lời lên tín hiệu SDI vào (camera/mixer) rồi xuất ra SDI — không cần key trên mixer.',
+        label: tk('Keyer trong UltraStudio'),
+        hint: tk('Thiết bị tự chồng lời lên tín hiệu SDI vào (camera/mixer) rồi xuất ra SDI — không cần key trên mixer.'),
         needs: 'internalKeying'
       }
     ]
   },
   {
-    title: 'Không key',
-    modes: [{ id: 'full', label: 'Toàn màn hình', hint: 'Giống màn hình khán phòng, có cả hình nền/video.' }]
+    title: tk('Không key'),
+    modes: [{ id: 'full', label: tk('Toàn màn hình'), hint: tk('Giống màn hình khán phòng, có cả hình nền/video.') }]
   }
 ]
 const MODES = MODE_GROUPS.flatMap((g) => g.modes)
@@ -66,20 +67,19 @@ const TONES: Record<Tone, { box: string; icon: ReactNode }> = {
   live: { box: 'border-live bg-live/15 text-fg', icon: <Broadcast size={18} weight="fill" className="animate-pulse text-live" /> }
 }
 
-const download = { label: 'Tải Desktop Video', onClick: () => openDecklinkHelp('download') }
-const setup = { label: 'Mở Desktop Video Setup', onClick: () => openDecklinkHelp('setup') }
-const driverExt = { label: 'Mở Phần mở rộng trình điều khiển', onClick: () => openDecklinkHelp('driver-extensions') }
-const cameraExt = { label: 'Mở Phần mở rộng camera', onClick: () => openDecklinkHelp('camera-extensions') }
-const reactivate = { label: 'Gửi lại yêu cầu cài driver', onClick: () => openDecklinkHelp('reactivate') }
+const download = { label: tk('Tải Desktop Video'), onClick: () => openDecklinkHelp('download') }
+const setup = { label: tk('Mở Desktop Video Setup'), onClick: () => openDecklinkHelp('setup') }
+const driverExt = { label: tk('Mở Phần mở rộng trình điều khiển'), onClick: () => openDecklinkHelp('driver-extensions') }
+const cameraExt = { label: tk('Mở Phần mở rộng camera'), onClick: () => openDecklinkHelp('camera-extensions') }
+const reactivate = { label: tk('Gửi lại yêu cầu cài driver'), onClick: () => openDecklinkHelp('reactivate') }
 
-const Rescan = () => <span className="mt-1.5 block text-2xs text-muted">OpenPresenter tự tìm lại thiết bị mỗi 5 giây.</span>
-const ENABLE_DRIVER = (
+const Rescan = () => <span className="mt-1.5 block text-2xs text-muted">{t('OpenPresenter tự tìm lại thiết bị mỗi 5 giây.')}</span>
+const EnableDriver = () => (
   <>
-    ⓘ cạnh <b>Phần mở rộng trình điều khiển</b> → bật <b>BlackmagicIO.DExt</b>.
+    {t('ⓘ cạnh')} <b>{t('Phần mở rộng trình điều khiển')}</b> {t('→ bật')} <b>BlackmagicIO.DExt</b>.
   </>
 )
-const REPLUG = 'Rút cắm lại dây Thunderbolt của UltraStudio.'
-const SETTINGS_PATH = <b>Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập & Phần mở rộng</b>
+const SettingsPath = () => <b>{t('Cài đặt hệ thống → Cài đặt chung → Mục đăng nhập & Phần mở rộng')}</b>
 
 // No device yet: the driver extension state tells the operator which approval is missing.
 function noDevice(state: DecklinkInfo['driverExtension']): Banner {
@@ -98,41 +98,41 @@ function noDevice(state: DecklinkInfo['driverExtension']): Banner {
   })
   if (state === 'camera-blocking') {
     return steps(
-      'Cần cho phép 2 phần mở rộng của Blackmagic',
+      t('Cần cho phép 2 phần mở rộng của Blackmagic'),
       [
         <>
-          {SETTINGS_PATH} → ⓘ cạnh <b>Phần mở rộng camera</b> → bật Blackmagic (bắt buộc để trình cài của Blackmagic chuyển sang driver thiết bị; có thể tắt lại sau).
+          <SettingsPath /> → {t('ⓘ cạnh')} <b>{t('Phần mở rộng camera')}</b> {t('→ bật Blackmagic (bắt buộc để trình cài của Blackmagic chuyển sang driver thiết bị; có thể tắt lại sau).')}
         </>,
-        <>Vài giây sau, {ENABLE_DRIVER}</>,
-        REPLUG
+        <>{t('Vài giây sau,')} <EnableDriver /></>,
+        t('Rút cắm lại dây Thunderbolt của UltraStudio.')
       ],
       [cameraExt, driverExt]
     )
   }
   if (state === 'waiting' || state === 'disabled') {
     return steps(
-      state === 'waiting' ? 'Driver UltraStudio đang chờ bạn cho phép' : 'Driver UltraStudio đang bị tắt',
-      [<>{SETTINGS_PATH} → {ENABLE_DRIVER}</>, REPLUG],
+      state === 'waiting' ? t('Driver UltraStudio đang chờ bạn cho phép') : t('Driver UltraStudio đang bị tắt'),
+      [<><SettingsPath /> → <EnableDriver /></>, t('Rút cắm lại dây Thunderbolt của UltraStudio.')],
       [driverExt]
     )
   }
   if (state === 'missing') {
     return steps(
-      'macOS chưa nhận yêu cầu cài driver UltraStudio',
+      t('macOS chưa nhận yêu cầu cài driver UltraStudio'),
       [
-        <>Bấm <b>Gửi lại yêu cầu cài driver</b>; khi macOS hỏi, chọn <b>Mở Cài đặt hệ thống</b>.</>,
-        <>Trong <b>Phần mở rộng trình điều khiển</b>, bật Blackmagic.</>,
-        'Nếu vẫn không thấy: đăng xuất rồi đăng nhập lại, hoặc khởi động lại máy.'
+        <>{t('Bấm')} <b>{t('Gửi lại yêu cầu cài driver')}</b>{t('; khi macOS hỏi, chọn')} <b>{t('Mở Cài đặt hệ thống')}</b>.</>,
+        <>{t('Trong')} <b>{t('Phần mở rộng trình điều khiển')}</b>{t(', bật Blackmagic.')}</>,
+        t('Nếu vẫn không thấy: đăng xuất rồi đăng nhập lại, hoặc khởi động lại máy.')
       ],
       [reactivate, driverExt]
     )
   }
   return {
     tone: 'warn',
-    title: 'Chưa thấy thiết bị Blackmagic',
+    title: t('Chưa thấy thiết bị Blackmagic'),
     body: (
       <>
-        Rút cắm lại dây Thunderbolt; mở Desktop Video Setup kiểm tra thiết bị và cập nhật firmware nếu được hỏi; đóng Media Express / OBS / DaVinci Resolve nếu đang dùng thiết bị.
+        {t('Rút cắm lại dây Thunderbolt; mở Desktop Video Setup kiểm tra thiết bị và cập nhật firmware nếu được hỏi; đóng Media Express / OBS / DaVinci Resolve nếu đang dùng thiết bị.')}
         <Rescan />
       </>
     ),
@@ -142,14 +142,14 @@ function noDevice(state: DecklinkInfo['driverExtension']): Banner {
 
 // One answer to "where am I and what do I do next", from driver → device → ready → on air.
 function banner(info: DecklinkInfo | null, status: DecklinkStatus, device: Device | undefined, mode: Mode | undefined, format: string): Banner {
-  if (!info) return { tone: 'idle', title: 'Đang kiểm tra thiết bị Blackmagic…' }
+  if (!info) return { tone: 'idle', title: t('Đang kiểm tra thiết bị Blackmagic…') }
   if (!info.available) {
     return {
       tone: 'error',
-      title: 'Chưa cài module Blackmagic cho OpenPresenter',
+      title: t('Chưa cài module Blackmagic cho OpenPresenter'),
       body: (
         <>
-          Trong thư mục OpenPresenter chạy <code className="rounded bg-surface px-1">npm run setup:blackmagic</code> rồi mở lại ứng dụng.
+          {t('Trong thư mục OpenPresenter chạy')} <code className="rounded bg-surface px-1">npm run setup:blackmagic</code> {t('rồi mở lại ứng dụng.')}
           {info.error && <span className="mt-1 block break-all text-2xs text-muted">{info.error}</span>}
         </>
       ),
@@ -159,17 +159,17 @@ function banner(info: DecklinkInfo | null, status: DecklinkStatus, device: Devic
   if (status.running) {
     return {
       tone: 'live',
-      title: `Đang xuất ra ${device?.name ?? 'thiết bị'}`,
-      body: `${mode?.label ?? ''} · ${format}. Đổi cài đặt bên dưới sẽ tự khởi động lại tín hiệu.`
+      title: t('Đang xuất ra {name}', { name: device?.name ?? t('thiết bị') }),
+      body: `${mode ? t(mode.label) : ''} · ${format}. ${t('Đổi cài đặt bên dưới sẽ tự khởi động lại tín hiệu.')}`
     }
   }
-  if (info.error) return { tone: 'error', title: 'Driver Blackmagic chưa sẵn sàng', body: info.error, actions: [download] }
+  if (info.error) return { tone: 'error', title: t('Driver Blackmagic chưa sẵn sàng'), body: info.error, actions: [download] }
   if (!info.devices.length) return noDevice(info.driverExtension)
-  if (status.error) return { tone: 'error', title: 'Không bắt đầu xuất được', body: status.error }
+  if (status.error) return { tone: 'error', title: t('Không bắt đầu xuất được'), body: status.error }
   if (!supports(device, mode)) {
-    return { tone: 'warn', title: `${device!.name} không hỗ trợ "${mode!.label}"`, body: 'Chọn chế độ khác ở bước 2.' }
+    return { tone: 'warn', title: t('{device} không hỗ trợ "{mode}"', { device: device!.name, mode: t(mode!.label) }), body: t('Chọn chế độ khác ở bước 2.') }
   }
-  return { tone: 'ok', title: `${device!.name} sẵn sàng`, body: 'Kiểm tra chuẩn video và cách key rồi bấm "Bắt đầu xuất".' }
+  return { tone: 'ok', title: t('{device} sẵn sàng', { device: device!.name }), body: t('Kiểm tra chuẩn video và cách key rồi bấm "Bắt đầu xuất".') }
 }
 
 function StatusBanner({ tone, title, body, actions }: Banner) {
@@ -183,7 +183,7 @@ function StatusBanner({ tone, title, body, actions }: Banner) {
           <div className="mt-2 flex flex-wrap gap-1.5">
             {actions.map((a) => (
               <Button key={a.label} size="sm" icon={<ArrowSquareOut size={13} />} onClick={a.onClick}>
-                {a.label}
+                {t(a.label)}
               </Button>
             ))}
           </div>
@@ -213,15 +213,15 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
   const mode = MODES.find((m) => m.id === settings.decklinkKeyMode)
   const formatLabel = info?.formats.find((f) => f.id === settings.decklinkFormat)?.label ?? settings.decklinkFormat
   const recommended: KeyMode = device?.externalKeying ? 'external' : 'luma'
-  const blocked = !device ? 'Cần có thiết bị trước khi xuất.' : !supports(device, mode) ? 'Thiết bị không hỗ trợ chế độ đã chọn.' : ''
+  const blocked = !device ? t('Cần có thiết bị trước khi xuất.') : !supports(device, mode) ? t('Thiết bị không hỗ trợ chế độ đã chọn.') : ''
 
   // Fresh list whenever the tab opens; keep scanning while nothing is plugged in (hot-plug, driver just approved).
   useEffect(() => void refresh(), [refresh])
   const scanning = !!info?.available && !devices.length && !status.running
   useEffect(() => {
     if (!scanning) return
-    const t = setInterval(refresh, 5000)
-    return () => clearInterval(t)
+    const timer = setInterval(refresh, 5000)
+    return () => clearInterval(timer)
   }, [scanning, refresh])
 
   return (
@@ -229,9 +229,9 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
       <StatusBanner {...banner(info, status, device, mode, formatLabel)} />
 
       <section>
-        <Step n={1}>Thiết bị & chuẩn video</Step>
+        <Step n={1}>{t('Thiết bị & chuẩn video')}</Step>
         <div className="grid grid-cols-2 gap-5">
-          <Field label="Thiết bị">
+          <Field label={t('Thiết bị')}>
             {(id) => (
               <div className="flex gap-2">
                 <select
@@ -241,18 +241,18 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
                   onChange={(e) => updateSettings({ decklinkDevice: +e.target.value })}
                   className="input"
                 >
-                  {!devices.length && <option value="">{scanning ? 'Đang tìm thiết bị…' : 'Không có thiết bị'}</option>}
+                  {!devices.length && <option value="">{scanning ? t('Đang tìm thiết bị…') : t('Không có thiết bị')}</option>}
                   {devices.map((d) => (
                     <option key={d.index} value={d.index}>{d.name}</option>
                   ))}
                 </select>
                 <Button icon={<ArrowsClockwise size={14} className={scanning ? 'animate-spin' : ''} />} onClick={refresh}>
-                  Tìm lại
+                  {t('Tìm lại')}
                 </Button>
               </div>
             )}
           </Field>
-          <Field label="Chuẩn video" hint="Phải trùng chuẩn đang đặt trên ATEM / mixer. Ở Việt Nam thường dùng 50 Hz.">
+          <Field label={t('Chuẩn video')} hint={t('Phải trùng chuẩn đang đặt trên ATEM / mixer. Ở Việt Nam thường dùng 50 Hz.')}>
             {(id) => (
               <select id={id} value={settings.decklinkFormat} onChange={(e) => updateSettings({ decklinkFormat: e.target.value })} className="input">
                 {[true, false].map((hz50) => (
@@ -269,11 +269,11 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
       </section>
 
       <section>
-        <Step n={2}>Cách đưa lời vào livestream</Step>
+        <Step n={2}>{t('Cách đưa lời vào livestream')}</Step>
         <div className="space-y-3">
           {MODE_GROUPS.map((g) => (
             <fieldset key={g.title}>
-              <legend className="label">{g.title}</legend>
+              <legend className="label">{t(g.title)}</legend>
               <div className="space-y-1.5">
                 {g.modes.map((m) => {
                   const unsupported = !supports(device, m)
@@ -295,13 +295,13 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
                       />
                       <span>
                         <span className="flex items-center gap-2 text-[13px] font-medium text-fg">
-                          {m.label}
+                          {t(m.label)}
                           {device && m.id === recommended && (
-                            <span className="rounded bg-ok/15 px-1.5 py-px text-2xs font-semibold text-ok">Khuyên dùng</span>
+                            <span className="rounded bg-ok/15 px-1.5 py-px text-2xs font-semibold text-ok">{t('Khuyên dùng')}</span>
                           )}
-                          {unsupported && <span className="font-normal text-muted">— thiết bị này không hỗ trợ</span>}
+                          {unsupported && <span className="font-normal text-muted">{t('— thiết bị này không hỗ trợ')}</span>}
                         </span>
-                        <span className="block text-2xs text-muted">{m.hint}</span>
+                        <span className="block text-2xs text-muted">{t(m.hint)}</span>
                       </span>
                     </label>
                   )
@@ -319,16 +319,16 @@ export function BlackmagicSettings({ control }: { control: DecklinkControl }) {
           {blocked && !status.running ? (
             <span className="text-live">{blocked}</span>
           ) : (
-            'Ở các chế độ key chỉ có chữ, props và thông báo được xuất — hình nền/video bị bỏ.'
+            t('Ở các chế độ key chỉ có chữ, props và thông báo được xuất — hình nền/video bị bỏ.')
           )}
         </p>
         {status.running ? (
           <Button variant="danger" icon={<Stop size={14} />} onClick={stop}>
-            Dừng xuất
+            {t('Dừng xuất')}
           </Button>
         ) : (
           <Button variant="live" icon={<Broadcast size={14} />} disabled={!!blocked} title={blocked || undefined} onClick={start}>
-            Bắt đầu xuất
+            {t('Bắt đầu xuất')}
           </Button>
         )}
       </div>

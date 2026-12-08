@@ -1,7 +1,8 @@
 // English for Vietnamese source strings used in the live area. Key = exact Vietnamese string passed to t().
 export const en: Record<string, string> = {
-  'Đang phát': 'Playing',
-  'Tạm dừng': 'Paused',
+  'Đang phát nhạc': 'Playing',
+  'Tạm dừng': 'Pause',
+  'Đã tạm dừng': 'Paused',
   'Đã dừng': 'Stopped',
   'Bài trước': 'Previous Track',
   'Phát': 'Play',
@@ -35,7 +36,8 @@ export const en: Record<string, string> = {
   'Xóa chữ': 'Clear Text',
   'Xóa nền': 'Clear Background',
   'Xóa props': 'Clear Props',
-  'Xóa tin nhắn': 'Delete Message',
+  'Xóa tin nhắn': 'Clear Messages',
+  'Xóa tin nhắn này': 'Delete Message',
   'Dừng âm thanh (mờ dần)': 'Stop Audio (fade out)',
   'Phát lại từ đầu': 'Restart',
   'Vị trí video': 'Video position',

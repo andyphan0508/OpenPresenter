@@ -11,8 +11,8 @@ import { AudioTrackList } from './AudioTrackList'
 import { t, tk } from '../../i18n'
 
 const STATUS = {
-  playing: { text: tk('Đang phát'), mark: '●', color: 'text-live' },
-  paused: { text: tk('Tạm dừng'), mark: '❚❚', color: 'text-select' },
+  playing: { text: tk('Đang phát nhạc'), mark: '●', color: 'text-live' },
+  paused: { text: tk('Đã tạm dừng'), mark: '❚❚', color: 'text-select' },
   stopped: { text: tk('Đã dừng'), mark: '■', color: 'text-muted' }
 } as const
 

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { t } from "../../i18n";
 import {
   Presentation,
   Music,
@@ -152,7 +153,7 @@ export function Toolbar({
             </span>
             {dirty && (
               <span
-                title="Có thay đổi chưa lưu"
+                title={t("Có thay đổi chưa lưu")}
                 className="w-1.5 h-1.5 rounded-full bg-orange-500 flex-shrink-0"
               />
             )}

@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react'
+import { t } from '../../i18n'
 
 interface FieldProps {
   label: string
@@ -32,7 +33,7 @@ export function ColorInput({ value, onChange, id }: ColorInputProps) {
     <div className="flex items-center gap-2">
       <input
         type="color"
-        aria-label="Chọn màu"
+        aria-label={t('Chọn màu')}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="h-8 w-10 cursor-pointer rounded border border-line-strong bg-transparent"

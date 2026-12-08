@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { useClock } from '../../hooks/useClock'
 import { useCurrentPresentation, useLivePresentation, useLiveSlide } from '../../hooks/useSelectors'
 
@@ -17,14 +18,14 @@ export function StatusBar() {
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-live" />
             <span className="truncate">
               LIVE {liveIndex}/{pres?.slides.length} · {live.group?.title ?? 'Slide'} {live.label ? `· ${live.label}` : ''}
-              {pres && open && pres.id !== open.id ? ` — đang chiếu “${pres.name}”` : ''}
+              {pres && open && pres.id !== open.id ? ` ${t('— đang chiếu “{name}”', { name: pres.name })}` : ''}
             </span>
           </>
         ) : (
-          <span>Không có slide đang chiếu</span>
+          <span>{t('Không có slide đang chiếu')}</span>
         )}
       </div>
-      <span className="font-mono text-fg-2">{new Date(now).toLocaleTimeString('vi-VN')}</span>
+      <span className="font-mono text-fg-2">{new Date(now).toLocaleTimeString(t('vi-VN'))}</span>
     </footer>
   )
 }

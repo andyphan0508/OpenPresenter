@@ -1,5 +1,6 @@
 import { ArrowsClockwise, Copy } from '@phosphor-icons/react'
 import type { RemoteStatus } from '../../api/remote'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
@@ -11,7 +12,7 @@ function UrlRow({ url }: { url: string }) {
   return (
     <li className="flex items-center justify-between gap-2 rounded-md bg-surface px-3 py-1.5">
       <code className="truncate text-[13px] text-fg">{url}</code>
-      <IconButton size="sm" label="Sao chép" icon={<Copy size={13} />} onClick={() => navigator.clipboard.writeText(url)} />
+      <IconButton size="sm" label={t('Sao chép')} icon={<Copy size={13} />} onClick={() => navigator.clipboard.writeText(url)} />
     </li>
   )
 }
@@ -26,11 +27,11 @@ export function RemoteSettings({ status }: { status: RemoteStatus }) {
     <div className="space-y-5">
       <label className="flex items-center gap-3 text-[13px] text-fg">
         <input type="checkbox" checked={settings.remoteEnabled} onChange={(e) => updateSettings({ remoteEnabled: e.target.checked })} className="h-4 w-4 accent-select" />
-        Bật điều khiển từ điện thoại / máy tính bảng (cùng mạng Wi-Fi)
+        {t('Bật điều khiển từ điện thoại / máy tính bảng (cùng mạng Wi-Fi)')}
       </label>
 
       <div className="grid grid-cols-2 gap-5">
-        <Field label="Cổng (port)">
+        <Field label={t('Cổng (port)')}>
           {(id) => (
             <input
               id={id}
@@ -43,12 +44,12 @@ export function RemoteSettings({ status }: { status: RemoteStatus }) {
             />
           )}
         </Field>
-        <Field label="Mã PIN" hint="Điện thoại phải nhập mã này mới điều khiển được.">
+        <Field label={t('Mã PIN')} hint={t('Điện thoại phải nhập mã này mới điều khiển được.')}>
           {(id) => (
             <div className="flex gap-2">
               <input id={id} value={settings.remotePin} maxLength={8} onChange={(e) => updateSettings({ remotePin: e.target.value.replace(/\D/g, '') })} className="input font-mono tracking-widest" />
               <Button icon={<ArrowsClockwise size={14} />} onClick={() => updateSettings({ remotePin: newPin() })}>
-                Đổi
+                {t('Đổi')}
               </Button>
             </div>
           )}
@@ -61,7 +62,7 @@ export function RemoteSettings({ status }: { status: RemoteStatus }) {
           {status.running && (
             <>
               <div>
-                <span className="label">Mở trên điện thoại</span>
+                <span className="label">{t('Mở trên điện thoại')}</span>
                 <ul className="space-y-1">
                   {status.urls.map((u) => (
                     <UrlRow key={u} url={u} />
@@ -69,11 +70,11 @@ export function RemoteSettings({ status }: { status: RemoteStatus }) {
                 </ul>
               </div>
               <div>
-                <span className="label">Livestream (OBS → Browser Source, nền trong suốt)</span>
+                <span className="label">{t('Livestream (OBS → Browser Source, nền trong suốt)')}</span>
                 <ul>
                   <UrlRow url={`${primary}/lower-third`} />
                 </ul>
-                <p className="mt-1 text-2xs text-muted">Hiện lời đang chiếu ở phần dưới khung hình — thay cho NDI.</p>
+                <p className="mt-1 text-2xs text-muted">{t('Hiện lời đang chiếu ở phần dưới khung hình — thay cho NDI.')}</p>
               </div>
             </>
           )}

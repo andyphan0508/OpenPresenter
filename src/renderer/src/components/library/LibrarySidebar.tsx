@@ -52,33 +52,33 @@ export function LibrarySidebar() {
   const shown = visible.length > MAX_ROWS ? visible.slice(0, MAX_ROWS) : visible
 
   const songMenu = (song: Song) => [
-    { label: 'Thêm vào buổi nhóm', onSelect: () => addToService(song.title, (id) => addSongToService(id, song)) },
+    { label: t('Thêm vào buổi nhóm'), onSelect: () => addToService(song.title, (id) => addSongToService(id, song)) },
     {
-      label: 'Thêm & chiếu',
+      label: t('Thêm & chiếu'),
       onSelect: () => {
         const first = addToService(song.title, (id) => addSongToService(id, song))
         if (first) useStore.getState().goLive(first)
       }
     },
-    { label: 'Sửa bài', onSelect: () => (selectSong(song.id), setMode('edit')) },
+    { label: t('Sửa bài'), onSelect: () => (selectSong(song.id), setMode('edit')) },
     {
-      label: 'Nhân bản bài',
+      label: t('Nhân bản bài'),
       onSelect: () => {
         const { id: _id, createdAt: _c, updatedAt: _u, ...fields } = song
         commitStep()
         const s = useStore.getState()
-        s.updateSong(s.addSong(fields), { title: `${song.title} (bản sao)` })
-        s.showToast(`Đã nhân bản “${song.title}”`, true)
+        s.updateSong(s.addSong(fields), { title: t('{title} (bản sao)', { title: song.title }) })
+        s.showToast(t('Đã nhân bản “{title}”', { title: song.title }), true)
       }
     },
     'separator' as const,
     {
-      label: 'Xóa bài',
+      label: t('Xóa bài'),
       danger: true,
       onSelect: () => {
         commitStep()
         useStore.getState().deleteSong(song.id)
-        useStore.getState().showToast(`Đã xóa bài “${song.title}”`, true)
+        useStore.getState().showToast(t('Đã xóa bài “{title}”', { title: song.title }), true)
       }
     }
   ]
@@ -91,22 +91,22 @@ export function LibrarySidebar() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tên, lời, số bài (TC 123)…"
-            aria-label="Tìm bài hát"
+            placeholder={t('Tên, lời, số bài (TC 123)…')}
+            aria-label={t('Tìm bài hát')}
             data-song-search
             className="input pl-8"
           />
         </div>
-        <div className="flex flex-wrap gap-1" role="group" aria-label="Lọc theo sách">
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t('Lọc theo sách')}>
           {FILTERS.map((f) => {
-            const label = f === 'all' ? 'Tất cả' : (SONGBOOKS.find((b) => b.name === f)?.short ?? f)
+            const label = f === 'all' ? t('Tất cả') : (SONGBOOKS.find((b) => b.name === f)?.short ?? f)
             return (
               <button
                 key={f}
                 type="button"
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                title={f === 'all' ? 'Tất cả bài hát' : f}
+                title={f === 'all' ? t('Tất cả bài hát') : f}
                 className={`h-6 rounded-full border px-2.5 text-2xs font-medium cursor-pointer transition-colors ${
                   filter === f ? 'border-select bg-select/15 text-select' : 'border-line-strong text-muted hover:text-fg'
                 }`}
@@ -118,17 +118,17 @@ export function LibrarySidebar() {
         </div>
         <div className="flex gap-1.5">
           <Button size="sm" variant="primary" icon={<Plus size={14} />} onClick={newSong} className="flex-1">
-            Bài mới
+            {t('Bài mới')}
           </Button>
           <Menu
             align="right"
             trigger={(toggle) => (
               <Button size="sm" icon={<UploadSimple size={14} />} onClick={toggle}>
-                Nhập
+                {t('Nhập')}
               </Button>
             )}
             items={[
-              { label: 'Từ kho bài hát (URL / JSON)…', icon: <CloudArrowDown size={14} />, onSelect: () => openDialog('songRepo') },
+              { label: t('Từ kho bài hát (URL / JSON)…'), icon: <CloudArrowDown size={14} />, onSelect: () => openDialog('songRepo') },
               { label: 'PowerPoint (.pptx)…', icon: <FilePpt size={14} />, onSelect: () => openDialog('pptx') },
               { label: t('Văn bản từ clipboard…'), icon: <ClipboardText size={14} />, onSelect: () => openDialog('clipboard') },
               { label: 'File OpenLyrics (.xml)…', icon: <FileText size={14} />, onSelect: importOpenLyrics },
@@ -139,12 +139,12 @@ export function LibrarySidebar() {
       </div>
 
       <div className="px-3 pb-1 text-2xs text-muted">
-        {shown.length < visible.length ? `Hiển thị ${shown.length}/${visible.length} — gõ để lọc thêm` : `${visible.length} bài`}
+        {shown.length < visible.length ? t('Hiển thị {shown}/{total} — gõ để lọc thêm', { shown: shown.length, total: visible.length }) : t('{n} bài', { n: visible.length })}
       </div>
-      <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2" aria-label="Danh sách bài hát">
+      <ul className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-2" aria-label={t('Danh sách bài hát')}>
         {visible.length === 0 && (
           <li>
-            <EmptyState icon={<MusicNotes size={28} />} title="Không tìm thấy bài hát" hint="Thử bỏ dấu hoặc tìm theo số bài, ví dụ “tc 12”." />
+            <EmptyState icon={<MusicNotes size={28} />} title={t('Không tìm thấy bài hát')} hint={t('Thử bỏ dấu hoặc tìm theo số bài, ví dụ “tc 12”.')} />
           </li>
         )}
         {shown.map(({ song, ref, types }) => {
@@ -154,7 +154,7 @@ export function LibrarySidebar() {
                 type="button"
                 onClick={() => selectSong(song.id)}
                 onDoubleClick={() => addToService(song.title, (id) => addSongToService(id, song))}
-                title="Bấm đúp để thêm vào chương trình"
+                title={t('Bấm đúp để thêm vào chương trình')}
                 className={`w-full rounded-md px-2.5 py-2 text-left cursor-pointer ${
                   song.id === selectedSongId ? 'bg-select/15' : 'hover:bg-raised'
                 }`}
@@ -166,8 +166,8 @@ export function LibrarySidebar() {
                 <span className="mt-0.5 flex items-center gap-2">
                   <span className="truncate text-xs text-muted">{song.author || ' '}</span>
                   <span className="ml-auto flex gap-0.5">
-                    {types.map((t) => (
-                      <span key={t} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: sectionColor(t) }} />
+                    {types.map((ty) => (
+                      <span key={ty} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: sectionColor(ty) }} />
                     ))}
                   </span>
                 </span>

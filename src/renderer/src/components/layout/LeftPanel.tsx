@@ -1,4 +1,5 @@
 import { Panel, PanelGroup } from 'react-resizable-panels'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { LibraryOutline } from '../library/LibraryOutline'
 import { LibrarySidebar } from '../library/LibrarySidebar'
@@ -13,7 +14,7 @@ export function LeftPanel() {
     <aside className="h-full bg-panel">
       <PanelGroup direction="vertical" autoSaveId="op-left">
         <Panel id="outline" order={1} defaultSize={36} minSize={15}>
-          <nav aria-label="Thư viện và chương trình" className="h-full overflow-y-auto pb-2 pt-1">
+          <nav aria-label={t('Thư viện và chương trình')} className="h-full overflow-y-auto pb-2 pt-1">
             <LibraryOutline />
             <PresentationList />
           </nav>

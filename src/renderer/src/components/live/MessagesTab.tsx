@@ -41,7 +41,7 @@ export function MessagesTab() {
                   <option key={tm.id} value={tm.id}>{tm.name}</option>
                 ))}
               </select>
-              <IconButton size="sm" tone="danger" label={t('Xóa tin nhắn')} icon={<Trash size={13} />} onClick={() => { commitStep(); deleteMessage(m.id); useStore.getState().showToast(t('Đã xóa tin nhắn'), true) }} />
+              <IconButton size="sm" tone="danger" label={t('Xóa tin nhắn này')} icon={<Trash size={13} />} onClick={() => { commitStep(); deleteMessage(m.id); useStore.getState().showToast(t('Đã xóa tin nhắn'), true) }} />
             </div>
             <Button size="sm" variant={live ? 'live' : 'secondary'} className="w-full" onClick={() => setActiveMessage(live ? null : m.id)}>
               {live ? t('Đang hiện — bấm để ẩn (F5)') : t('Hiện tin nhắn')}

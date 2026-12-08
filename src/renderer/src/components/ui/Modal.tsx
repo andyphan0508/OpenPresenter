@@ -1,5 +1,6 @@
 import { X } from '@phosphor-icons/react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { t } from '../../i18n'
 import { useOwnerWindow } from '../../hooks/useOwnerDocument'
 import { IconButton } from './IconButton'
 
@@ -18,7 +19,7 @@ export function Modal({ title, onClose, children, footer, width = 'w-[560px]' }:
 
   useEffect(() => {
     const previous = win.document.activeElement as HTMLElement | null
-    ref.current?.querySelector<HTMLElement>('input, textarea, select, button:not([aria-label="Đóng"])')?.focus()
+    ref.current?.querySelector<HTMLElement>('input, textarea, select, button:not([aria-label="' + t('Đóng') + '"])')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
@@ -44,7 +45,7 @@ export function Modal({ title, onClose, children, footer, width = 'w-[560px]' }:
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 className="text-[15px] font-semibold text-fg">{title}</h2>
-          <IconButton label="Đóng" icon={<X size={16} />} onClick={onClose} />
+          <IconButton label={t('Đóng')} icon={<X size={16} />} onClick={onClose} />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
         {footer && <footer className="flex justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>}

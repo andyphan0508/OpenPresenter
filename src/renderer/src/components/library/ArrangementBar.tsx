@@ -2,6 +2,7 @@ import { CaretLeft, Plus, Trash, X } from '@phosphor-icons/react'
 import { v4 as uuidv4 } from 'uuid'
 import { sectionColor } from '../../constants/sections'
 import { orderedSections } from '../../helpers/arrangement'
+import { t } from '../../i18n'
 import type { Song, SongArrangement } from '../../types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
@@ -22,12 +23,12 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
     onChange({ arrangements: arrangements.map((a) => (a.id === active?.id ? { ...a, ...changes } : a)) })
 
   const create = () => {
-    const arr = { id: uuidv4(), name: `Thứ tự ${arrangements.length + 1}`, order: orderedSections(song).map((s) => s.sectionLabel) }
+    const arr = { id: uuidv4(), name: t('Thứ tự {n}', { n: arrangements.length + 1 }), order: orderedSections(song).map((s) => s.sectionLabel) }
     onChange({ arrangements: [...arrangements, arr], activeArrangementId: arr.id })
   }
 
   const remove = () => {
-    if (active && confirm(`Xóa thứ tự "${active.name}"?`)) {
+    if (active && confirm(t('Xóa thứ tự "{name}"?', { name: active.name }))) {
       onChange({ arrangements: arrangements.filter((a) => a.id !== active.id), activeArrangementId: undefined })
     }
   }
@@ -43,7 +44,7 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
     <div className="space-y-2 border-b border-line bg-panel px-4 py-2.5">
       <div className="flex items-center gap-2">
         <label htmlFor="arrangement" className="panel-title">
-          Thứ tự hát
+          {t('Thứ tự hát')}
         </label>
         <select
           id="arrangement"
@@ -51,7 +52,7 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
           onChange={(e) => onChange({ activeArrangementId: e.target.value || undefined })}
           className="input h-7 w-auto py-0"
         >
-          <option value="">Theo bài (tất cả đoạn)</option>
+          <option value="">{t('Theo bài (tất cả đoạn)')}</option>
           {arrangements.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -60,16 +61,16 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
         </select>
         {active && (
           <input
-            aria-label="Tên thứ tự"
+            aria-label={t('Tên thứ tự')}
             value={active.name}
             onChange={(e) => updateActive({ name: e.target.value })}
             className="input h-7 w-36 py-0"
           />
         )}
         <Button size="sm" variant="ghost" icon={<Plus size={14} />} onClick={create}>
-          Tạo thứ tự
+          {t('Tạo thứ tự')}
         </Button>
-        {active && <IconButton size="sm" tone="danger" label="Xóa thứ tự này" icon={<Trash size={13} />} onClick={remove} />}
+        {active && <IconButton size="sm" tone="danger" label={t('Xóa thứ tự này')} icon={<Trash size={13} />} onClick={remove} />}
       </div>
 
       {active && (
@@ -81,17 +82,17 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
                 key={i}
                 className={`flex h-6 items-center gap-1 rounded-md pl-2 pr-0.5 text-xs font-medium text-white ${type ? '' : 'opacity-50 line-through'}`}
                 style={{ backgroundColor: type ? sectionColor(type) : '#6b7280' }}
-                title={type ? label : 'Bài hát không có đoạn này'}
+                title={type ? label : t('Bài hát không có đoạn này')}
               >
                 {label}
                 {i > 0 && (
-                  <button type="button" aria-label={`Đưa ${label} lên trước`} onClick={() => move(i)} className="rounded p-0.5 cursor-pointer hover:bg-black/25">
+                  <button type="button" aria-label={t('Đưa {label} lên trước', { label })} onClick={() => move(i)} className="rounded p-0.5 cursor-pointer hover:bg-black/25">
                     <CaretLeft size={11} />
                   </button>
                 )}
                 <button
                   type="button"
-                  aria-label={`Bỏ ${label}`}
+                  aria-label={t('Bỏ {label}', { label })}
                   onClick={() => updateActive({ order: active.order.filter((_, j) => j !== i) })}
                   className="rounded p-0.5 cursor-pointer hover:bg-black/25"
                 >
@@ -100,7 +101,7 @@ export function ArrangementBar({ song, onChange }: ArrangementBarProps) {
               </span>
             )
           })}
-          <span className="mx-1 text-2xs text-muted">thêm:</span>
+          <span className="mx-1 text-2xs text-muted">{t('thêm:')}</span>
           {labels.map((label) => (
             <button
               key={label}

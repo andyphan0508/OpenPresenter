@@ -6,6 +6,7 @@ import { LIBRARY_LIVE_ID, songPreviewSlides } from '../../helpers/libraryShow'
 import { songRefLabel } from '../../helpers/songSearch'
 import { addToService as addWithToast } from '../../hooks/addToService'
 import { useSelectedSong } from '../../hooks/useSelectors'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { useContextMenu } from '../ui/ContextMenu'
 import { SlideTile } from '../show/SlideTile'
@@ -30,7 +31,7 @@ export function SongView() {
   const previews = useMemo(() => (song ? songPreviewSlides(song, songThemeId, autoHotKeys) : []), [song, songThemeId, autoHotKeys])
 
   if (!song) {
-    return <EmptyState icon={<MusicNotes size={36} />} title="Chọn một bài hát" hint="Tìm theo tên, lời hoặc số bài ở cột bên trái." />
+    return <EmptyState icon={<MusicNotes size={36} />} title={t('Chọn một bài hát')} hint={t('Tìm theo tên, lời hoặc số bài ở cột bên trái.')} />
   }
 
   const addToService = (live: boolean) => {
@@ -50,39 +51,39 @@ export function SongView() {
           <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-muted">
             {ref && <span className="font-mono text-fg-2">{ref}</span>}
             {song.author && <span>{song.author}</span>}
-            {song.key && <span>Giọng {song.key}</span>}
-            <span>{song.slides.length} đoạn</span>
+            {song.key && <span>{t('Giọng {key}', { key: song.key })}</span>}
+            <span>{t('{n} đoạn', { n: song.slides.length })}</span>
             {song.copyright && <span>© {song.copyright}</span>}
           </p>
         </div>
         <div className="flex flex-shrink-0 items-center gap-1.5">
-          <IconButton label="Xuất OpenLyrics (.xml)" icon={<Export size={17} />} onClick={exportOpenLyrics} />
+          <IconButton label={t('Xuất OpenLyrics (.xml)')} icon={<Export size={17} />} onClick={exportOpenLyrics} />
           <IconButton
             tone="danger"
-            label="Xóa bài hát"
+            label={t('Xóa bài hát')}
             icon={<Trash size={17} />}
             onClick={() => {
-              if (confirm(`Xóa "${song.title}" khỏi thư viện?`)) {
+              if (confirm(t('Xóa "{title}" khỏi thư viện?', { title: song.title }))) {
                 deleteSong(song.id)
                 selectSong(null)
               }
             }}
           />
           <Button icon={<PencilSimple size={15} />} onClick={() => setMode('edit')}>
-            Soạn lời
+            {t('Soạn lời')}
           </Button>
-          <Button variant="primary" icon={<Plus size={15} />} disabled={!currentPresentationId} onClick={() => addToService(false)} title={currentPresentationId ? '' : 'Mở một buổi nhóm trước'}>
-            Thêm vào chương trình
+          <Button variant="primary" icon={<Plus size={15} />} disabled={!currentPresentationId} onClick={() => addToService(false)} title={currentPresentationId ? '' : t('Mở một buổi nhóm trước')}>
+            {t('Thêm vào chương trình')}
           </Button>
           <Button variant="live" icon={<Play size={15} weight="fill" />} disabled={!currentPresentationId} onClick={() => addToService(true)}>
-            Thêm & chiếu
+            {t('Thêm & chiếu')}
           </Button>
         </div>
       </header>
 
       <ArrangementBar song={song} onChange={(u) => updateSong(song.id, u)} />
 
-      <p className="px-4 pt-2 text-xs text-muted">Bấm slide để chiếu ngay — không cần thêm vào chương trình.</p>
+      <p className="px-4 pt-2 text-xs text-muted">{t('Bấm slide để chiếu ngay — không cần thêm vào chương trình.')}</p>
       <div
         className="grid flex-1 content-start gap-3 overflow-y-auto p-4"
         style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}
@@ -97,10 +98,10 @@ export function SongView() {
             onClick={() => goLiveLibrary(song, previews, slide.id)}
             onContextMenu={(e) =>
               openMenu(e, [
-                { label: 'Chiếu', icon: <Play size={15} weight="fill" />, onSelect: () => goLiveLibrary(song, previews, slide.id) },
-                { label: 'Thêm bài vào chương trình', icon: <Plus size={15} />, disabled: !currentPresentationId, onSelect: () => addToService(false) },
+                { label: t('Chiếu'), icon: <Play size={15} weight="fill" />, onSelect: () => goLiveLibrary(song, previews, slide.id) },
+                { label: t('Thêm bài vào chương trình'), icon: <Plus size={15} />, disabled: !currentPresentationId, onSelect: () => addToService(false) },
                 'separator',
-                { label: 'Soạn lời', icon: <PencilSimple size={15} />, onSelect: () => setMode('edit') }
+                { label: t('Soạn lời'), icon: <PencilSimple size={15} />, onSelect: () => setMode('edit') }
               ])
             }
           />

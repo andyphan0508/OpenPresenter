@@ -4,6 +4,7 @@ import { FILTERS, openTextFiles, saveTextFile } from '../../api/files'
 import { fetchSongIndex } from '../../api/songRepo'
 import { THANHCA_ESTIMATE, crawlThanhca } from '../../api/thanhca'
 import { exportSongIndex, mergeSongIndex, parseSongIndex, type SongIndex } from '../../helpers/songRepo'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
@@ -26,11 +27,11 @@ export function SongRepoDialog({ onClose }: { onClose: () => void }) {
     const result = mergeSongIndex(useStore.getState().songs, index, at)
     applySongMerge(result, at)
     const skipped = result.skippedEdited.length
-      ? ` Giữ nguyên ${result.skippedEdited.length} bài bạn đã sửa: ${result.skippedEdited.slice(0, 5).join(', ')}${result.skippedEdited.length > 5 ? '…' : ''}.`
+      ? ` ${t('Giữ nguyên {n} bài bạn đã sửa: {list}.', { n: result.skippedEdited.length, list: result.skippedEdited.slice(0, 5).join(', ') + (result.skippedEdited.length > 5 ? '…' : '') })}`
       : ''
     setReport({
       ok: true,
-      text: `${index.name ? `“${index.name}”: ` : ''}thêm ${result.toAdd.length}, cập nhật ${result.toUpdate.length}, không đổi ${result.unchanged}.${skipped}`
+      text: `${index.name ? `“${index.name}”: ` : ''}${t('thêm {add}, cập nhật {upd}, không đổi {same}.', { add: result.toAdd.length, upd: result.toUpdate.length, same: result.unchanged })}${skipped}`
     })
   }
 
@@ -74,23 +75,22 @@ export function SongRepoDialog({ onClose }: { onClose: () => void }) {
   const exportFile = () =>
     run(async () => {
       const path = await saveTextFile('kho-bai-hat.json', exportSongIndex(songs, 'Thư viện OpenPresenter'), FILTERS.songIndex)
-      if (path) setReport({ ok: true, text: `Đã xuất ${songs.length} bài ra ${path}` })
+      if (path) setReport({ ok: true, text: t('Đã xuất {n} bài ra {path}', { n: songs.length, path }) })
     })
 
   return (
-    <Modal title="Kho bài hát" onClose={onClose} width="w-[600px]">
+    <Modal title={t('Kho bài hát')} onClose={onClose} width="w-[600px]">
       <div className="space-y-5">
         <p className="text-[13px] leading-relaxed text-fg-2">
-          Kho bài hát là một file JSON (ví dụ trên GitHub) chứa lời chuẩn đã được kiểm duyệt. Đồng bộ sẽ thêm bài mới và cập nhật bài
-          cũ — <strong className="text-fg">bài bạn đã tự sửa sẽ không bị ghi đè</strong>.
+          {t('Kho bài hát là một file JSON (ví dụ trên GitHub) chứa lời chuẩn đã được kiểm duyệt. Đồng bộ sẽ thêm bài mới và cập nhật bài cũ —')} <strong className="text-fg">{t('bài bạn đã tự sửa sẽ không bị ghi đè')}</strong>.
         </p>
 
-        <Field label="Địa chỉ kho (URL)" hint="Ví dụ: https://raw.githubusercontent.com/<tổ-chức>/<kho>/main/index.json">
+        <Field label={t('Địa chỉ kho (URL)')} hint={t('Ví dụ: https://raw.githubusercontent.com/<tổ-chức>/<kho>/main/index.json')}>
           {(id) => (
             <div className="flex gap-2">
               <input id={id} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…/index.json" className="input" />
               <Button variant="primary" icon={<CloudArrowDown size={15} />} disabled={!url.trim() || busy} onClick={syncFromUrl}>
-                {busy ? 'Đang tải…' : 'Đồng bộ'}
+                {busy ? t('Đang tải…') : t('Đồng bộ')}
               </Button>
             </div>
           )}
@@ -98,29 +98,28 @@ export function SongRepoDialog({ onClose }: { onClose: () => void }) {
 
         <div className="space-y-2 rounded-md border border-line p-3">
           <p className="text-[13px] leading-relaxed text-fg-2">
-            <strong className="text-fg">Thánh Ca HTTLVN</strong> — tải lời toàn bộ Thánh Ca (khoảng {THANHCA_ESTIMATE} bài) từ{' '}
-            <span className="text-fg">thanhca.httlvn.org</span> vào thư viện, gắn số bài để chương trình tuần tự tìm đúng bài.
-            Mất vài phút; lần sau chỉ cập nhật bài thay đổi.
+            <strong className="text-fg">{t('Thánh Ca HTTLVN')}</strong> — {t('tải lời toàn bộ Thánh Ca (khoảng {n} bài) từ', { n: THANHCA_ESTIMATE })}{' '}
+            <span className="text-fg">thanhca.httlvn.org</span> {t('vào thư viện, gắn số bài để chương trình tuần tự tìm đúng bài. Mất vài phút; lần sau chỉ cập nhật bài thay đổi.')}
           </p>
           {crawl ? (
             <div className="flex items-center gap-3">
-              <progress className="h-2 flex-1" max={THANHCA_ESTIMATE} value={Math.min(crawl.checked, THANHCA_ESTIMATE)} aria-label="Tiến độ tải Thánh Ca" />
-              <span className="text-2xs text-muted">{crawl.found} bài</span>
-              <Button size="sm" onClick={() => (cancelled.current = true)}>Dừng</Button>
+              <progress className="h-2 flex-1" max={THANHCA_ESTIMATE} value={Math.min(crawl.checked, THANHCA_ESTIMATE)} aria-label={t('Tiến độ tải Thánh Ca')} />
+              <span className="text-2xs text-muted">{t('{n} bài', { n: crawl.found })}</span>
+              <Button size="sm" onClick={() => (cancelled.current = true)}>{t('Dừng')}</Button>
             </div>
           ) : (
             <Button icon={<BookOpen size={15} />} disabled={busy} onClick={syncThanhca}>
-              Tải Thánh Ca từ HTTLVN
+              {t('Tải Thánh Ca từ HTTLVN')}
             </Button>
           )}
         </div>
 
         <div className="flex gap-2">
           <Button icon={<UploadSimple size={15} />} disabled={busy} onClick={importFile}>
-            Nhập từ file JSON…
+            {t('Nhập từ file JSON…')}
           </Button>
           <Button icon={<DownloadSimple size={15} />} disabled={busy} onClick={exportFile}>
-            Xuất thư viện ra JSON…
+            {t('Xuất thư viện ra JSON…')}
           </Button>
         </div>
 

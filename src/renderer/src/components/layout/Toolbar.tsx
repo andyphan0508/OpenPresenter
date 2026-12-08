@@ -30,23 +30,23 @@ export function Toolbar(props: ScreenProps) {
 
   return (
     <header className="app-drag flex h-14 flex-shrink-0 items-center gap-1 border-b border-line-strong bg-chrome pl-20 pr-3">
-      <ToolButton label="Tìm" icon={<MagnifyingGlass size={20} />} title="Tìm bài hát trong thư viện" onClick={focusSongSearch} />
+      <ToolButton label={t('Tìm')} icon={<MagnifyingGlass size={20} />} title={t('Tìm bài hát trong thư viện')} onClick={focusSongSearch} />
       <ThemeButton />
       <ToolDivider />
 
-      <div role="group" aria-label="Chế độ" className="flex items-center gap-0.5 rounded-lg bg-app p-0.5">
-        <ToolButton label="Trình chiếu" icon={<MonitorPlay size={20} />} active={mode === 'show'} onClick={() => setMode('show')} />
-        <ToolButton label="Soạn thảo" icon={<PencilSimple size={20} />} active={mode === 'edit'} onClick={() => setMode('edit')} />
+      <div role="group" aria-label={t('Chế độ')} className="flex items-center gap-0.5 rounded-lg bg-app p-0.5">
+        <ToolButton label={t('Trình chiếu')} icon={<MonitorPlay size={20} />} active={mode === 'show'} onClick={() => setMode('show')} />
+        <ToolButton label={t('Soạn thảo')} icon={<PencilSimple size={20} />} active={mode === 'edit'} onClick={() => setMode('edit')} />
         {features.reflow && (
           <ToolButton
             label="Reflow"
             icon={<TextAlignLeft size={20} />}
             disabled={!item || library}
-            title={item && !library ? 'Sửa cả mục dưới dạng văn bản' : 'Chọn một slide trong chương trình trước'}
+            title={item && !library ? t('Sửa cả mục dưới dạng văn bản') : t('Chọn một slide trong chương trình trước')}
             onClick={() => setReflow(true)}
           />
         )}
-        {features.hasBin('bible') && <ToolButton label="Kinh Thánh" icon={<BookOpenText size={20} />} active={bin === 'bible'} onClick={() => toggleBin('bible')} />}
+        {features.hasBin('bible') && <ToolButton label={t('Kinh Thánh')} icon={<BookOpenText size={20} />} active={bin === 'bible'} onClick={() => toggleBin('bible')} />}
         {features.addMenu && <AddMenu onThemeEditor={() => setThemeEditor(true)} />}
       </div>
       <ToolDivider />

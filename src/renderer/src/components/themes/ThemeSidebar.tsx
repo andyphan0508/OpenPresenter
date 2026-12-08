@@ -1,6 +1,7 @@
 import { FolderSimple, Plus } from '@phosphor-icons/react'
 import { useState, type DragEvent } from 'react'
 import { hasDrag, readDrag } from '../../helpers/dnd'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { Theme, ThemeFolder } from '../../types'
@@ -37,7 +38,7 @@ export function ThemeSidebar({ themes, folders, selected, onSelect, renaming, se
         <div className="px-1 py-0.5">
           <InlineInput
             initial={folder.name}
-            label="Tên thư mục"
+            label={t('Tên thư mục')}
             onDone={(n) => {
               setRenaming(null)
               if (n) {
@@ -57,12 +58,12 @@ export function ThemeSidebar({ themes, folders, selected, onSelect, renaming, se
             folder
               ? (e) =>
                   openMenu(e, [
-                    { label: 'Đổi tên…', onSelect: () => setRenaming(folder.id) },
+                    { label: t('Đổi tên…'), onSelect: () => setRenaming(folder.id) },
                     'separator',
                     {
-                      label: 'Xóa thư mục',
+                      label: t('Xóa thư mục'),
                       danger: true,
-                      hint: count ? 'theme về Chưa phân loại' : undefined,
+                      hint: count ? t('theme về Chưa phân loại') : undefined,
                       onSelect: () => {
                         commitStep()
                         useStore.getState().deleteThemeFolder(folder.id)
@@ -75,7 +76,7 @@ export function ThemeSidebar({ themes, folders, selected, onSelect, renaming, se
           onDragOver={(e) => hasDrag(e, 'theme') && (e.preventDefault(), setDropOn(sel))}
           onDragLeave={() => setDropOn((d) => (d === sel ? null : d))}
           onDrop={(e) => drop(e, sel)}
-          title={folder ? 'Bấm đúp để đổi tên' : undefined}
+          title={folder ? t('Bấm đúp để đổi tên') : undefined}
           className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-xs cursor-pointer ${
             dropOn === sel ? 'bg-select/25 text-fg ring-1 ring-select' : selected === sel ? 'bg-select/15 text-fg' : 'text-fg-2 hover:bg-raised'
           }`}
@@ -90,23 +91,23 @@ export function ThemeSidebar({ themes, folders, selected, onSelect, renaming, se
 
   return (
     <div className="flex w-44 flex-shrink-0 flex-col border-r border-line">
-      <ul className="flex-1 space-y-0.5 overflow-y-auto p-1.5" aria-label="Thư mục theme">
-        {row('all', 'Tất cả theme', themes.length)}
-        <li role="separator" className="my-1 border-t border-line" />
-        {folders.map((f) => row(f.id, f.name, themes.filter((t) => t.folderId === f.id).length, f))}
-        {row('none', 'Chưa phân loại', themes.filter((t) => !t.folderId || !known.has(t.folderId)).length)}
+      <ul className="flex-1 space-y-0.5 overflow-y-auto p-1.5" aria-label={t('Thư mục theme')}>
+        {row('all', t('Tất cả theme'), themes.length)}
+        <li role="separator" className="my-1 border-th border-line" />
+        {folders.map((f) => row(f.id, f.name, themes.filter((th) => th.folderId === f.id).length, f))}
+        {row('none', t('Chưa phân loại'), themes.filter((th) => !th.folderId || !known.has(th.folderId)).length)}
       </ul>
       <button
         type="button"
         onClick={() => {
           commitStep()
-          const id = useStore.getState().addThemeFolder('Thư mục mới')
+          const id = useStore.getState().addThemeFolder(t('Thư mục mới'))
           onSelect(id)
           setRenaming(id)
         }}
         className="m-1.5 flex h-7 items-center gap-1.5 rounded-md px-2 text-xs text-fg-2 cursor-pointer hover:bg-raised hover:text-fg"
       >
-        <Plus size={12} /> Thư mục mới
+        <Plus size={12} /> {t('Thư mục mới')}
       </button>
       {menuElement}
     </div>
