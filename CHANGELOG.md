@@ -1,5 +1,34 @@
 # Nhật ký phát hành
 
+## v1.2.0 — 08/12/2026
+
+### Giao diện mới
+- Một bố cục chính duy nhất: thanh công cụ icon + nhãn, cột trái gộp Thư viện / Chương trình, khung live có thanh xoá lớp dọc. Bỏ bố cục Pro6.
+- "Chế độ đơn giản" cho người vận hành một mình: ẩn Reflow, Thêm, Kinh Thánh / Themes / OCR và các tab ít dùng.
+- Menu hệ thống đầy đủ: Tệp, Sửa, Xem, Trình chiếu, Công cụ, Cửa sổ, Trợ giúp.
+
+### Tiếng Anh
+- Cài đặt → Chung → Ngôn ngữ: Tiếng Việt / English. Đổi là áp dụng ngay cho toàn bộ app, menu và màn hình sân khấu. Nội dung slide, lời bài hát, tên đoạn (Câu, ĐK) không bị dịch.
+
+### Nhập văn bản từ clipboard
+- Tệp → "Nhập văn bản từ clipboard…" (cũng có trong menu Thêm và nút Nhập của thư viện): dán lời bài hát, không cần gõ `[ ]`.
+- Chia slide theo số dòng, theo đoạn (dòng trống) hoặc theo ký tự phân cách (mặc định `//`). Tự nhận tên đoạn (Verse 1, ĐK:, Câu 2…), chọn theme, xem trước từng slide.
+- Nhập thành bài hát mới trong thư viện và/hoặc thêm thẳng vào chương trình đang mở.
+
+### Cửa sổ Cài đặt riêng
+- Cài đặt mở trong cửa sổ riêng với thanh icon: Chung, Màn hình, Themes, Blackmagic, Điều khiển từ xa, MIDI, Hiệu năng, Cập nhật.
+- Quản lý Themes ngay trong Cài đặt: theme mặc định cho bài hát và Kinh Thánh, thư mục, tạo / sửa / xoá theme.
+
+### Thư viện media
+- Ô media luôn vuông, kéo thanh trượt để phóng to / thu nhỏ đều; ảnh và video hiện trọn khung. Ô âm thanh có tên. Cỡ ô được ghi nhớ.
+
+### Cập nhật
+- Tự kiểm tra bản mới trên GitHub khi mở app và mỗi 6 giờ (tắt được trong Cài đặt → Cập nhật). Nút Thông báo có chấm đỏ khi có bản mới; bấm để tải bản cài về và mở.
+
+### Phát trực tiếp (thử nghiệm, chỉ máy Mac Apple Silicon)
+- Nút "Live": phát thẳng lên YouTube / Facebook (RTMP/RTMPS), nhiều nơi cùng lúc, tự kết nối lại khi rớt mạng; ghi hình MP4 song song.
+- Chọn chất lượng 1080p / 720p / 480p và nguồn âm thanh (micro hoặc mixer cắm vào máy). Khoá stream được lưu mã hoá trong máy.
+
 ## v1.1.0 — 03/12/2026
 
 ### Playlist âm thanh
