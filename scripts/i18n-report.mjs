@@ -16,7 +16,7 @@ const missing = new Map()
 const raw = []
 for (const f of files) {
   const src = readFileSync(f, 'utf8')
-  for (const m of src.matchAll(/\bt\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) {
+  for (const m of src.matchAll(/\bt[km]?\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g)) {
     const k = m[2].replace(/\\(.)/g, '$1')
     if (!en.has(k)) missing.set(k, f)
   }
@@ -24,7 +24,7 @@ for (const f of files) {
   const rest = src
     .replace(/\/\/.*$/gm, '')
     .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\bt\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g, 't(')
+    .replace(/\bt[km]?\(\s*(['"`])((?:\\.|(?!\1).)*)\1/g, 't(')
   const lits = [...rest.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)].map((m) => m[2]).filter((s) => VN.test(s))
   const jsx = [...rest.matchAll(/>([^<>{}]*)</g)].map((m) => m[1].trim()).filter((s) => VN.test(s))
   if (lits.length + jsx.length) raw.push([f, lits.length + jsx.length, [...lits, ...jsx]])
