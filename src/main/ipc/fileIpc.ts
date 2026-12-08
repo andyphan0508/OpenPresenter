@@ -2,6 +2,7 @@ import { dialog, ipcMain } from 'electron'
 import fs from 'fs'
 import path from 'path'
 import { MEDIA_EXTENSIONS } from '../services/mediaProtocol'
+import { tm } from '../i18n'
 
 type Filter = { name: string; extensions: string[] }
 const MAX_TEXT_BYTES = 20 * 1024 * 1024
@@ -28,7 +29,7 @@ export function registerFileIpc(): void {
   ipcMain.handle('file:pick-media', async (_e, imagesOnly: boolean, noAudio = false, audioOnly = false) => {
     const extensions = audioOnly ? MEDIA_EXTENSIONS.filter((e) => AUDIO.has(e)) : imagesOnly ? MEDIA_EXTENSIONS.filter((e) => !VIDEO.has(e) && !AUDIO.has(e)) : noAudio ? MEDIA_EXTENSIONS.filter((e) => !AUDIO.has(e)) : MEDIA_EXTENSIONS
     const res = await dialog.showOpenDialog({
-      filters: [{ name: audioOnly ? 'Âm thanh' : imagesOnly ? 'Ảnh' : noAudio ? 'Ảnh & video' : 'Ảnh, video & âm thanh', extensions }],
+      filters: [{ name: tm(audioOnly ? 'Âm thanh' : imagesOnly ? 'Ảnh' : noAudio ? 'Ảnh & video' : 'Ảnh, video & âm thanh'), extensions }],
       properties: ['openFile', 'multiSelections']
     })
     if (res.canceled) return []

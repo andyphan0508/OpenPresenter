@@ -1,5 +1,6 @@
 import { formatSeconds, messageText, timerSeconds } from '../../helpers/timer'
 import { useClock } from '../../hooks/useClock'
+import { t } from '../../i18n'
 import type { StagePayload } from '../../types'
 
 // Confidence monitor for the worship team: current slide big, next slide, clock, timers, stage message.
@@ -33,7 +34,7 @@ export function StageScreen({ data }: { data: StagePayload }) {
 
       <section className="flex min-h-0 flex-[3] flex-col">
         <span className="text-[1.8vw] font-bold uppercase tracking-wider text-orange-400">
-          {data.current ? (data.current.label ?? 'Đang chiếu') : 'Màn hình trống'}
+          {data.current ? (data.current.label ?? t('Đang chiếu')) : t('Màn hình trống')}
         </span>
         <p className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap text-[4.5vw] font-bold leading-tight">
           {data.current?.text}
@@ -42,7 +43,7 @@ export function StageScreen({ data }: { data: StagePayload }) {
 
       <section className="flex min-h-0 flex-[2] flex-col border-t border-white/20 pt-[1vw]">
         <span className="text-[1.8vw] font-bold uppercase tracking-wider text-sky-400">
-          Tiếp theo{data.nextGroupTitle ? ` · ${data.nextGroupTitle}` : ''}{data.next?.label ? ` · ${data.next.label}` : ''}
+          {t('Tiếp theo')}{data.nextGroupTitle ? ` · ${data.nextGroupTitle}` : ''}{data.next?.label ? ` · ${data.next.label}` : ''}
         </span>
         <p className="min-h-0 flex-1 overflow-hidden whitespace-pre-wrap text-[3vw] leading-tight text-white/70">
           {data.next?.text ?? '—'}

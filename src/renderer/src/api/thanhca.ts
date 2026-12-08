@@ -1,4 +1,5 @@
 import type { SongIndex } from '../helpers/songRepo'
+import { t } from '../i18n'
 import { parseThanhcaPage, thanhcaSourceId, thanhcaUrl } from '../helpers/thanhca'
 
 export const THANHCA_ESTIMATE = 903 // songs on the site in 09/2026 — only used for the progress bar
@@ -30,6 +31,6 @@ export async function crawlThanhca(
     n += BATCH
     onProgress(n - 1, songs.length)
   }
-  if (!songs.length && !isCancelled()) throw new Error('Không tải được bài nào — kiểm tra kết nối tới thanhca.httlvn.org')
+  if (!songs.length && !isCancelled()) throw new Error(t('Không tải được bài nào — kiểm tra kết nối tới thanhca.httlvn.org'))
   return { name: 'Thánh Ca HTTLVN', songs }
 }

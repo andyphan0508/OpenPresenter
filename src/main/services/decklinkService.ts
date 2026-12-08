@@ -2,6 +2,7 @@ import { execFile } from 'child_process'
 import { createRequire } from 'module'
 import { promisify } from 'util'
 import type { DecklinkConfig, DecklinkInfo, DecklinkStatus } from '../../preload'
+import { tm } from '../i18n'
 
 /**
  * Blackmagic DeckLink / UltraStudio output through the macadam N-API binding.
@@ -58,7 +59,8 @@ const FRIENDLY: [string, string][] = [
 const message = (e: unknown) => {
   // macadam wraps errors as "In file ../src/x.cc on line N, found error: <reason>" — keep the reason.
   const msg = (e instanceof Error ? e.message : String(e)).replace(/^In file .*? on line \d+, found error: /, '')
-  return FRIENDLY.find(([key]) => msg.includes(key))?.[1] ?? msg
+  const friendly = FRIENDLY.find(([key]) => msg.includes(key))?.[1]
+  return friendly ? tm(friendly) : msg
 }
 
 // macOS: UltraStudio / DeckLink need Blackmagic's driver extension approved by the user, else the API sees no devices.
@@ -94,7 +96,7 @@ export async function decklinkInfo(): Promise<DecklinkInfo> {
   try {
     const devices = m.getDeviceInfo().map((d, index) => ({
       index,
-      name: d.displayName || d.modelName || `Thiết bị ${index + 1}`,
+      name: d.displayName || d.modelName || tm('Thiết bị {n}', { n: index + 1 }),
       externalKeying: !!d.supportsExternalKeying,
       internalKeying: !!d.supportsInternalKeying
     }))

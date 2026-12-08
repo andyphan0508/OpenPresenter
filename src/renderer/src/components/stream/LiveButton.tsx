@@ -4,18 +4,19 @@ import { formatElapsed } from '../../helpers/streamFormat'
 import { useStream } from '../../hooks/useStream'
 import { ToolButton } from '../layout/ToolButton'
 import { LivestreamDialog } from './LivestreamDialog'
+import { t } from '../../i18n'
 
 // Toolbar button "Live"; while on air the label becomes the elapsed time, with a pulsing red dot. Click opens the dialog (owned here).
 export function LiveButton() {
   const { status, elapsedSec } = useStream()
   const [open, setOpen] = useState(false)
   const onAir = status.running
-  const label = onAir ? `Đang phát trực tiếp, ${formatElapsed(elapsedSec)}` : 'Phát trực tiếp & ghi hình'
+  const label = onAir ? t('Đang phát trực tiếp, {time}', { time: formatElapsed(elapsedSec) }) : t('Phát trực tiếp & ghi hình')
 
   return (
     <>
       <ToolButton
-        label={onAir ? formatElapsed(elapsedSec) : 'Live'}
+        label={onAir ? formatElapsed(elapsedSec) : t('Live')}
         title={label}
         active={open}
         aria-haspopup="dialog"

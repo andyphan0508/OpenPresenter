@@ -6,6 +6,7 @@ import { join } from 'path'
 import type { StreamDestId, StreamInfo, StreamPreset, StreamStartOptions, StreamStatus } from '../../../preload'
 import { getMainWindow } from '../../windows/mainWindow'
 import { closeStreamWindows, openStreamWindows } from '../../windows/streamWindow'
+import { tm } from '../../i18n'
 
 /**
  * Livestream / recording orchestration. Encoded packets arrive from the encoder window and are piped to the Rust
@@ -45,7 +46,7 @@ function loadKeys(): Keys {
 
 export function setKey(id: StreamDestId, key: string | null): void {
   if (!IDS.includes(id)) return
-  if (!safeStorage.isEncryptionAvailable()) throw new Error('Máy này không hỗ trợ mã hoá khoá luồng')
+  if (!safeStorage.isEncryptionAvailable()) throw new Error(tm('Máy này không hỗ trợ mã hoá khoá luồng'))
   const keys = loadKeys()
   if (key && key.trim()) keys[id] = key.trim()
   else delete keys[id]
@@ -61,7 +62,7 @@ export function streamInfo(): StreamInfo {
   const available = existsSync(binaryPath())
   return {
     available,
-    reason: available ? undefined : 'Livestream chưa hỗ trợ trên máy này',
+    reason: available ? undefined : tm('Livestream chưa hỗ trợ trên máy này'),
     canStoreKeys: safeStorage.isEncryptionAvailable(),
     keys: { youtube: !!keys.youtube, facebook: !!keys.facebook, custom: !!keys.custom },
     defaultRecordDir: join(homedir(), 'Movies', 'OpenPresenter')
@@ -134,16 +135,16 @@ export async function startStream(o: StreamStartOptions): Promise<StreamStatus> 
   const info = streamInfo()
   if (!info.available) return update({ error: info.reason }), status
   const preset = PRESETS[o?.preset]
-  if (!preset) return update({ error: 'Cấu hình không hợp lệ' }), status
+  if (!preset) return update({ error: tm('Cấu hình không hợp lệ') }), status
   const keys = loadKeys()
 
   const destinations: { id: StreamDestId; url: string; key: string }[] = []
   for (const d of o.dests ?? []) {
     if (!IDS.includes(d.id) || destinations.some((x) => x.id === d.id)) continue
     const url = d.id === 'custom' ? String(d.url ?? '').trim() : DEST_URL[d.id]
-    if (!/^rtmps?:\/\//.test(url)) return update({ error: 'URL máy chủ tuỳ chỉnh phải bắt đầu bằng rtmp:// hoặc rtmps://' }), status
+    if (!/^rtmps?:\/\//.test(url)) return update({ error: tm('URL máy chủ tuỳ chỉnh phải bắt đầu bằng rtmp:// hoặc rtmps://') }), status
     const key = keys[d.id] ?? ''
-    if (!key && d.id !== 'custom') return update({ error: `Chưa nhập khoá luồng cho ${d.id === 'youtube' ? 'YouTube' : 'Facebook'}` }), status
+    if (!key && d.id !== 'custom') return update({ error: tm('Chưa nhập khoá luồng cho {name}', { name: d.id === 'youtube' ? 'YouTube' : 'Facebook' }) }), status
     destinations.push({ id: d.id, url, key })
   }
   let record: { path: string } | undefined
@@ -151,11 +152,11 @@ export async function startStream(o: StreamStartOptions): Promise<StreamStatus> 
     try {
       mkdirSync(o.record.dir, { recursive: true })
     } catch (e) {
-      return update({ error: `Không tạo được thư mục ghi hình: ${e instanceof Error ? e.message : e}` }), status
+      return update({ error: tm('Không tạo được thư mục ghi hình: {err}', { err: e instanceof Error ? e.message : String(e) }) }), status
     }
     record = { path: join(o.record.dir, `OpenPresenter-${timestamp()}.mp4`) }
   }
-  if (!destinations.length && !record) return update({ error: 'Bật ít nhất một nơi phát hoặc ghi hình' }), status
+  if (!destinations.length && !record) return update({ error: tm('Bật ít nhất một nơi phát hoặc ghi hình') }), status
 
   status = { ...idle(), starting: true }
   update({})
@@ -179,10 +180,10 @@ export async function startStream(o: StreamStartOptions): Promise<StreamStatus> 
       if (proc === child) proc = null
       resolve()
       // Unexpected end while on air.
-      if (status.running) void stopStream('Bộ phát đã dừng bất ngờ')
+      if (status.running) void stopStream(tm('Bộ phát đã dừng bất ngờ'))
     })
   })
-  child.once('error', (e) => void stopStream(`Không chạy được bộ phát: ${e.message}`))
+  child.once('error', (e) => void stopStream(tm('Không chạy được bộ phát: {err}', { err: e.message })))
 
   frame(T_CONFIG, Buffer.from(JSON.stringify({
     destinations,

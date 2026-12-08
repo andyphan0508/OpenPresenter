@@ -5,6 +5,7 @@ import { BOOKS } from '../../constants/bibleBooks'
 import { bookName, parseRef, passageItems } from '../../helpers/bibleRef'
 import { addToService } from '../../hooks/addToService'
 import { useStore } from '../../store'
+import { t } from '../../i18n'
 import { Button } from '../ui/Button'
 
 // Kinh Thánh Truyền Thống 1925 (public domain), optional KJV line under each verse.
@@ -43,7 +44,7 @@ export function BibleBin() {
 
   const lookup = () => {
     const ref = parseRef(query)
-    if (!ref) return setError('Không hiểu tham chiếu. Ví dụ: Giăng 3:16-18, Thi 23, 1Gi 1:9')
+    if (!ref) return setError(t('Không hiểu tham chiếu. Ví dụ: Giăng 3:16-18, Thi 23, 1Gi 1:9'))
     setError('')
     setBook(ref.book[0])
     setChapter(Math.min(ref.chapter, counts[ref.book[0]] ?? ref.chapter))
@@ -67,21 +68,21 @@ export function BibleBin() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && lookup()}
-            placeholder="Giăng 3:16-18 · Thi 23 · 1Gi 1:9"
-            aria-label="Tham chiếu Kinh Thánh"
+            placeholder={t('Giăng 3:16-18 · Thi 23 · 1Gi 1:9')}
+            aria-label={t('Tham chiếu Kinh Thánh')}
             className="input pl-8"
           />
         </div>
         {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         <div className="flex gap-1.5">
-          <select aria-label="Sách" value={book} onChange={(e) => { setBook(e.target.value); setChapter(1); setRange(null) }} className="input">
+          <select aria-label={t('Sách')} value={book} onChange={(e) => { setBook(e.target.value); setChapter(1); setRange(null) }} className="input">
             {BOOKS.map(([code, n]) => (
               <option key={code} value={code}>{n}</option>
             ))}
           </select>
-          <select aria-label="Đoạn" value={chapter} onChange={(e) => { setChapter(+e.target.value); setRange(null) }} className="input w-24">
+          <select aria-label={t('Chương')} value={chapter} onChange={(e) => { setChapter(+e.target.value); setRange(null) }} className="input w-24">
             {Array.from({ length: counts[book] ?? 1 }, (_, i) => (
-              <option key={i} value={i + 1}>Đoạn {i + 1}</option>
+              <option key={i} value={i + 1}>{t('Chương {n}', { n: i + 1 })}</option>
             ))}
           </select>
         </div>
@@ -92,24 +93,24 @@ export function BibleBin() {
             onChange={(e) => updateSettings({ bibleSecondary: e.target.checked ? 'kjv' : '' })}
             className="accent-select"
           />
-          Song ngữ: thêm {BIBLE_VERSION_LABEL.kjv}
+          {t('Song ngữ: thêm {version}', { version: BIBLE_VERSION_LABEL.kjv })}
         </label>
         <div className="mt-auto space-y-1.5">
-          <p className="truncate text-[13px] font-medium text-fg">{title || 'Chưa chọn câu'}</p>
-          <p className="text-2xs text-muted">{range ? `${to - from + 1} câu · mỗi câu một slide` : 'Bấm chọn câu, Shift+bấm để chọn nhiều câu'}</p>
+          <p className="truncate text-[13px] font-medium text-fg">{title || t('Chưa chọn câu')}</p>
+          <p className="text-2xs text-muted">{range ? t('{n} câu · mỗi câu một slide', { n: to - from + 1 }) : t('Bấm chọn câu, Shift+bấm để chọn nhiều câu')}</p>
           <div className="flex gap-1.5">
             <Button size="sm" icon={<Plus size={13} />} disabled={!currentPresentationId || !range} onClick={() => add(false)} className="flex-1">
-              Thêm
+              {t('Thêm')}
             </Button>
             <Button size="sm" variant="live" icon={<Play size={13} weight="fill" />} disabled={!currentPresentationId || !range} onClick={() => add(true)} className="flex-1">
-              Thêm & chiếu
+              {t('Thêm & chiếu')}
             </Button>
           </div>
-          {!currentPresentationId && <p className="text-2xs text-muted">Mở một buổi nhóm để thêm câu Kinh Thánh.</p>}
+          {!currentPresentationId && <p className="text-2xs text-muted">{t('Mở một buổi nhóm để thêm câu Kinh Thánh.')}</p>}
         </div>
       </div>
 
-      <ol className="min-w-0 flex-1 overflow-y-auto p-2" aria-label={`${name} đoạn ${chapter}`}>
+      <ol className="min-w-0 flex-1 overflow-y-auto p-2" aria-label={t('{name} chương {chapter}', { name, chapter })}>
         {verses.map((text, i) => {
           const n = i + 1
           const selected = n >= from && n <= to

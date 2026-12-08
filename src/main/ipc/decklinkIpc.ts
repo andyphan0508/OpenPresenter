@@ -11,6 +11,7 @@ import {
   setDecklinkError
 } from '../services/decklinkService'
 import { closeKeyerWindow, openKeyerWindow } from '../windows/keyerWindow'
+import { tm } from '../i18n'
 
 // System Settings → General → Login Items & Extensions → the given extension type.
 const openSettings = (point: string) =>
@@ -42,7 +43,7 @@ export function stopDecklink() {
 async function startDecklink(cfg: DecklinkConfig) {
   const format = FORMATS.find((f) => f.id === cfg?.format)
   if (!format || !KEY_MODES.has(cfg.keyMode) || !Number.isInteger(cfg.deviceIndex) || cfg.deviceIndex < 0) {
-    return setDecklinkError('Cấu hình không hợp lệ')
+    return setDecklinkError(tm('Cấu hình không hợp lệ'))
   }
   stopDecklink()
   try {

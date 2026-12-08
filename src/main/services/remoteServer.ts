@@ -4,6 +4,7 @@ import fs from 'fs'
 import http from 'http'
 import os from 'os'
 import path from 'path'
+import { tm } from '../i18n'
 
 /**
  * LAN remote for phones/tablets + read-only lower-third page for OBS (Browser Source).
@@ -101,7 +102,7 @@ function handle(req: http.IncomingMessage, res: http.ServerResponse, onAction: (
         onAction(action)
         res.writeHead(204).end()
       } catch {
-        res.writeHead(400).end('Lệnh không hợp lệ')
+        res.writeHead(400).end(tm('Lệnh không hợp lệ'))
       }
     })
     return
@@ -125,7 +126,7 @@ export function startRemote(port: number, newPin: string, onAction: (a: unknown)
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => handle(req, res, onAction))
     srv.once('error', (e: NodeJS.ErrnoException) => {
-      status = { running: false, urls: [], error: e.code === 'EADDRINUSE' ? `Cổng ${port} đang được dùng` : e.message }
+      status = { running: false, urls: [], error: e.code === 'EADDRINUSE' ? tm('Cổng {port} đang được dùng', { port }) : e.message }
       resolve(status)
     })
     srv.listen(port, '0.0.0.0', () => {

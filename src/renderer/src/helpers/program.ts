@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Slide, SlideGroup, Song } from '../types'
 import { serviceItems } from './serviceItems'
 import { songFieldsFromMarkdown, type NewSong } from './songFactory'
@@ -54,7 +55,7 @@ export interface ResolvedItem {
 export function parseProgram(json: string): Program {
   const data = JSON.parse(json)
   const p = data?.program
-  if (data?.version !== 1 || !p?.id || !Array.isArray(p.items)) throw new Error('Không phải dữ liệu chương trình (API version 1)')
+  if (data?.version !== 1 || !p?.id || !Array.isArray(p.items)) throw new Error(t('Không phải dữ liệu chương trình (API version 1)'))
   return p
 }
 

@@ -8,6 +8,7 @@ import { createBlankSlide, createThemedSlide, duplicateSlide, songItems, type Gr
 import { labelHotKeys, withHotKey } from '../../helpers/hotKeys'
 import { nextSunday, serviceName } from '../../helpers/serviceDates'
 import { detachTheme } from '../../helpers/theme'
+import { t } from '../../i18n'
 import type { MediaItem, Presentation, Slide, SlideGroup, SlideTransition, Song, TextBlock } from '../../types'
 import type { AppState, SliceCreator } from '../types'
 
@@ -108,7 +109,7 @@ export const createPresentationSlice: SliceCreator<PresentationSlice> = (set, ge
     const names = get().presentations.map((p) => p.name)
     const dated = serviceName(nextSunday(new Date()))
     const pres: Presentation = {
-      ...rest, id: uuidv4(), slides, name: names.includes(dated) ? `${src.name} (bản sao)` : dated, createdAt: now(), updatedAt: now()
+      ...rest, id: uuidv4(), slides, name: names.includes(dated) ? t('{name} (bản sao)', { name: src.name }) : dated, createdAt: now(), updatedAt: now()
     }
     set((s) => ({ presentations: [...s.presentations, pres] }))
     get().setCurrentPresentation(pres.id)

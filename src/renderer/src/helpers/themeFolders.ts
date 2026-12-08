@@ -1,4 +1,5 @@
 import { DEFAULT_THEMES } from '../constants/defaults'
+import { t } from '../i18n'
 import type { AppSettings, Theme, ThemeFolder } from '../types'
 import { norm } from './text'
 
@@ -12,9 +13,9 @@ export function uniqueName(base: string, taken: string[]): string {
 
 // Why a theme cannot be deleted, or null when it can.
 export function themeDeleteBlock(id: string, settings: Pick<AppSettings, 'songThemeId' | 'bibleThemeId'>): string | null {
-  if (DEFAULT_THEMES.some((t) => t.id === id)) return 'Theme có sẵn không thể xóa.'
-  if (settings.songThemeId === id) return 'Đang là theme mặc định cho bài hát — hãy chọn theme khác làm mặc định trước.'
-  if (settings.bibleThemeId === id) return 'Đang là theme mặc định cho Kinh Thánh — hãy chọn theme khác làm mặc định trước.'
+  if (DEFAULT_THEMES.some((t) => t.id === id)) return t('Theme có sẵn không thể xóa.')
+  if (settings.songThemeId === id) return t('Đang là theme mặc định cho bài hát — hãy chọn theme khác làm mặc định trước.')
+  if (settings.bibleThemeId === id) return t('Đang là theme mặc định cho Kinh Thánh — hãy chọn theme khác làm mặc định trước.')
   return null
 }
 
@@ -28,6 +29,6 @@ export function filterThemes(themes: Theme[], folder: 'all' | string | null, que
 export function groupThemes(themes: Theme[], folders: ThemeFolder[]): { id: string | null; label: string; themes: Theme[] }[] {
   const known = new Set(folders.map((f) => f.id))
   const groups = folders.map((f) => ({ id: f.id as string | null, label: f.name, themes: themes.filter((t) => t.folderId === f.id) }))
-  groups.push({ id: null, label: 'Chưa phân loại', themes: themes.filter((t) => !t.folderId || !known.has(t.folderId)) })
+  groups.push({ id: null, label: t('Chưa phân loại'), themes: themes.filter((t) => !t.folderId || !known.has(t.folderId)) })
   return groups.filter((g) => g.themes.length)
 }

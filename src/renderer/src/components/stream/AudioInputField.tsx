@@ -1,5 +1,6 @@
 import { useAudioInputs, useAudioLevel, type AudioInput } from '../../hooks/useAudioInputs'
 import { Field } from '../ui/Field'
+import { t } from '../../i18n'
 
 interface Props {
   value: AudioInput | null
@@ -16,7 +17,7 @@ export function AudioInputField({ value, onChange, locked, active }: Props) {
   const current = inputs.find((d) => d.deviceId === value?.deviceId) ?? inputs.find((d) => value && d.label === value.label)
 
   return (
-    <Field label="Ngõ vào âm thanh" hint="Chọn dây ra của bàn mixer. Âm thanh được lấy nguyên bản, không lọc tiếng ồn hay tự chỉnh âm lượng.">
+    <Field label={t('Ngõ vào âm thanh')} hint={t('Chọn dây ra của bàn mixer. Âm thanh được lấy nguyên bản, không lọc tiếng ồn hay tự chỉnh âm lượng.')}>
       {(id) => (
         <div className="space-y-2">
           <select
@@ -26,7 +27,7 @@ export function AudioInputField({ value, onChange, locked, active }: Props) {
             disabled={locked}
             onChange={(e) => onChange(inputs.find((d) => d.deviceId === e.target.value) ?? null)}
           >
-            <option value="">Không có (phát không tiếng)</option>
+            <option value="">{t('Không có (phát không tiếng)')}</option>
             {inputs.map((d) => (
               <option key={d.deviceId} value={d.deviceId}>
                 {d.label}
@@ -35,7 +36,7 @@ export function AudioInputField({ value, onChange, locked, active }: Props) {
           </select>
           <div
             role="meter"
-            aria-label="Mức âm thanh"
+            aria-label={t('Mức âm thanh')}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(level * 100)}
@@ -46,7 +47,7 @@ export function AudioInputField({ value, onChange, locked, active }: Props) {
               style={{ width: `${level * 100}%` }}
             />
           </div>
-          {denied && <p className="text-2xs text-danger">Chưa được phép dùng micro. Mở Cài đặt hệ thống → Quyền riêng tư → Micro và bật OpenPresenter.</p>}
+          {denied && <p className="text-2xs text-danger">{t('Chưa được phép dùng micro. Mở Cài đặt hệ thống → Quyền riêng tư → Micro và bật OpenPresenter.')}</p>}
         </div>
       )}
     </Field>

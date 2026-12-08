@@ -4,6 +4,7 @@ import path from 'path'
 import { getMainWindow } from '../windows/mainWindow'
 import type { UpdateState } from '../../preload'
 import { isAllowedDownloadUrl, isNewer, pickAsset, type ReleaseAsset } from './updateRules'
+import { tm } from '../i18n'
 
 // Builds are unsigned, so there is no silent install: we find the release on GitHub, download the
 // installer into Downloads and open it with the OS; the operator drags / clicks through it.
@@ -62,7 +63,7 @@ export async function checkForUpdates(manual: boolean): Promise<void> {
     })
     // No release published yet is not a failure.
     if (res.status === 404) return manual ? emit(blank('none')) : undefined
-    if (!res.ok) throw new Error(`GitHub trả về lỗi ${res.status}`)
+    if (!res.ok) throw new Error(tm('GitHub trả về lỗi {code}', { code: res.status }))
     const rel = (await res.json()) as { tag_name?: string; body?: string; published_at?: string; html_url?: string; draft?: boolean; prerelease?: boolean; assets?: ReleaseAsset[] }
     const tag = String(rel.tag_name ?? '')
     const current = app.getVersion()
@@ -81,7 +82,7 @@ export async function checkForUpdates(manual: boolean): Promise<void> {
       size: asset?.size ?? 0
     })
   } catch (e) {
-    if (manual) emit({ ...blank('error'), error: (e as Error).name === 'TimeoutError' ? 'Hết thời gian chờ GitHub' : (e as Error).message })
+    if (manual) emit({ ...blank('error'), error: (e as Error).name === 'TimeoutError' ? tm('Hết thời gian chờ GitHub') : (e as Error).message })
   }
 }
 
@@ -101,19 +102,19 @@ export function skipVersion(): void {
 // GET that checks every redirect hop against the allow-list (net.fetch cannot do manual redirects).
 function requestAllowed(url: string, signal: AbortSignal): Promise<Electron.IncomingMessage> {
   return new Promise((resolve, reject) => {
-    if (!isAllowedDownloadUrl(url, mockOrigin)) return reject(new Error('Địa chỉ tải không được phép'))
+    if (!isAllowedDownloadUrl(url, mockOrigin)) return reject(new Error(tm('Địa chỉ tải không được phép')))
     const req = net.request({ url, redirect: 'manual', headers: { 'User-Agent': 'OpenPresenter-Updater' } })
     let hops = 0
     const stop = () => req.abort()
     signal.addEventListener('abort', stop, { once: true })
     req.on('redirect', (_status, _method, to) => {
-      if (++hops > MAX_REDIRECTS) return req.abort(), reject(new Error('Quá nhiều lần chuyển hướng'))
-      if (!isAllowedDownloadUrl(to, mockOrigin)) return req.abort(), reject(new Error('Địa chỉ tải không được phép'))
+      if (++hops > MAX_REDIRECTS) return req.abort(), reject(new Error(tm('Quá nhiều lần chuyển hướng')))
+      if (!isAllowedDownloadUrl(to, mockOrigin)) return req.abort(), reject(new Error(tm('Địa chỉ tải không được phép')))
       req.followRedirect()
     })
-    req.on('response', (res) => (res.statusCode >= 200 && res.statusCode < 300 ? resolve(res) : (req.abort(), reject(new Error(`Máy chủ trả về lỗi ${res.statusCode}`)))))
+    req.on('response', (res) => (res.statusCode >= 200 && res.statusCode < 300 ? resolve(res) : (req.abort(), reject(new Error(tm('Máy chủ trả về lỗi {code}', { code: res.statusCode }))))))
     req.on('error', reject)
-    req.on('abort', () => reject(new Error('Đã hủy')))
+    req.on('abort', () => reject(new Error(tm('Đã hủy'))))
     req.end()
   })
 }
@@ -144,7 +145,7 @@ export async function downloadUpdate(): Promise<void> {
       }
     }
     await new Promise<void>((resolve, reject) => out!.end((e?: Error | null) => (e ? reject(e) : resolve())))
-    if (total && got !== total) throw new Error(`Tệp tải về không đủ (${got}/${total} byte)`)
+    if (total && got !== total) throw new Error(tm('Tệp tải về không đủ ({got}/{total} byte)', { got, total }))
     fs.renameSync(part, dest)
     file = dest
     emit({ status: 'downloaded', progress: 1 })

@@ -4,6 +4,7 @@ import type { SlideBackground } from '../../types'
 import { Button } from '../ui/Button'
 import { ColorInput } from '../ui/Field'
 import { Tabs } from '../ui/Tabs'
+import { t } from '../../i18n'
 
 const SWATCHES = ['#000000', '#0b1a2e', '#16213e', '#1a1a1a', '#2d1b69', '#14532d', '#7c2d12']
 
@@ -26,8 +27,8 @@ export function BackgroundFields({ bg, onChange }: { bg: SlideBackground; onChan
           )
         }
         tabs={[
-          { id: 'color', label: 'Màu' },
-          { id: 'image', label: 'Ảnh' },
+          { id: 'color', label: t('Màu') },
+          { id: 'image', label: t('Ảnh') },
           { id: 'video', label: 'Video' }
         ]}
       />
@@ -37,7 +38,7 @@ export function BackgroundFields({ bg, onChange }: { bg: SlideBackground; onChan
           <ColorInput value={bg.value} onChange={(value) => onChange({ type: 'color', value })} />
           <div className="flex gap-1.5">
             {SWATCHES.map((c) => (
-              <button key={c} type="button" aria-label={`Màu ${c}`} onClick={() => onChange({ type: 'color', value: c })} className="h-6 w-6 rounded border border-line-strong cursor-pointer" style={{ backgroundColor: c }} />
+              <button key={c} type="button" aria-label={t('Màu {c}', { c })} onClick={() => onChange({ type: 'color', value: c })} className="h-6 w-6 rounded border border-line-strong cursor-pointer" style={{ backgroundColor: c }} />
             ))}
           </div>
         </>
@@ -46,27 +47,27 @@ export function BackgroundFields({ bg, onChange }: { bg: SlideBackground; onChan
       {bg.type !== 'color' && (
         <>
           <Button icon={<FolderOpen size={15} />} onClick={() => pick(bg.type)} className="w-full">
-            {bg.url ? 'Đổi file…' : `Chọn ${bg.type === 'image' ? 'ảnh' : 'video'}…`}
+            {bg.url ? t('Đổi file…') : bg.type === 'image' ? t('Chọn ảnh…') : t('Chọn video…')}
           </Button>
           {bg.url && <p className="truncate text-2xs text-muted">{decodeURIComponent(bg.url.split('/').pop() ?? '')}</p>}
         </>
       )}
 
       {bg.type === 'image' && bg.url && (
-        <select aria-label="Cách hiển thị ảnh" value={bg.fit} onChange={(e) => onChange({ ...bg, fit: e.target.value as typeof bg.fit })} className="input">
-          <option value="cover">Phủ kín (cắt bớt)</option>
-          <option value="contain">Vừa khung</option>
-          <option value="fill">Kéo giãn</option>
+        <select aria-label={t('Cách hiển thị ảnh')} value={bg.fit} onChange={(e) => onChange({ ...bg, fit: e.target.value as typeof bg.fit })} className="input">
+          <option value="cover">{t('Phủ kín (cắt bớt)')}</option>
+          <option value="contain">{t('Vừa khung')}</option>
+          <option value="fill">{t('Kéo giãn')}</option>
         </select>
       )}
 
       {bg.type === 'video' && (
         <div className="flex gap-4 text-[13px] text-fg-2">
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={bg.loop} onChange={(e) => onChange({ ...bg, loop: e.target.checked })} className="accent-select" /> Lặp lại
+            <input type="checkbox" checked={bg.loop} onChange={(e) => onChange({ ...bg, loop: e.target.checked })} className="accent-select" /> {t('Lặp lại')}
           </label>
           <label className="flex items-center gap-2">
-            <input type="checkbox" checked={bg.muted} onChange={(e) => onChange({ ...bg, muted: e.target.checked })} className="accent-select" /> Tắt tiếng
+            <input type="checkbox" checked={bg.muted} onChange={(e) => onChange({ ...bg, muted: e.target.checked })} className="accent-select" /> {t('Tắt tiếng')}
           </label>
         </div>
       )}

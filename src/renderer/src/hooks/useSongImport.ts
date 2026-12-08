@@ -3,6 +3,7 @@ import { openLyricsToMarkdown } from '../helpers/openLyrics'
 import { findDuplicate } from '../helpers/songDuplicates'
 import { songFieldsFromMarkdown } from '../helpers/songFactory'
 import { useStore } from '../store'
+import { t } from '../i18n'
 
 // File → library imports (skipping songs already in the library). Returns how many songs were added.
 export function useSongImport() {
@@ -28,8 +29,8 @@ export function useSongImport() {
       }
     }
     if (lastId) selectSong(lastId)
-    if (failed.length) alert(`Không đọc được: ${failed.join(', ')}`)
-    if (skipped) useStore.getState().showToast(`Bỏ qua ${skipped} bài đã có trong thư viện`)
+    if (failed.length) alert(t('Không đọc được: {files}', { files: failed.join(', ') }))
+    if (skipped) useStore.getState().showToast(t('Bỏ qua {n} bài đã có trong thư viện', { n: skipped }))
     return added
   }
 

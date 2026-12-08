@@ -2,6 +2,7 @@ import { ArrowRight, MagnifyingGlass } from '@phosphor-icons/react'
 import { useMemo, useState } from 'react'
 import { findAll, type FindHit, type FindOptions, type FindScope } from '../../helpers/findReplace'
 import { useStore } from '../../store'
+import { t, tk } from '../../i18n'
 import { applyReplace } from '../../store/textEdits'
 import { Button } from '../ui/Button'
 import { Modal } from '../ui/Modal'
@@ -11,9 +12,9 @@ const MAX_SHOWN = 300
 const CONTEXT = 32
 
 const SCOPE_HINT: Record<FindScope, string> = {
-  service: 'Chỉ các slide của buổi nhóm đang mở.',
-  services: 'Slide của tất cả buổi nhóm.',
-  songs: 'Lời bài hát trong thư viện. Bài đã thêm vào buổi nhóm là bản sao — không bị đổi theo.'
+  service: tk('Chỉ các slide của buổi nhóm đang mở.'),
+  services: tk('Slide của tất cả buổi nhóm.'),
+  songs: tk('Lời bài hát trong thư viện. Bài đã thêm vào buổi nhóm là bản sao — không bị đổi theo.')
 }
 
 function Snippet({ hit, replacement }: { hit: FindHit; replacement: string }) {
@@ -62,15 +63,15 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal
-      title="Tìm & thay thế"
+      title={t('Tìm & thay thế')}
       onClose={onClose}
       width="w-[720px]"
       footer={
         <>
           <span className="mr-auto self-center text-xs text-muted">
-            {query ? `${hits.length} kết quả · ${chosen.length} sẽ được thay` : 'Nhập chữ cần tìm'}
+            {query ? t('{hits} kết quả · {n} sẽ được thay', { hits: hits.length, n: chosen.length }) : t('Nhập chữ cần tìm')}
           </span>
-          <Button onClick={onClose}>Đóng</Button>
+          <Button onClick={onClose}>{t('Đóng')}</Button>
           <Button
             variant="primary"
             disabled={!chosen.length}
@@ -79,7 +80,7 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
               onClose()
             }}
           >
-            Thay thế ({chosen.length})
+            {t('Thay thế ({n})', { n: chosen.length })}
           </Button>
         </>
       }
@@ -90,18 +91,18 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
             <MagnifyingGlass size={14} className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-muted" />
             <input
               autoFocus
-              aria-label="Tìm"
+              aria-label={t('Tìm')}
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value)
                 setSkipped(new Set())
               }}
-              placeholder="Tìm…"
+              placeholder={t('Tìm…')}
               className="input pl-8"
             />
           </div>
           <ArrowRight size={14} className="text-muted" aria-hidden />
-          <input aria-label="Thay bằng" value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder="Thay bằng… (để trống = xóa)" className="input" />
+          <input aria-label={t('Thay bằng')} value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder={t('Thay bằng… (để trống = xóa)')} className="input" />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -113,21 +114,21 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
               setSkipped(new Set())
             }}
             tabs={[
-              ...(currentPresentationId ? [{ id: 'service' as const, label: 'Buổi nhóm này' }] : []),
-              { id: 'services', label: 'Mọi buổi nhóm' },
-              { id: 'songs', label: 'Thư viện bài hát' }
+              ...(currentPresentationId ? [{ id: 'service' as const, label: t('Buổi nhóm này') }] : []),
+              { id: 'services', label: t('Mọi buổi nhóm') },
+              { id: 'songs', label: t('Thư viện bài hát') }
             ]}
           />
           <div className="flex items-center gap-3">
-            {option('ignoreAccents', 'Không phân biệt dấu (đ = d)')}
-            {option('matchCase', 'Phân biệt hoa/thường')}
-            {option('wholeWord', 'Nguyên từ')}
+            {option('ignoreAccents', t('Không phân biệt dấu (đ = d)'))}
+            {option('matchCase', t('Phân biệt hoa/thường'))}
+            {option('wholeWord', t('Nguyên từ'))}
           </div>
         </div>
-        <p className="text-2xs text-muted">{SCOPE_HINT[scope]}</p>
+        <p className="text-2xs text-muted">{t(SCOPE_HINT[scope])}</p>
 
-        <ul className="max-h-[45vh] divide-y divide-line overflow-y-auto rounded-md border border-line" aria-label="Kết quả tìm">
-          {query && hits.length === 0 && <li className="px-3 py-6 text-center text-xs text-muted">Không tìm thấy “{query}”.</li>}
+        <ul className="max-h-[45vh] divide-y divide-line overflow-y-auto rounded-md border border-line" aria-label={t('Kết quả tìm')}>
+          {query && hits.length === 0 && <li className="px-3 py-6 text-center text-xs text-muted">{t('Không tìm thấy “{query}”.', { query })}</li>}
           {hits.slice(0, MAX_SHOWN).map((h) => (
             <li key={h.key}>
               <label className="flex cursor-pointer items-center gap-3 px-3 py-1.5 hover:bg-raised">
@@ -138,7 +139,7 @@ export function FindReplaceDialog({ onClose }: { onClose: () => void }) {
             </li>
           ))}
           {hits.length > MAX_SHOWN && (
-            <li className="px-3 py-2 text-2xs text-muted">Hiển thị {MAX_SHOWN} kết quả đầu — “Thay thế” vẫn áp cho tất cả {chosen.length} chỗ đã chọn.</li>
+            <li className="px-3 py-2 text-2xs text-muted">{t('Hiển thị {max} kết quả đầu — “Thay thế” vẫn áp cho tất cả {n} chỗ đã chọn.', { max: MAX_SHOWN, n: chosen.length })}</li>
           )}
         </ul>
       </div>

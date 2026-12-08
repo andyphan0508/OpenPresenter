@@ -6,6 +6,7 @@ import { deleteSlidesSafely, runLogo, runShowCommand } from '../store/commands'
 import type { AppState } from '../store'
 import { useStore } from '../store'
 import { commitStep, redo, undo } from '../store/history'
+import { t } from '../i18n'
 import type { ClearTarget } from '../types'
 
 // ProPresenter clear keys. They work even while typing — the operator must always be able to blank the screen.
@@ -46,11 +47,11 @@ export function useKeyboardShortcuts(): void {
           if (!st.clipboard.length) return
           commitStep()
           st.pasteSlides(pres.id, st.clipboard, ids[ids.length - 1] ?? null)
-          return st.showToast(`Đã dán ${st.clipboard.length} slide`, true)
+          return st.showToast(t('Đã dán {n} slide', { n: st.clipboard.length }), true)
         }
         if (!ids.length) return
         st.copySlides(pres.slides.filter((x) => ids.includes(x.id)))
-        return k === 'x' ? deleteSlidesSafely(pres.id, ids) : st.showToast(`Đã sao chép ${ids.length} slide`)
+        return k === 'x' ? deleteSlidesSafely(pres.id, ids) : st.showToast(t('Đã sao chép {n} slide', { n: ids.length }))
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
 
@@ -69,7 +70,7 @@ export function useKeyboardShortcuts(): void {
         if (/^[a-z]$/i.test(e.key)) {
           const lib = libraryPreviews(st)
           const target = hotKeyTarget(lib?.slides ?? pres!.slides, e.key.toLowerCase(), st.liveSlideId ?? (lib ? null : st.currentSlideId))
-          if (target) return void (e.preventDefault(), target.disabled ? st.showToast(`Slide phím ${e.key.toUpperCase()} đang tắt`) : goLiveSlide(st, lib, target.id))
+          if (target) return void (e.preventDefault(), target.disabled ? st.showToast(t('Slide phím {key} đang tắt', { key: e.key.toUpperCase() })) : goLiveSlide(st, lib, target.id))
         }
       }
 
@@ -143,8 +144,8 @@ function finishJump(): void {
   const lib = libraryPreviews(st)
   const slide = lib ? lib.slides[n - 1] : st.getCurrentPresentation()?.slides.find((x) => x.id === visibleSlideIds(st)[n - 1])
   endJump()
-  if (!slide) st.showToast(`Không có slide số ${n}`)
-  else if (slide.disabled) st.showToast(`Slide ${n} đang tắt`)
+  if (!slide) st.showToast(t('Không có slide số {n}', { n }))
+  else if (slide.disabled) st.showToast(t('Slide {n} đang tắt', { n }))
   else goLiveSlide(st, lib, slide.id)
 }
 

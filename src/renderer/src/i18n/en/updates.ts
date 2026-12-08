@@ -1,2 +1,20 @@
-// English for Vietnamese source strings used in the updates area. Key = exact Vietnamese string passed to t().
-export const en: Record<string, string> = {}
+// English for Vietnamese source strings. Key = exact Vietnamese string passed to t().
+export const en: Record<string, string> = {
+  "Thông báo": "Notifications",
+  "Có bản cập nhật mới": "A new update is available",
+  "Có bản mới {version}": "New version {version} available",
+  "Bạn đang dùng {version}": "You are on {version}",
+  " · phát hành {date}": " · released {date}",
+  "Tải bản mới": "Download Update",
+  "Mở trang tải về": "Open Download Page",
+  "Bỏ qua bản này": "Skip This Version",
+  "Đang tải… {pct}%": "Downloading… {pct}%",
+  "Hủy": "Cancel",
+  "Đã tải xong {name} vào thư mục Tải xuống. Mở bộ cài, cài đặt xong thì mở lại ứng dụng.": "Downloaded {name} to your Downloads folder. Open the installer, then reopen the app when it finishes.",
+  "Mở bộ cài": "Open Installer",
+  "Thoát để cài đặt": "Quit to Install",
+  "Đang kiểm tra…": "Checking…",
+  "Bạn đang dùng bản mới nhất (v{version})": "You are on the latest version (v{version})",
+  "Không kiểm tra được: {err}": "Could not check for updates: {err}",
+  "Kiểm tra lại": "Check Again",
+}

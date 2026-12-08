@@ -93,6 +93,7 @@ export function LibrarySidebar() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Tên, lời, số bài (TC 123)…"
             aria-label="Tìm bài hát"
+            data-song-search
             className="input pl-8"
           />
         </div>

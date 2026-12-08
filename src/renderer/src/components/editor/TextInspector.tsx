@@ -5,6 +5,7 @@ import { Button } from '../ui/Button'
 import { Field } from '../ui/Field'
 import { IconButton } from '../ui/IconButton'
 import { BoxFields, TextStyleFields } from './TextStyleFields'
+import { t } from '../../i18n'
 
 interface TextInspectorProps {
   presId: string
@@ -24,18 +25,18 @@ export function TextInspector({ presId, slide, themed, selectedId, onSelect }: T
     <div className="space-y-4">
       <div>
         <div className="mb-1 flex items-center justify-between">
-          <span className="label mb-0">Khung chữ</span>
+          <span className="label mb-0">{t('Khung chữ')}</span>
           <Button size="sm" variant="ghost" icon={<Plus size={13} />} onClick={() => onSelect(addTextBlock(presId, slide.id))}>
-            Thêm
+            {t('Thêm')}
           </Button>
         </div>
         <ul className="space-y-1">
           {slide.textBlocks.map((b, i) => (
             <li key={b.id} className={`flex items-center gap-1 rounded-md pl-2 ${b.id === selectedId ? 'bg-select/15' : 'hover:bg-raised'}`}>
               <button type="button" onClick={() => onSelect(b.id)} className="min-w-0 flex-1 truncate py-1.5 text-left text-xs text-fg-2 cursor-pointer">
-                {i + 1}. {b.content.split('\n')[0] || '(trống)'}
+                {i + 1}. {b.content.split('\n')[0] || t('(trống)')}
               </button>
-              <IconButton size="sm" tone="danger" label="Xóa khung chữ" icon={<Trash size={12} />} onClick={() => deleteTextBlock(presId, slide.id, b.id)} />
+              <IconButton size="sm" tone="danger" label={t('Xóa khung chữ')} icon={<Trash size={12} />} onClick={() => deleteTextBlock(presId, slide.id, b.id)} />
             </li>
           ))}
         </ul>
@@ -43,13 +44,13 @@ export function TextInspector({ presId, slide, themed, selectedId, onSelect }: T
 
       {block && (
         <>
-          <Field label="Nội dung">
+          <Field label={t('Nội dung')}>
             {(id) => (
               <textarea id={id} rows={5} value={block.content} onChange={(e) => update({ content: e.target.value })} className="input resize-y leading-relaxed" />
             )}
           </Field>
           {isMain && (
-            <Field label="Lời dịch (song ngữ)" hint="Hiện nhỏ hơn, bên dưới lời chính.">
+            <Field label={t('Lời dịch (song ngữ)')} hint={t('Hiện nhỏ hơn, bên dưới lời chính.')}>
               {(id) => (
                 <textarea
                   id={id}
@@ -62,7 +63,7 @@ export function TextInspector({ presId, slide, themed, selectedId, onSelect }: T
             </Field>
           )}
           {themed && isMain ? (
-            <p className="rounded-md bg-surface p-3 text-xs text-muted">Kiểu chữ và vị trí khung này do theme quyết định.</p>
+            <p className="rounded-md bg-surface p-3 text-xs text-muted">{t('Kiểu chữ và vị trí khung này do theme quyết định.')}</p>
           ) : (
             <>
               <TextStyleFields style={block} onChange={update} />

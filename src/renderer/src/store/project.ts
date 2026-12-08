@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { ProjectData } from '../types'
 import { useStore } from './useStore'
 
@@ -50,18 +51,18 @@ function parseProjectFile(text: string): ProjectData {
   try {
     parsed = JSON.parse(text)
   } catch {
-    throw new Error('Tệp không hợp lệ — không đọc được nội dung.')
+    throw new Error(t('Tệp không hợp lệ — không đọc được nội dung.'))
   }
   const file = parsed as Partial<ProjectFile>
   if (!file || file.format !== PROJECT_FORMAT) {
-    throw new Error('Đây không phải tệp dự án OpenPresenter (.opres).')
+    throw new Error(t('Đây không phải tệp dự án OpenPresenter (.opres).'))
   }
   if (typeof file.version !== 'number' || file.version > PROJECT_VERSION) {
-    throw new Error('Tệp được tạo bởi phiên bản mới hơn — không thể mở.')
+    throw new Error(t('Tệp được tạo bởi phiên bản mới hơn — không thể mở.'))
   }
   const data = file.data as Partial<ProjectData> | undefined
   if (!data || !Array.isArray(data.presentations) || !Array.isArray(data.songs)) {
-    throw new Error('Tệp dự án bị hỏng hoặc thiếu dữ liệu.')
+    throw new Error(t('Tệp dự án bị hỏng hoặc thiếu dữ liệu.'))
   }
   return {
     presentations: data.presentations,
@@ -88,7 +89,7 @@ function suggestedName(): string {
 
 async function writeTo(path: string): Promise<IOResult> {
   const res = await window.api.writeFile(path, serialize())
-  if (!res.success) return { ok: false, error: res.error || 'Không ghi được tệp.' }
+  if (!res.success) return { ok: false, error: res.error || t('Không ghi được tệp.') }
   useStore.getState().setProjectFile(path)
   return { ok: true, path }
 }
@@ -119,7 +120,7 @@ export async function saveProject(saveAs = false): Promise<IOResult> {
 export async function openProjectPath(path: string): Promise<IOResult> {
   const res = await window.api.readFile(path)
   if (!res.success || !res.data) {
-    return { ok: false, error: res.error || 'Không đọc được tệp.' }
+    return { ok: false, error: res.error || t('Không đọc được tệp.') }
   }
   try {
     const data = parseProjectFile(decodeUtf8Base64(res.data))

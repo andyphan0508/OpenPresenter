@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { ClearTarget, MidiActionType, RemoteAction } from '../types'
 import { commitStep } from './history'
 import { useStore } from './index'
@@ -21,7 +22,7 @@ export function runMidiAction(action: MidiActionType): void {
 // Logo (F6 / Logo button). Not a ClearTarget on purpose: remote + MIDI validation stay unchanged.
 export function runLogo(): void {
   const s = useStore.getState()
-  if (!s.showLogo()) s.showToast('Chưa chọn logo — vào Cài đặt › Màn hình & Theme › Logo (F6)')
+  if (!s.showLogo()) s.showToast(t('Chưa chọn logo — vào Cài đặt › Màn hình & Theme › Logo (F6)'))
 }
 
 // The one way the UI deletes slides (bulk bar, Delete key, context menu): never the slide on screen —
@@ -37,9 +38,9 @@ export function deleteSlidesSafely(presId: string, ids: string[]): void {
   s.showToast(
     skippedLive
       ? keep.length
-        ? `Đã xóa ${keep.length} slide — giữ lại slide đang chiếu (F1 trước nếu muốn xóa)`
-        : 'Đang chiếu slide này — bấm F1 (Xóa hết) trước khi xóa'
-      : `Đã xóa ${keep.length} slide`,
+        ? t('Đã xóa {n} slide — giữ lại slide đang chiếu (F1 trước nếu muốn xóa)', { n: keep.length })
+        : t('Đang chiếu slide này — bấm F1 (Xóa hết) trước khi xóa')
+      : t('Đã xóa {n} slide', { n: keep.length }),
     keep.length > 0
   )
 }

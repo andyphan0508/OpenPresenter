@@ -2,6 +2,7 @@ import { XMLParser } from 'fast-xml-parser'
 import JSZip from 'jszip'
 import path from 'path'
 import { tcvn3ToUnicode, vniToUnicode } from './vnLegacy'
+import { tm } from '../../i18n'
 
 export interface PptxSlide {
   text: string
@@ -126,7 +127,7 @@ const byPosition = (a: Shape, b: Shape) => Number(b.title) - Number(a.title) || 
 export async function parsePptx(buf: Buffer | Uint8Array): Promise<{ slides: PptxSlide[] }> {
   const zip = await JSZip.loadAsync(buf)
   const pres = await parseXml(zip, 'ppt/presentation.xml')
-  if (!pres) throw new Error('Không phải file PowerPoint (.pptx) hợp lệ')
+  if (!pres) throw new Error(tm('Không phải file PowerPoint (.pptx) hợp lệ'))
   const rels = await readRels(zip, 'ppt/presentation.xml')
   const root = find(pres, 'p:presentation')
   const lst = root && child(root, 'p:sldIdLst')

@@ -4,6 +4,7 @@ import { ocrImage } from '../../api/ocr'
 import { downscaleImage, splitSlides } from '../../helpers/image'
 import { addToService } from '../../hooks/addToService'
 import { useStore } from '../../store'
+import { t } from '../../i18n'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 
@@ -35,7 +36,7 @@ export function OcrBin() {
     for (const file of files) {
       if (!file.type.startsWith('image/')) continue
       const src = await downscaleImage(file)
-      read(addOcrImage(file.name.replace(/\.[^.]+$/, '') || 'Ảnh dán', src), src)
+      read(addOcrImage(file.name.replace(/\.[^.]+$/, '') || t('Ảnh dán'), src), src)
     }
   }
 
@@ -90,11 +91,11 @@ export function OcrBin() {
           }}
         />
         <Button size="sm" icon={<UploadSimple size={13} />} onClick={() => fileInput.current?.click()}>
-          Tải ảnh lên
+          {t('Tải ảnh lên')}
         </Button>
-        <p className="text-2xs text-muted">Hoặc kéo thả / dán (⌘V) ảnh vào đây.</p>
+        <p className="text-2xs text-muted">{t('Hoặc kéo thả / dán (⌘V) ảnh vào đây.')}</p>
 
-        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label="Ảnh đã tải">
+        <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto" aria-label={t('Ảnh đã tải')}>
           {images.map((img) => (
             <li key={img.id}>
               <button
@@ -108,7 +109,7 @@ export function OcrBin() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs">{img.name}</span>
                   <span className={`block text-2xs ${img.status === 'error' ? 'text-danger' : 'text-muted'}`}>
-                    {img.status === 'loading' ? 'Đang đọc…' : img.status === 'error' ? 'Lỗi' : img.status === 'done' ? 'Đã đọc' : 'Chưa đọc'}
+                    {img.status === 'loading' ? t('Đang đọc…') : img.status === 'error' ? t('Lỗi') : img.status === 'done' ? t('Đã đọc') : t('Chưa đọc')}
                   </span>
                 </span>
               </button>
@@ -122,7 +123,7 @@ export function OcrBin() {
             type="password"
             value={apiKey}
             onChange={(e) => updateSettings({ anthropicApiKey: e.target.value.trim() })}
-            placeholder="sk-ant-… (để trống: dùng ANTHROPIC_API_KEY)"
+            placeholder={t('sk-ant-… (để trống: dùng ANTHROPIC_API_KEY)')}
             className="input"
             autoComplete="off"
           />
@@ -137,7 +138,7 @@ export function OcrBin() {
               <input
                 value={image.name}
                 onChange={(e) => updateOcrImage(image.id, { name: e.target.value })}
-                aria-label="Tên nhóm slide"
+                aria-label={t('Tên nhóm slide')}
                 className="input flex-1"
               />
               <Button
@@ -146,37 +147,37 @@ export function OcrBin() {
                 disabled={image.status === 'loading'}
                 onClick={() => read(image.id, image.src)}
               >
-                {image.text ? 'Đọc lại' : 'Đọc chữ'}
+                {image.text ? t('Đọc lại') : t('Đọc chữ')}
               </Button>
-              <IconButton size="sm" label="Xoá ảnh" icon={<Trash size={14} />} onClick={() => removeOcrImage(image.id)} />
+              <IconButton size="sm" label={t('Xoá ảnh')} icon={<Trash size={14} />} onClick={() => removeOcrImage(image.id)} />
             </div>
             {image.error && <p role="alert" className="text-xs text-danger">{image.error}</p>}
             <textarea
               value={image.text}
               onChange={(e) => updateOcrImage(image.id, { text: e.target.value })}
               disabled={image.status === 'loading'}
-              placeholder={image.status === 'loading' ? 'AI đang đọc ảnh…' : 'Chữ đọc được sẽ hiện ở đây. Dòng trống = sang slide mới.'}
-              aria-label="Chữ đọc từ ảnh"
+              placeholder={image.status === 'loading' ? t('AI đang đọc ảnh…') : t('Chữ đọc được sẽ hiện ở đây. Dòng trống = sang slide mới.')}
+              aria-label={t('Chữ đọc từ ảnh')}
               className="input min-h-0 flex-1 resize-none py-2 font-sans text-[13px] leading-relaxed"
             />
             <div className="flex items-center gap-1.5">
               <span className="mr-auto text-2xs text-muted">
-                {currentPresentationId ? `${slides.length} slide · dòng trống = slide mới` : 'Mở một buổi nhóm để thêm slide.'}
+                {currentPresentationId ? t('{n} slide · dòng trống = slide mới', { n: slides.length }) : t('Mở một buổi nhóm để thêm slide.')}
               </span>
               <Button size="sm" variant="ghost" icon={<Swap size={13} />} disabled={!currentSlideId || !image.text.trim()} onClick={replaceCurrent}>
-                Thay chữ slide đang chọn
+                {t('Thay chữ slide đang chọn')}
               </Button>
               <Button size="sm" icon={<Plus size={13} />} disabled={!currentPresentationId || !slides.length} onClick={() => add(false)}>
-                Thêm
+                {t('Thêm')}
               </Button>
               <Button size="sm" variant="live" icon={<Play size={13} weight="fill" />} disabled={!currentPresentationId || !slides.length} onClick={() => add(true)}>
-                Thêm & chiếu
+                {t('Thêm & chiếu')}
               </Button>
             </div>
           </div>
         </div>
       ) : (
-        <div className="flex flex-1 items-center justify-center text-xs text-muted">Chưa có ảnh. Tải lên, kéo thả hoặc dán ảnh để bắt đầu.</div>
+        <div className="flex flex-1 items-center justify-center text-xs text-muted">{t('Chưa có ảnh. Tải lên, kéo thả hoặc dán ảnh để bắt đầu.')}</div>
       )}
     </div>
   )

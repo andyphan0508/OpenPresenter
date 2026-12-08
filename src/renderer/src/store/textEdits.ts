@@ -1,4 +1,5 @@
 import { replaceInPresentations, replaceInSongs, type FindHit } from '../helpers/findReplace'
+import { t } from '../i18n'
 import { commitStep } from './history'
 import { useStore } from './index'
 
@@ -11,5 +12,5 @@ export function applyReplace(hits: FindHit[], replacement: string): void {
     songs: replaceInSongs(s.songs, hits, replacement)
   }))
   commitStep()
-  useStore.getState().showToast(`Đã thay ${hits.length} chỗ`, true)
+  useStore.getState().showToast(t('Đã thay {n} chỗ', { n: hits.length }), true)
 }

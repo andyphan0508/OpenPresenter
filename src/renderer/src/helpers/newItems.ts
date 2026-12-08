@@ -20,5 +20,5 @@ export function newService(): void {
 // Quick search (toolbar "Tìm"): open the song library and focus its search box.
 export function focusSongSearch(): void {
   useStore.getState().setLeftTab('library')
-  setTimeout(() => document.querySelector<HTMLInputElement>('input[aria-label="Tìm bài hát"]')?.focus(), 0)
+  setTimeout(() => document.querySelector<HTMLInputElement>('input[data-song-search]')?.focus(), 0)
 }

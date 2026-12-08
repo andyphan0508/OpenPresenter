@@ -4,6 +4,7 @@ import { listDeviceFonts, type DeviceFontFamily } from '../../api/fonts'
 import { BASIC_FONTS, foldText, fontStack, isGenericFamily, primaryFamily, pushRecentFont } from '../../helpers/fonts'
 import { useOwnerWindow } from '../../hooks/useOwnerDocument'
 import { useStore } from '../../store'
+import { t, tk } from '../../i18n'
 
 interface Option {
   key: string
@@ -46,9 +47,9 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
     if (current && device && device.length > 0 && !known.has(current) && !isGenericFamily(current) && match(current)) {
       out.push({ key: 'missing', family: current, section: '', missing: true })
     }
-    for (const f of recent) if (match(f) && (installed.has(f) || BASIC_FONTS.includes(f) || f === current)) out.push({ key: `r:${f}`, family: f, section: 'Gần đây' })
-    for (const f of BASIC_FONTS) if (match(f)) out.push({ key: `b:${f}`, family: f, section: 'Cơ bản' })
-    for (const d of device ?? []) if (match(d.family)) out.push({ key: `d:${d.family}`, family: d.family, section: 'Font trên máy' })
+    for (const f of recent) if (match(f) && (installed.has(f) || BASIC_FONTS.includes(f) || f === current)) out.push({ key: `r:${f}`, family: f, section: tk('Gần đây') })
+    for (const f of BASIC_FONTS) if (match(f)) out.push({ key: `b:${f}`, family: f, section: tk('Cơ bản') })
+    for (const d of device ?? []) if (match(d.family)) out.push({ key: `d:${d.family}`, family: d.family, section: tk('Font trên máy') })
     return out
   }, [query, device, recent, current])
 
@@ -113,7 +114,7 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
         className="input flex items-center justify-between gap-2 text-left"
       >
         <span className="truncate" style={{ fontFamily: value }}>
-          {current || 'Chọn font'}
+          {current || t('Chọn font')}
         </span>
         <CaretDown size={12} className="flex-shrink-0 text-muted" />
       </button>
@@ -128,24 +129,24 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
             <input
               autoFocus
               role="combobox"
-              aria-label="Tìm font"
+              aria-label={t('Tìm font')}
               aria-expanded
               aria-controls={listId}
               aria-activedescendant={options[active] ? `${listId}-${active}` : undefined}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm font…"
+              placeholder={t('Tìm font…')}
               className="input"
             />
           </div>
-          <div id={listId} role="listbox" aria-label="Phông chữ" className="min-h-0 flex-1 overflow-y-auto py-1">
+          <div id={listId} role="listbox" aria-label={t('Phông chữ')} className="min-h-0 flex-1 overflow-y-auto py-1">
             {options.map((o, i) => {
               const header = o.section !== lastSection ? o.section : ''
               lastSection = o.section
               const selected = o.family === current
               return (
                 <div key={o.key}>
-                  {header && <div className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-wider text-muted">{header}</div>}
+                  {header && <div className="px-3 pb-1 pt-2 text-2xs font-semibold uppercase tracking-wider text-muted">{t(header)}</div>}
                   <div
                     id={`${listId}-${i}`}
                     data-idx={i}
@@ -160,7 +161,7 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
                     <span className="w-3.5 flex-shrink-0">{selected && <Check size={12} weight="bold" />}</span>
                     <span className="min-w-0 flex-1 truncate" style={{ fontFamily: fontStack(o.family) }}>
                       {o.family}
-                      {o.missing && <span className="ml-1.5 font-sans text-2xs text-muted">(không có trên máy)</span>}
+                      {o.missing && <span className="ml-1.5 font-sans text-2xs text-muted">{t('(không có trên máy)')}</span>}
                     </span>
                     <span className="flex-shrink-0 text-[13px] text-fg-2" style={{ fontFamily: fontStack(o.family) }}>
                       {SAMPLE}
@@ -169,8 +170,8 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
                 </div>
               )
             })}
-            {!device && <div className="px-3 py-2 text-xs text-muted">Đang tải font trên máy…</div>}
-            {device && options.length === 0 && <div className="px-3 py-3 text-xs text-muted">Không tìm thấy font nào.</div>}
+            {!device && <div className="px-3 py-2 text-xs text-muted">{t('Đang tải font trên máy…')}</div>}
+            {device && options.length === 0 && <div className="px-3 py-3 text-xs text-muted">{t('Không tìm thấy font nào.')}</div>}
           </div>
         </div>
       )}

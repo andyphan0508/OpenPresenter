@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Presentation, Song } from '../types'
 import { songFieldsFromMarkdown } from './songFactory'
 
@@ -72,7 +73,7 @@ export function findAll(
 ): FindHit[] {
   if (scope === 'songs') {
     return data.songs.flatMap((song) =>
-      hitsIn(song.rawMarkdown, query, o, { kind: 'song', songId: song.id }, `Bài hát: ${song.title}`, `song:${song.id}`).filter((h) =>
+      hitsIn(song.rawMarkdown, query, o, { kind: 'song', songId: song.id }, t('Bài hát: {title}', { title: song.title }), `song:${song.id}`).filter((h) =>
         onLyricLine(h.text, h.start)
       )
     )

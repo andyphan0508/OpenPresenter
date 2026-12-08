@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, sharedTexture } from 'electron'
 import { join } from 'path'
 import { attachDisplay } from './displayWindows'
 import { loadRenderer } from './loadRenderer'
+import { tm } from '../i18n'
 
 /**
  * Livestream video path, all on the GPU until the hardware encoder:
@@ -49,7 +50,7 @@ export async function openStreamWindows(o: EncoderOptions, sink: EncoderSink): P
   })
   const enc = encoder
   const started = new Promise<void>((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('Bộ mã hoá không khởi động được')), 10000)
+    const t = setTimeout(() => reject(new Error(tm('Bộ mã hoá không khởi động được'))), 10000)
     listen('enc:started', () => (clearTimeout(t), resolve()))
     listen('enc:failed', (msg: string) => (clearTimeout(t), reject(new Error(msg))))
   })
@@ -90,7 +91,7 @@ export async function openStreamWindows(o: EncoderOptions, sink: EncoderSink): P
       imported.release()
     } catch (e) {
       tex.release()
-      sink.onWarning(`Chuyển khung hình lỗi: ${e instanceof Error ? e.message : e}`)
+      sink.onWarning(tm('Chuyển khung hình lỗi: {err}', { err: e instanceof Error ? e.message : String(e) }))
     } finally {
       busy = false
       // The newest paint was skipped while sending: repaint so the encoder never keeps a stale slide.

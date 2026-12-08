@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 
 export interface AudioInput {
@@ -18,7 +19,7 @@ export function useAudioInputs(enabled: boolean): { inputs: AudioInput[]; denied
       setInputs(
         all
           .filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications')
-          .map((d) => ({ deviceId: d.deviceId, label: d.label || 'Ngõ vào âm thanh' }))
+          .map((d) => ({ deviceId: d.deviceId, label: d.label || t('Ngõ vào âm thanh') }))
       )
     }
     navigator.mediaDevices

@@ -3,6 +3,7 @@ import { DEFAULT_THEMES } from '../../constants/defaults'
 import { detachTheme } from '../../helpers/theme'
 import { swapVideoUrl } from '../../helpers/videoPerf'
 import { mediaUrl } from '../../api/media'
+import { t } from '../../i18n'
 import { themeDeleteBlock, uniqueName } from '../../helpers/themeFolders'
 import type { MediaItem, Prop, Theme, ThemeFolder } from '../../types'
 import type { SliceCreator } from '../types'
@@ -43,14 +44,14 @@ export const createAssetsSlice: SliceCreator<AssetsSlice> = (set, get) => ({
 
   createTheme: (folderId) => {
     const base = structuredClone(DEFAULT_THEMES[0])
-    const theme: Theme = { ...base, id: uuidv4(), name: uniqueName('Theme mới', get().themes.map((t) => t.name)), folderId }
+    const theme: Theme = { ...base, id: uuidv4(), name: uniqueName(t('Theme mới'), get().themes.map((t) => t.name)), folderId }
     set((s) => ({ themes: [...s.themes, theme] }))
     return theme.id
   },
 
   duplicateTheme: (id) => {
     const source = get().themes.find((t) => t.id === id) ?? DEFAULT_THEMES[0]
-    const copy = { ...structuredClone(source), id: uuidv4(), name: `${source.name} (bản sao)` } // keeps folderId
+    const copy = { ...structuredClone(source), id: uuidv4(), name: t('{name} (bản sao)', { name: source.name }) } // keeps folderId
     set((s) => ({ themes: [...s.themes, copy] }))
     return copy.id
   },
@@ -61,7 +62,7 @@ export const createAssetsSlice: SliceCreator<AssetsSlice> = (set, get) => ({
     set((s) => ({ themes: s.themes.map((t) => (ids.includes(t.id) ? { ...t, folderId: folderId ?? undefined } : t)) })),
 
   addThemeFolder: (name) => {
-    const folder = { id: uuidv4(), name: uniqueName(name.trim() || 'Thư mục mới', get().themeFolders.map((f) => f.name)) }
+    const folder = { id: uuidv4(), name: uniqueName(name.trim() || t('Thư mục mới'), get().themeFolders.map((f) => f.name)) }
     set((s) => ({ themeFolders: [...s.themeFolders, folder] }))
     return folder.id
   },

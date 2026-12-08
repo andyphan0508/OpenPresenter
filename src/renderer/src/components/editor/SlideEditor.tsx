@@ -10,6 +10,7 @@ import { Tabs } from '../ui/Tabs'
 import { BackgroundInspector } from './BackgroundInspector'
 import { SlideInspector } from './SlideInspector'
 import { TextInspector } from './TextInspector'
+import { t } from '../../i18n'
 
 type InspectorTab = 'text' | 'background' | 'slide'
 
@@ -24,7 +25,7 @@ export function SlideEditor() {
   const [blockId, setBlockId] = useState<string | null>(null)
 
   if (!slide || !presId) {
-    return <EmptyState icon={<Presentation size={36} />} title="Chọn một slide để soạn" hint="Bấm đúp vào slide trong chế độ Trình chiếu." />
+    return <EmptyState icon={<Presentation size={36} />} title={t('Chọn một slide để soạn')} hint={t('Bấm đúp vào slide trong chế độ Trình chiếu.')} />
   }
 
   const theme = themes.find((t) => t.id === slide.themeId)
@@ -37,10 +38,10 @@ export function SlideEditor() {
         {theme && (
           <div className="flex items-center justify-between gap-3 border-b border-line bg-select/10 px-4 py-2 text-xs text-fg-2">
             <span>
-              Slide dùng theme <strong className="text-fg">{theme.name}</strong> — nội dung sửa ở đây; kiểu chữ & nền lấy từ theme (ngăn Themes).
+              {t('Slide dùng theme')} <strong className="text-fg">{theme.name}</strong> {t('— nội dung sửa ở đây; kiểu chữ & nền lấy từ theme (ngăn Themes).')}
             </span>
             <Button size="sm" icon={<LinkBreak size={13} />} onClick={() => detachSlideTheme(presId, slide.id)}>
-              Tách khỏi theme
+              {t('Tách khỏi theme')}
             </Button>
           </div>
         )}
@@ -52,7 +53,7 @@ export function SlideEditor() {
               <button
                 key={b.id}
                 type="button"
-                aria-label={`Chọn khung chữ: ${b.content.slice(0, 30) || 'trống'}`}
+                aria-label={t('Chọn khung chữ: {text}', { text: b.content.slice(0, 30) || t('trống') })}
                 onClick={() => {
                   setBlockId(b.id)
                   setTab('text')
@@ -68,7 +69,7 @@ export function SlideEditor() {
             {slide.group?.title ?? 'Slide'} {slide.label ? `· ${slide.label}` : ''}
           </span>
           <Button size="sm" variant={isLive ? 'live' : 'secondary'} icon={<Play size={13} weight="fill" />} onClick={() => goLive(slide.id)}>
-            {isLive ? 'Đang chiếu' : 'Chiếu slide này'}
+            {isLive ? t('Đang chiếu') : t('Chiếu slide này')}
           </Button>
         </footer>
       </div>
@@ -78,8 +79,8 @@ export function SlideEditor() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: 'text', label: 'Chữ' },
-            { id: 'background', label: 'Nền' },
+            { id: 'text', label: t('Chữ') },
+            { id: 'background', label: t('Nền') },
             { id: 'slide', label: 'Slide' }
           ]}
         />

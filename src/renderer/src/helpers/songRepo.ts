@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Song } from '../types'
 import { songFieldsFromMarkdown, type NewSong } from './songFactory'
 
@@ -20,7 +21,7 @@ export interface MergeResult {
 
 export function parseSongIndex(json: string): SongIndex {
   const data = JSON.parse(json)
-  if (!Array.isArray(data?.songs)) throw new Error('Không phải file kho bài hát (thiếu "songs")')
+  if (!Array.isArray(data?.songs)) throw new Error(t('Không phải file kho bài hát (thiếu "songs")'))
   return data
 }
 

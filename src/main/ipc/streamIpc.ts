@@ -2,6 +2,7 @@ import { app, dialog, ipcMain, shell } from 'electron'
 import type { StreamDestId, StreamStartOptions } from '../../preload'
 import { getStatus, isStreaming, setKey, startStream, stopStream, streamInfo } from '../services/stream/streamService'
 import { getMainWindow } from '../windows/mainWindow'
+import { tm } from '../i18n'
 
 export { stopStream }
 
@@ -16,7 +17,7 @@ export function registerStreamIpc(): void {
   })
   ipcMain.handle('stream:pick-folder', async () => {
     const win = getMainWindow()
-    const opts: Electron.OpenDialogOptions = { properties: ['openDirectory', 'createDirectory'], title: 'Thư mục lưu video ghi hình' }
+    const opts: Electron.OpenDialogOptions = { properties: ['openDirectory', 'createDirectory'], title: tm('Thư mục lưu video ghi hình') }
     const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts)
     return r.canceled ? null : r.filePaths[0]
   })

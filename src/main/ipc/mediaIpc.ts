@@ -4,6 +4,7 @@ import path from 'path'
 import { readIgnoreGpuBlocklist, writeIgnoreGpuBlocklist } from '../services/gpuFlags'
 import { optimizeVideo, type OptimizeHandle } from '../services/videoOptimize'
 import { probeVideo } from '../services/videoProbe'
+import { tm } from '../i18n'
 
 // Optimized copies live in userData, never next to (or over) the user's originals.
 const optimizedPath = (src: string) =>
@@ -15,8 +16,8 @@ export function registerMediaIpc(): void {
   ipcMain.handle('media:probe', (_e, file: string) => (typeof file === 'string' ? probeVideo(file) : null))
 
   ipcMain.handle('media:optimize', async (e, src: string) => {
-    if (typeof src !== 'string') return { ok: false, error: 'Đường dẫn không hợp lệ' }
-    if (job) return { ok: false, error: 'Đang có video khác được tối ưu' }
+    if (typeof src !== 'string') return { ok: false, error: tm('Đường dẫn không hợp lệ') }
+    if (job) return { ok: false, error: tm('Đang có video khác được tối ưu') }
     const dest = optimizedPath(src)
     job = optimizeVideo(src, dest, (f) => !e.sender.isDestroyed() && e.sender.send('media:optimize-progress', f))
     const res = await job.done

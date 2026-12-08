@@ -8,6 +8,7 @@ import {
 import { useStore } from '../../store/useStore'
 import { Slide, TextBlock, SlideBackground, MediaItem, VideoControlCommand } from '../../types'
 import { SlideRenderer } from './SlideRenderer'
+import { t } from '../../i18n'
 
 const FONT_OPTIONS = [
   'sans-serif', 'serif', 'monospace',
@@ -749,7 +750,7 @@ function BackgroundMediaBar({
           {/* Background settings */}
           <div className="w-52 flex-shrink-0 space-y-2.5">
             <div>
-              <span className="label-xs mb-1.5 block">Loại nền</span>
+              <span className="label-xs mb-1.5 block">{t('Loại nền')}</span>
               <div className="flex gap-1">
                 {(['color', 'image', 'video'] as const).map((type) => (
                   <button
@@ -771,7 +772,7 @@ function BackgroundMediaBar({
 
             {bg.type === 'color' && (
               <div>
-                <span className="label-xs mb-1.5 block">Màu</span>
+                <span className="label-xs mb-1.5 block">{t('Màu')}</span>
                 <div className="flex gap-2 items-center">
                   <input
                     type="color"
@@ -826,7 +827,7 @@ function BackgroundMediaBar({
                   value={urlDraft}
                   onChange={(e) => setUrlDraft(e.target.value)}
                   onBlur={() => onUpdate({ ...bg, url: urlDraft })}
-                  placeholder="https://... hoặc /đường-dẫn/video.mp4"
+                  placeholder={t('https://... hoặc /đường-dẫn/video.mp4')}
                   className="w-full input-base px-2 py-1.5 text-xs"
                 />
               </div>
@@ -852,26 +853,26 @@ function BackgroundMediaBar({
 
             <button
               onClick={() => {
-                if (currentPresentationId && confirm('Áp nền này cho TẤT CẢ slide trong presentation?')) {
+                if (currentPresentationId && confirm(t('Áp nền này cho TẤT CẢ slide trong presentation?'))) {
                   applyBackgroundToAll(currentPresentationId, bg)
                 }
               }}
               className="w-full py-1.5 text-xs rounded bg-surface hover:bg-hover-2 text-secondary border border-app transition-colors flex items-center justify-center gap-1.5"
             >
-              <Layers className="w-3.5 h-3.5" /> Áp cho mọi slide
+              <Layers className="w-3.5 h-3.5" /> {t('Áp cho mọi slide')}
             </button>
           </div>
 
           {/* Media library */}
           <div className="flex-1 min-w-[200px] border-l border-app pl-4">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="label-xs">Thư viện media</span>
+              <span className="label-xs">{t('Thư viện media')}</span>
               <div className="flex gap-2">
                 <button
                   onClick={() => imgInputRef.current?.click()}
                   className="text-[10px] text-orange-400 hover:text-orange-300 flex items-center gap-0.5"
                 >
-                  <ImageIcon className="w-3 h-3" /> Ảnh
+                  <ImageIcon className="w-3 h-3" /> {t('Ảnh')}
                 </button>
                 <button
                   onClick={() => vidInputRef.current?.click()}
@@ -883,7 +884,7 @@ function BackgroundMediaBar({
             </div>
             {media.length === 0 ? (
               <p className="text-[10px] text-faint py-5 text-center border border-dashed border-app-2 rounded">
-                Chưa có media — tải ảnh hoặc video lên để tái sử dụng làm nền
+                {t('Chưa có media — tải ảnh hoặc video lên để tái sử dụng làm nền')}
               </p>
             ) : (
               <div className="grid grid-cols-4 gap-1.5 max-h-28 overflow-y-auto">
@@ -923,7 +924,7 @@ function BackgroundMediaBar({
                         deleteMedia(m.id)
                       }}
                       className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-white hidden group-hover:flex items-center justify-center"
-                      title="Xóa khỏi thư viện"
+                      title={t('Xóa khỏi thư viện')}
                     >
                       <X className="w-2.5 h-2.5" />
                     </button>
@@ -936,27 +937,27 @@ function BackgroundMediaBar({
           {/* Playback controls */}
           <div className="w-72 flex-shrink-0 grow border-l border-app pl-4 min-w-[260px]">
             <div className="flex items-center justify-between mb-1.5">
-              <span className="label-xs">Playback nền</span>
+              <span className="label-xs">{t('Playback nền')}</span>
               <span className="text-[10px] text-faint">
                 {!isVideo
-                  ? 'Nền không phải video'
+                  ? t('Nền không phải video')
                   : isLive && outputEnabled
-                    ? 'Đồng bộ output'
-                    : 'Chỉ preview'}
+                    ? t('Đồng bộ output')
+                    : t('Chỉ preview')}
               </span>
             </div>
             <div className={isVideo ? '' : 'opacity-40 pointer-events-none'}>
               <div className="flex items-center gap-1.5 mb-2">
                 <button
                   onClick={() => sendCmd({ action: 'restart' })}
-                  title="Về đầu"
+                  title={t('Về đầu')}
                   className="p-1.5 rounded bg-surface hover:bg-hover-2 text-secondary"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => skip(-10)}
-                  title="Lùi 10 giây"
+                  title={t('Lùi 10 giây')}
                   className="p-1.5 rounded bg-surface hover:bg-hover-2 text-secondary"
                 >
                   <SkipBack className="w-3.5 h-3.5" />
@@ -964,13 +965,13 @@ function BackgroundMediaBar({
                 <button
                   onClick={togglePlay}
                   className="p-2 rounded bg-orange-500 hover:bg-orange-600 text-white"
-                  title={playing ? 'Tạm dừng' : 'Phát'}
+                  title={playing ? t('Tạm dừng') : t('Phát')}
                 >
                   {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" fill="currentColor" />}
                 </button>
                 <button
                   onClick={() => skip(10)}
-                  title="Tiến 10 giây"
+                  title={t('Tiến 10 giây')}
                   className="p-1.5 rounded bg-surface hover:bg-hover-2 text-secondary"
                 >
                   <SkipForward className="w-3.5 h-3.5" />

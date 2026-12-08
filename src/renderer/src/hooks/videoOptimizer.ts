@@ -3,6 +3,7 @@ import { cancelOptimize, onOptimizeProgress, optimizeVideoFile } from '../api/me
 import { canOptimize } from '../helpers/videoPerf'
 import { useStore } from '../store'
 import { commitStep } from '../store/history'
+import { t } from '../i18n'
 
 // Conversion queue (one at a time — it re-encodes in real time). Lives outside React so a conversion keeps
 // going when the media bin is closed.
@@ -35,8 +36,8 @@ async function run() {
         if (s.media.find((m) => m.id === id)?.path !== item.path) continue
         commitStep()
         s.replaceMediaFile(id, res.path, item.path)
-        s.showToast(`Đã tối ưu “${item.name}” (H.264 1080p)`, true)
-      } else if (!cancelled) s.showToast(`Không tối ưu được “${item.name}”: ${res.error}`)
+        s.showToast(t('Đã tối ưu “{name}” (H.264 1080p)', { name: item.name }), true)
+      } else if (!cancelled) s.showToast(t('Không tối ưu được “{name}”: {err}', { name: item.name, err: res.error ?? '' }))
     }
   } finally {
     off()
@@ -71,5 +72,5 @@ export function restoreOriginal(id: string): void {
   if (!item?.originalPath) return
   commitStep()
   s.replaceMediaFile(id, item.originalPath)
-  s.showToast(`Đã khôi phục bản gốc của “${item.name}”`, true)
+  s.showToast(t('Đã khôi phục bản gốc của “{name}”', { name: item.name }), true)
 }

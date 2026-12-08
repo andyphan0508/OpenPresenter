@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { onMenuAction } from '../../api/menu'
 import { useUpdates } from '../../hooks/useUpdates'
 import { ToolButton } from '../layout/ToolButton'
+import { t } from '../../i18n'
 import { NotificationsPopover } from './NotificationsPopover'
 
 // Toolbar button "Thông báo" (icon over label). Red dot = a newer version exists.
@@ -29,8 +30,8 @@ export function NotificationsButton() {
   return (
     <div ref={ref} className="no-drag relative flex-shrink-0">
       <ToolButton
-        label="Thông báo"
-        title={dot ? 'Có bản cập nhật mới' : 'Thông báo'}
+        label={t('Thông báo')}
+        title={dot ? t('Có bản cập nhật mới') : t('Thông báo')}
         active={open}
         aria-haspopup="dialog"
         aria-expanded={open}

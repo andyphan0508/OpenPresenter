@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Song, SongSection } from '../types'
 import { orderedSections } from './arrangement'
 import { songToMarkdown } from './songMarkdown'
@@ -35,7 +36,7 @@ function linesText(el: Element): string {
 // Returns song markdown, so imported songs go through the same parser as hand-typed ones.
 export function openLyricsToMarkdown(xml: string): string {
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
-  if (doc.getElementsByTagName('parsererror').length) throw new Error('File OpenLyrics không hợp lệ')
+  if (doc.getElementsByTagName('parsererror').length) throw new Error(t('File OpenLyrics không hợp lệ'))
   const all = (tag: string) => Array.from(doc.getElementsByTagName(tag))
   const text = (tag: string) => all(tag)[0]?.textContent?.trim() || undefined
 
