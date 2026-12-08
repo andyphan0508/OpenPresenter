@@ -1,8 +1,9 @@
-import { CloudArrowDown, FileText, FilePpt, MagnifyingGlass, MusicNotes, Plus, UploadSimple } from '@phosphor-icons/react'
+import { ClipboardText, CloudArrowDown, FileText, FilePpt, MagnifyingGlass, MusicNotes, Plus, UploadSimple } from '@phosphor-icons/react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { sectionColor } from '../../constants/sections'
 import { newSong } from '../../helpers/newItems'
 import { OTHER_SONGBOOK, SONGBOOKS } from '../../constants/songbooks'
+import { t } from '../../i18n'
 import { songMatches, songRefLabel } from '../../helpers/songSearch'
 import { addToService } from '../../hooks/addToService'
 import { useSongImport } from '../../hooks/useSongImport'
@@ -128,6 +129,7 @@ export function LibrarySidebar() {
             items={[
               { label: 'Từ kho bài hát (URL / JSON)…', icon: <CloudArrowDown size={14} />, onSelect: () => openDialog('songRepo') },
               { label: 'PowerPoint (.pptx)…', icon: <FilePpt size={14} />, onSelect: () => openDialog('pptx') },
+              { label: t('Văn bản từ clipboard…'), icon: <ClipboardText size={14} />, onSelect: () => openDialog('clipboard') },
               { label: 'File OpenLyrics (.xml)…', icon: <FileText size={14} />, onSelect: importOpenLyrics },
               { label: 'File Markdown (.md)…', icon: <FileText size={14} />, onSelect: importMarkdown }
             ]}

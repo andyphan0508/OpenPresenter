@@ -4,7 +4,7 @@ export type Mode = 'show' | 'edit'
 export type LeftTab = 'service' | 'library'
 export type BottomBin = 'bible' | 'media' | 'themes' | 'ocr'
 export type RightTab = 'audio' | 'stage' | 'messages' | 'timers' | 'props'
-export type Dialog = 'settings' | 'remote' | 'blackmagic' | 'midi' | 'performance' | 'songRepo' | 'shortcuts' | 'pptx' | 'findReplace' | null
+export type Dialog = 'settings' | 'remote' | 'blackmagic' | 'midi' | 'performance' | 'songRepo' | 'shortcuts' | 'pptx' | 'clipboard' | 'findReplace' | null
 
 // Layout/navigation state of the operator console (not persisted except color scheme).
 export interface UiSlice {

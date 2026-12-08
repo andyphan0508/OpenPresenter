@@ -44,6 +44,7 @@ export function useMenuActions(toggleDisplay: (kind: DisplayKind) => void): void
         case 'shortcuts': return st.openDialog('shortcuts')
         case 'find-replace': return st.openDialog('findReplace')
         case 'import-pptx': return st.openDialog('pptx')
+        case 'import-clipboard': return st.openDialog('clipboard')
         case 'song-repo': return st.openDialog('songRepo')
         case 'import-openlyrics': return void importRef.current().then((n) => n && useStore.getState().setLeftTab('library'))
         case 'new-service': return newService()

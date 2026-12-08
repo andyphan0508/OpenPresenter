@@ -7,6 +7,7 @@ import { SlideJumpOverlay } from '../components/show/SlideJumpOverlay'
 import { MainLayout } from '../components/layout/MainLayout'
 import { Toolbar } from '../components/layout/Toolbar'
 import { PptxImportDialog } from '../components/import/PptxImportDialog'
+import { ClipboardImportDialog } from '../components/import/ClipboardImportDialog'
 import { SongRepoDialog } from '../components/library/SongRepoDialog'
 import { SettingsDialog } from '../components/settings/SettingsDialog'
 import { useAudioPlayer } from '../hooks/useAudioPlayer'
@@ -62,6 +63,7 @@ export function App() {
       )}
       {dialog === 'songRepo' && <SongRepoDialog onClose={close} />}
       {dialog === 'pptx' && <PptxImportDialog onClose={close} />}
+      {dialog === 'clipboard' && <ClipboardImportDialog onClose={close} />}
       {dialog === 'shortcuts' && <ShortcutsDialog onClose={close} />}
       {dialog === 'findReplace' && <FindReplaceDialog onClose={close} />}
     </div>
