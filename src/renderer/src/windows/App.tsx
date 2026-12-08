@@ -9,7 +9,7 @@ import { Toolbar } from '../components/layout/Toolbar'
 import { PptxImportDialog } from '../components/import/PptxImportDialog'
 import { ClipboardImportDialog } from '../components/import/ClipboardImportDialog'
 import { SongRepoDialog } from '../components/library/SongRepoDialog'
-import { SettingsDialog } from '../components/settings/SettingsDialog'
+import { SettingsWindow } from '../components/settings/SettingsWindow'
 import { useAudioPlayer } from '../hooks/useAudioPlayer'
 import { useAutoAdvance } from '../hooks/useAutoAdvance'
 import { useDecklink } from '../hooks/useDecklink'
@@ -58,9 +58,7 @@ export function App() {
       <OptimizeStatus />
       <SlideJumpOverlay />
 
-      {(dialog === 'settings' || dialog === 'remote' || dialog === 'blackmagic' || dialog === 'midi' || dialog === 'performance') && (
-        <SettingsDialog initialTab={dialog === 'settings' ? 'display' : dialog} remoteStatus={remoteStatus} decklink={decklink} onClose={close} />
-      )}
+      <SettingsWindow remoteStatus={remoteStatus} decklink={decklink} />
       {dialog === 'songRepo' && <SongRepoDialog onClose={close} />}
       {dialog === 'pptx' && <PptxImportDialog onClose={close} />}
       {dialog === 'clipboard' && <ClipboardImportDialog onClose={close} />}

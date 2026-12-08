@@ -1,6 +1,7 @@
 import { CaretRight, Check } from '@phosphor-icons/react'
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { useOwnerDocument, useOwnerWindow } from '../../hooks/useOwnerDocument'
 
 export interface MenuEntry {
   label: string
@@ -32,7 +33,9 @@ export function useContextMenu() {
 
 function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: MenuItems; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null)
-  const previous = useRef(document.activeElement as HTMLElement | null) // focus goes back here on close
+  const doc = useOwnerDocument()
+  const win = useOwnerWindow()
+  const previous = useRef(doc.activeElement as HTMLElement | null) // focus goes back here on close
   const done = () => {
     onClose()
     previous.current?.focus?.()
@@ -40,14 +43,14 @@ function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: Me
 
   useEffect(() => {
     // Menu items sit in a wrapper next to their submenu: <div role=none><button role=menuitem/><submenu/></div>
-    const items = () => [...(document.activeElement?.closest('[role=menu]') ?? root.current!).querySelectorAll<HTMLElement>(':scope > [role=none] > [role^=menuitem]:not([aria-disabled=true])')]
+    const items = () => [...(doc.activeElement?.closest('[role=menu]') ?? root.current!).querySelectorAll<HTMLElement>(':scope > [role=none] > [role^=menuitem]:not([aria-disabled=true])')]
     const onKey = (e: KeyboardEvent) => {
       if (F_KEYS.test(e.key)) return close()
       e.preventDefault()
       e.stopPropagation()
       const list = items()
-      const at = list.indexOf(document.activeElement as HTMLElement)
-      const active = document.activeElement as HTMLElement | null
+      const at = list.indexOf(doc.activeElement as HTMLElement)
+      const active = doc.activeElement as HTMLElement | null
       switch (e.key) {
         case 'Escape':
         case 'ArrowLeft': {
@@ -74,31 +77,32 @@ function ContextMenu({ x, y, items, onClose }: { x: number; y: number; items: Me
       onClose()
       previous.current?.focus?.()
     }
-    window.addEventListener('keydown', onKey, true)
-    window.addEventListener('mousedown', onDown, true)
-    window.addEventListener('scroll', close, true)
-    window.addEventListener('resize', close)
-    window.addEventListener('blur', close)
+    win.addEventListener('keydown', onKey, true)
+    win.addEventListener('mousedown', onDown, true)
+    win.addEventListener('scroll', close, true)
+    win.addEventListener('resize', close)
+    win.addEventListener('blur', close)
     root.current?.querySelector<HTMLElement>('[role^=menuitem]:not([aria-disabled=true])')?.focus()
     return () => {
-      window.removeEventListener('keydown', onKey, true)
-      window.removeEventListener('mousedown', onDown, true)
-      window.removeEventListener('scroll', close, true)
-      window.removeEventListener('resize', close)
-      window.removeEventListener('blur', close)
+      win.removeEventListener('keydown', onKey, true)
+      win.removeEventListener('mousedown', onDown, true)
+      win.removeEventListener('scroll', close, true)
+      win.removeEventListener('resize', close)
+      win.removeEventListener('blur', close)
     }
-  }, [onClose])
+  }, [onClose, doc, win])
 
   return createPortal(
     <div ref={root} className="app-ui">
       <Panel items={items} x={x} y={y} onDone={done} />
     </div>,
-    document.body
+    doc.body
   )
 }
 
 function Panel({ items, x, y, onDone, flipFrom }: { items: MenuItems; x: number; y: number; onDone: () => void; flipFrom?: number }) {
   const ref = useRef<HTMLDivElement>(null)
+  const win = useOwnerWindow()
   const [pos, setPos] = useState({ left: x, top: y })
   const [openSub, setOpenSub] = useState<number | null>(null)
 
@@ -106,8 +110,8 @@ function Panel({ items, x, y, onDone, flipFrom }: { items: MenuItems; x: number;
   useLayoutEffect(() => {
     const r = ref.current!.getBoundingClientRect()
     let left = x
-    if (left + r.width > window.innerWidth - 4) left = flipFrom !== undefined ? flipFrom - r.width : window.innerWidth - r.width - 4
-    const top = Math.max(4, Math.min(y, window.innerHeight - r.height - 4))
+    if (left + r.width > win.innerWidth - 4) left = flipFrom !== undefined ? flipFrom - r.width : win.innerWidth - r.width - 4
+    const top = Math.max(4, Math.min(y, win.innerHeight - r.height - 4))
     setPos({ left: Math.max(4, left), top })
   }, [x, y, flipFrom])
 

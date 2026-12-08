@@ -1,2 +1,51 @@
 // English for Vietnamese source strings used in the settings area. Key = exact Vietnamese string passed to t().
-export const en: Record<string, string> = {}
+export const en: Record<string, string> = {
+  // settings window shell + sidebar
+  'Cài đặt': 'Settings',
+  'Các mục cài đặt': 'Settings sections',
+  'OpenPresenter {version}': 'OpenPresenter {version}',
+  'Chung': 'General',
+  'Màn hình': 'Display',
+  'Themes': 'Themes',
+  'Blackmagic': 'Blackmagic',
+  'Điều khiển từ xa': 'Remote control',
+  'MIDI': 'MIDI',
+  'Hiệu năng': 'Performance',
+  'Cập nhật': 'Updates',
+  'Ngôn ngữ, giao diện và cách vận hành.': 'Language, appearance and how you operate.',
+  'Màn hình khán phòng, đồng hồ và logo.': 'Audience screen, clock and logo.',
+  'Quản lý theme và chọn theme mặc định cho bài hát, Kinh Thánh.': 'Manage themes and pick the defaults for songs and Scripture.',
+  'Xuất hình qua Blackmagic DeckLink và livestream.': 'Output through Blackmagic DeckLink and livestream.',
+  'Điều khiển bằng điện thoại hoặc máy tính bảng trong cùng mạng.': 'Control from a phone or tablet on the same network.',
+  'Gán nút bấm MIDI cho các lệnh trình chiếu.': 'Map MIDI buttons to presentation commands.',
+  'Tăng tốc phần cứng và tối ưu video cho máy yếu.': 'Hardware acceleration and video optimisation for low-end machines.',
+  'Kiểm tra và cài phiên bản mới.': 'Check for and install new versions.',
+  // general
+  'Tiếng Việt': 'Tiếng Việt',
+  'Ngôn ngữ': 'Language',
+  'Áp dụng cho menu và giao diện điều khiển. Nội dung slide không bị dịch.': 'Applies to menus and the operator interface. Slide content is never translated.',
+  'Giao diện': 'Appearance',
+  'Tối': 'Dark',
+  'Sáng': 'Light',
+  'Chế độ đơn giản': 'Simple mode',
+  'Dành cho một người vận hành: ẩn Reflow, Thêm, Kinh Thánh/Themes/OCR, Hẹn giờ và Props; ô slide lớn hơn.': 'For a single operator: hides Reflow, Add, Scripture/Themes/OCR, Timers and Props; slide tiles are larger.',
+  'Hiệu ứng giao diện': 'Interface effects',
+  'Tắt trên máy yếu: bỏ hiệu ứng nảy, làm mờ nền, chuyển động của giao diện điều khiển (không ảnh hưởng màn hình chiếu).': 'Turn off on low-end machines: removes bounce, background blur and motion in the operator interface (the projected screen is unaffected).',
+  'Tự gán phím tắt theo nhãn khi thêm bài vào buổi nhóm': 'Auto-assign hotkeys by label when adding a song to the service',
+  'ĐK → C, Cầu nối → B, Kết → E, Intro → I, Tag → T. Câu (verse) không gán — dùng → hoặc gõ số + Enter.': 'Chorus → C, Bridge → B, Ending → E, Intro → I, Tag → T. Verses are not assigned — use → or type a number + Enter.',
+  // display
+  'Màu nền khi trống': 'Background colour when empty',
+  'Đồng hồ trên màn hình khán phòng': 'Clock on the audience screen',
+  'Tắt': 'Off',
+  'Trên trái': 'Top left',
+  'Trên phải': 'Top right',
+  'Dưới trái': 'Bottom left',
+  'Dưới phải': 'Bottom right',
+  'Logo (F6)': 'Logo (F6)',
+  'Ảnh trong thư viện Media, hiện toàn màn hình khi bấm F6 hoặc nút Logo.': 'An image from the Media library, shown full screen when you press F6 or the Logo button.',
+  '— Chưa chọn —': '— None selected —',
+  'Màn hình khán phòng mở trên màn hình phụ thứ nhất, màn hình sân khấu trên màn hình phụ thứ hai (nếu có).': 'The audience screen opens on the first secondary display, the stage screen on the second (if any).',
+  // themes
+  'Theme mặc định cho bài hát': 'Default theme for songs',
+  'Theme mặc định cho Kinh Thánh': 'Default theme for Scripture'
+}

@@ -39,8 +39,8 @@ export function useMenuActions(toggleDisplay: (kind: DisplayKind) => void): void
         return st.settings.simpleMode && SIMPLE_HIDDEN_BINS.includes(b) ? undefined : st.toggleBottomBin(b)
       }
       switch (id) {
-        case 'settings': return st.openDialog('settings')
-        case 'remote': case 'midi': case 'blackmagic': case 'performance': return st.openDialog(id)
+        case 'settings': return st.openSettings()
+        case 'remote': case 'midi': case 'blackmagic': case 'performance': return st.openSettings(id)
         case 'shortcuts': return st.openDialog('shortcuts')
         case 'find-replace': return st.openDialog('findReplace')
         case 'import-pptx': return st.openDialog('pptx')

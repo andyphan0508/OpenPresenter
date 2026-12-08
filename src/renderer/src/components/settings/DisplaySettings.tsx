@@ -1,81 +1,45 @@
-import { setSimpleMode } from "../../helpers/simpleMode";
-import { useStore } from "../../store";
-import type { OutputSettings } from "../../types";
-import { ThemeSelect } from "../themes/ThemeSelect";
-import { ColorInput, Field } from "../ui/Field";
+import { t } from '../../i18n'
+import { useStore } from '../../store'
+import type { OutputSettings } from '../../types'
+import { ColorInput, Field } from '../ui/Field'
 
 export function DisplaySettings() {
-  const output = useStore((s) => s.outputSettings);
-  const settings = useStore((s) => s.settings);
-  const media = useStore((s) => s.media);
-  const { updateOutputSettings, updateSettings } = useStore.getState();
+  const output = useStore((s) => s.outputSettings)
+  const settings = useStore((s) => s.settings)
+  const media = useStore((s) => s.media)
+  const { updateOutputSettings, updateSettings } = useStore.getState()
 
   return (
-    <div className="grid grid-cols-2 gap-5">
-      <Field label="Màu nền khi trống">
-        {(id) => (
-          <ColorInput
-            id={id}
-            value={output.backgroundColor}
-            onChange={(backgroundColor) =>
-              updateOutputSettings({ backgroundColor })
-            }
-          />
-        )}
+    <div className="grid max-w-3xl grid-cols-2 gap-5">
+      <Field label={t('Màu nền khi trống')}>
+        {(id) => <ColorInput id={id} value={output.backgroundColor} onChange={(backgroundColor) => updateOutputSettings({ backgroundColor })} />}
       </Field>
-      <Field label="Đồng hồ trên màn hình khán phòng">
+      <Field label={t('Đồng hồ trên màn hình khán phòng')}>
         {(id) => (
           <select
             id={id}
-            value={output.showClock ? output.clockPosition : "off"}
-            onChange={(e) =>    
-              e.target.value === "off"
+            value={output.showClock ? output.clockPosition : 'off'}
+            onChange={(e) =>
+              e.target.value === 'off'
                 ? updateOutputSettings({ showClock: false })
-                : updateOutputSettings({
-                    showClock: true,
-                    clockPosition: e.target
-                      .value as OutputSettings["clockPosition"],
-                  })
+                : updateOutputSettings({ showClock: true, clockPosition: e.target.value as OutputSettings['clockPosition'] })
             }
             className="input"
           >
-            <option value="off">Tắt</option>
-            <option value="top-left">Trên trái</option>
-            <option value="top-right">Trên phải</option>
-            <option value="bottom-left">Dưới trái</option>
-            <option value="bottom-right">Dưới phải</option>
+            <option value="off">{t('Tắt')}</option>
+            <option value="top-left">{t('Trên trái')}</option>
+            <option value="top-right">{t('Trên phải')}</option>
+            <option value="bottom-left">{t('Dưới trái')}</option>
+            <option value="bottom-right">{t('Dưới phải')}</option>
           </select>
         )}
       </Field>
-      <Field label="Theme mặc định cho bài hát">
+      <Field label={t('Logo (F6)')} hint={t('Ảnh trong thư viện Media, hiện toàn màn hình khi bấm F6 hoặc nút Logo.')}>
         {(id) => (
-          <ThemeSelect id={id} value={settings.songThemeId} onChange={(v) => updateSettings({ songThemeId: v })} />
-        )}
-      </Field>
-      <Field label="Theme mặc định cho Kinh Thánh">
-        {(id) => (
-          <ThemeSelect id={id} value={settings.bibleThemeId} onChange={(v) => updateSettings({ bibleThemeId: v })} />
-        )}
-      </Field>
-      <Field label="Chế độ đơn giản" hint="Dành cho một người vận hành: ẩn Reflow, Thêm, Kinh Thánh/Themes/OCR, Hẹn giờ và Props; ô slide lớn hơn.">
-        {(id) => (
-          <label className="flex items-center gap-2 text-[13px] text-fg-2">
-            <input id={id} type="checkbox" checked={settings.simpleMode} onChange={(e) => setSimpleMode(e.target.checked)} className="accent-select" />
-            Bật chế độ đơn giản
-          </label>
-        )}
-      </Field>
-      <Field label="Logo (F6)" hint="Ảnh trong thư viện Media, hiện toàn màn hình khi bấm F6 hoặc nút Logo.">
-        {(id) => (
-          <select
-            id={id}
-            value={settings.logoMediaId}
-            onChange={(e) => updateSettings({ logoMediaId: e.target.value })}
-            className="input"
-          >
-            <option value="">— Chưa chọn —</option>
+          <select id={id} value={settings.logoMediaId} onChange={(e) => updateSettings({ logoMediaId: e.target.value })} className="input">
+            <option value="">{t('— Chưa chọn —')}</option>
             {media
-              .filter((m) => m.type === "image")
+              .filter((m) => m.type === 'image')
               .map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name}
@@ -84,34 +48,9 @@ export function DisplaySettings() {
           </select>
         )}
       </Field>
-      <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">
-        <input
-          type="checkbox"
-          checked={settings.uiMotion}
-          onChange={(e) => updateSettings({ uiMotion: e.target.checked })}
-          className="mt-0.5 accent-select"
-        />
-        <span>
-          Hiệu ứng giao diện
-          <span className="block text-2xs text-muted">Tắt trên máy yếu: bỏ hiệu ứng nảy, làm mờ nền, chuyển động của giao diện điều khiển (không ảnh hưởng màn hình chiếu).</span>
-        </span>
-      </label>
-      <label className="col-span-2 flex items-start gap-2 text-[13px] text-fg">
-        <input
-          type="checkbox"
-          checked={settings.autoHotKeys}
-          onChange={(e) => updateSettings({ autoHotKeys: e.target.checked })}
-          className="mt-0.5 accent-select"
-        />
-        <span>
-          Tự gán phím tắt theo nhãn khi thêm bài vào buổi nhóm
-          <span className="block text-2xs text-muted">ĐK → C, Cầu nối → B, Kết → E, Intro → I, Tag → T. Câu (verse) không gán — dùng → hoặc gõ số + Enter.</span>
-        </span>
-      </label>
       <p className="col-span-2 text-xs text-muted">
-        Màn hình khán phòng mở trên màn hình phụ thứ nhất, màn hình sân khấu
-        trên màn hình phụ thứ hai (nếu có).
+        {t('Màn hình khán phòng mở trên màn hình phụ thứ nhất, màn hình sân khấu trên màn hình phụ thứ hai (nếu có).')}
       </p>
     </div>
-  );
+  )
 }

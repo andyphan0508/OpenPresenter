@@ -12,11 +12,11 @@ export interface ScreenProps {
 
 // Audience / stage / Blackmagic outputs with a status dot (Blackmagic only once the driver is there).
 export function ScreenToggles({ displays, onToggleDisplay, decklink }: ScreenProps) {
-  const openDialog = useStore((s) => s.openDialog)
+  const openSettings = useStore((s) => s.openSettings)
   // A failed start opens its settings to show why.
   const toggleDecklink = async () => {
     if (decklink.status.running) return decklink.stop()
-    if ((await decklink.start()).error) openDialog('blackmagic')
+    if ((await decklink.start()).error) openSettings('blackmagic')
   }
   const tip = (on: boolean, name: string) => (on ? `Tắt màn hình ${name}` : `Bật màn hình ${name}`)
   return (

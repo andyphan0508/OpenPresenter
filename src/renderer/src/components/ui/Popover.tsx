@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useOwnerDocument } from '../../hooks/useOwnerDocument'
 
 // Trigger + floating panel with arbitrary content; closes on outside click or Escape.
 export function Popover({ trigger, children, align = 'left' }: { trigger: (toggle: () => void, open: boolean) => ReactNode; children: ReactNode; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const doc = useOwnerDocument()
 
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    document.addEventListener('mousedown', onDown)
-    document.addEventListener('keydown', onKey)
+    doc.addEventListener('mousedown', onDown)
+    doc.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('mousedown', onDown)
-      document.removeEventListener('keydown', onKey)
+      doc.removeEventListener('mousedown', onDown)
+      doc.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, doc])
 
   return (
     <div ref={ref} className="relative">

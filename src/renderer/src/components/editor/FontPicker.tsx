@@ -2,6 +2,7 @@ import { CaretDown, Check } from '@phosphor-icons/react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { listDeviceFonts, type DeviceFontFamily } from '../../api/fonts'
 import { BASIC_FONTS, foldText, fontStack, isGenericFamily, primaryFamily, pushRecentFont } from '../../helpers/fonts'
+import { useOwnerWindow } from '../../hooks/useOwnerDocument'
 import { useStore } from '../../store'
 
 interface Option {
@@ -27,6 +28,7 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const listId = useId()
+  const win = useOwnerWindow()
 
   const current = primaryFamily(value)
 
@@ -58,8 +60,8 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
 
   const openPanel = () => {
     const r = btnRef.current!.getBoundingClientRect()
-    const below = window.innerHeight - r.bottom
-    setPos({ left: r.left, width: Math.max(r.width, 280), ...(below >= PANEL_H || below >= r.top ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 }) })
+    const below = win.innerHeight - r.bottom
+    setPos({ left: r.left, width: Math.max(r.width, 280), ...(below >= PANEL_H || below >= r.top ? { top: r.bottom + 4 } : { bottom: win.innerHeight - r.top + 4 }) })
     setActive(0)
     setOpen(true)
   }
@@ -77,9 +79,9 @@ export function FontPicker({ id, value, onChange }: { id?: string; value: string
     const onDown = (e: MouseEvent) => {
       if (!panelRef.current?.contains(e.target as Node) && !btnRef.current?.contains(e.target as Node)) setOpen(false)
     }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [open])
+    win.document.addEventListener('mousedown', onDown)
+    return () => win.document.removeEventListener('mousedown', onDown)
+  }, [open, win])
 
   useEffect(() => {
     panelRef.current?.querySelector(`[data-idx="${active}"]`)?.scrollIntoView({ block: 'nearest' })

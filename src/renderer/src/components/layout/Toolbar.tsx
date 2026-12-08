@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { focusSongSearch } from '../../helpers/newItems'
 import { useCurrentItem } from '../../hooks/useCurrentItem'
 import { useUiFeatures } from '../../hooks/useUiFeatures'
+import { t } from '../../i18n'
 import { useStore } from '../../store'
 import { ReflowDialog } from '../show/ReflowDialog'
 import { ThemeEditorDialog } from '../themes/ThemeEditorDialog'
@@ -19,7 +20,7 @@ export function Toolbar(props: ScreenProps) {
   const setMode = useStore((s) => s.setMode)
   const bin = useStore((s) => s.bottomBin)
   const toggleBin = useStore((s) => s.toggleBottomBin)
-  const openDialog = useStore((s) => s.openDialog)
+  const openSettings = useStore((s) => s.openSettings)
   const songThemeId = useStore((s) => s.settings.songThemeId)
   const library = useStore((s) => s.leftTab === 'library')
   const { pres, item } = useCurrentItem()
@@ -58,7 +59,7 @@ export function Toolbar(props: ScreenProps) {
 
       <div className="flex-1" />
       <NotificationsButton />
-      <ToolButton label="Cài đặt" icon={<GearSix size={20} />} onClick={() => openDialog('settings')} />
+      <ToolButton label={t('Cài đặt')} icon={<GearSix size={20} />} onClick={() => openSettings()} />
 
       {reflow && pres && item && <ReflowDialog presId={pres.id} item={item} onClose={() => setReflow(false)} />}
       {themeEditor && <ThemeEditorDialog themeId={item?.slides[0]?.themeId || songThemeId} onClose={() => setThemeEditor(false)} />}

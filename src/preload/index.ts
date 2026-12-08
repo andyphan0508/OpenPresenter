@@ -19,6 +19,7 @@ const api = {
   },
   // Native menu (main/menu.ts): item clicks in, checkbox state out.
   menu: {
+    raiseSettings: () => ipcRenderer.send('settings:raise'),
     onAction: (cb: (id: string) => void) => on('menu-action', cb),
     setState: (state: { simpleMode: boolean; dark: boolean; bin: string | null; language: 'vi' | 'en' }) => ipcRenderer.send('menu:state', state)
   },

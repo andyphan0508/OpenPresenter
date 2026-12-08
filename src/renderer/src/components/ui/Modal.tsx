@@ -1,5 +1,6 @@
 import { X } from '@phosphor-icons/react'
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useOwnerWindow } from '../../hooks/useOwnerDocument'
 import { IconButton } from './IconButton'
 
 interface ModalProps {
@@ -13,9 +14,10 @@ interface ModalProps {
 // Accessible dialog: focus moves in on open, Escape closes, backdrop click closes.
 export function Modal({ title, onClose, children, footer, width = 'w-[560px]' }: ModalProps) {
   const ref = useRef<HTMLDivElement>(null)
+  const win = useOwnerWindow()
 
   useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null
+    const previous = win.document.activeElement as HTMLElement | null
     ref.current?.querySelector<HTMLElement>('input, textarea, select, button:not([aria-label="Đóng"])')?.focus()
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -23,12 +25,12 @@ export function Modal({ title, onClose, children, footer, width = 'w-[560px]' }:
         onClose()
       }
     }
-    window.addEventListener('keydown', onKey, true)
+    win.addEventListener('keydown', onKey, true)
     return () => {
-      window.removeEventListener('keydown', onKey, true)
+      win.removeEventListener('keydown', onKey, true)
       previous?.focus()
     }
-  }, [onClose])
+  }, [onClose, win])
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6" onMouseDown={onClose}>
