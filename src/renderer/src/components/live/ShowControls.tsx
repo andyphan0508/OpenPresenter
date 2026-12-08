@@ -9,12 +9,13 @@ import { MessagesTab } from './MessagesTab'
 import { PropsTab } from './PropsTab'
 import { StageTab } from './StageTab'
 import { TimersTab } from './TimersTab'
+import { t, tk } from '../../i18n'
 
 const TABS: { id: RightTab; label: string; icon: ReactNode }[] = [
-  { id: 'audio', label: 'Âm thanh', icon: <MusicNotes size={18} /> },
-  { id: 'stage', label: 'Sân khấu', icon: <MonitorPlay size={18} /> },
-  { id: 'messages', label: 'Tin nhắn', icon: <ChatText size={18} /> },
-  { id: 'timers', label: 'Hẹn giờ', icon: <Timer size={18} /> },
+  { id: 'audio', label: tk('Âm thanh'), icon: <MusicNotes size={18} /> },
+  { id: 'stage', label: tk('Sân khấu'), icon: <MonitorPlay size={18} /> },
+  { id: 'messages', label: tk('Tin nhắn'), icon: <ChatText size={18} /> },
+  { id: 'timers', label: tk('Hẹn giờ'), icon: <Timer size={18} /> },
   { id: 'props', label: 'Props', icon: <Stack size={18} /> }
 ]
 
@@ -26,23 +27,23 @@ export function ShowControls({ stage, stageOpen }: { stage: StagePayload; stageO
   const tab = hasTab(stored) ? stored : 'audio'
   return (
     <>
-      <div role="tablist" aria-label="Điều khiển trình chiếu" className="flex border-y border-line bg-head px-1">
-        {TABS.filter((t) => hasTab(t.id)).map((t) => {
-          const active = t.id === tab
+      <div role="tablist" aria-label={t('Điều khiển trình chiếu')} className="flex border-y border-line bg-head px-1">
+        {TABS.filter((tb) => hasTab(tb.id)).map((tb) => {
+          const active = tb.id === tab
           return (
             <button
-              key={t.id}
+              key={tb.id}
               type="button"
               role="tab"
               aria-selected={active}
-              aria-label={t.label}
-              title={t.label}
-              onClick={() => setTab(t.id)}
+              aria-label={t(tb.label)}
+              title={t(tb.label)}
+              onClick={() => setTab(tb.id)}
               className={`flex h-9 flex-1 items-center justify-center border-b-2 cursor-pointer transition-colors duration-150 ${
                 active ? 'border-select text-fg' : 'border-transparent text-muted hover:text-fg'
               }`}
             >
-              {t.icon}
+              {tb.icon}
             </button>
           )
         })}

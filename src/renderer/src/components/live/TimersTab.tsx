@@ -5,11 +5,12 @@ import { useStore } from '../../store'
 import type { Timer } from '../../types'
 import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
+import { t, tk } from '../../i18n'
 
 const MODES: { id: Timer['mode']; label: string }[] = [
-  { id: 'countdown', label: 'Đếm ngược' },
-  { id: 'toTime', label: 'Đến giờ' },
-  { id: 'elapsed', label: 'Đếm lên' }
+  { id: 'countdown', label: tk('Đếm ngược') },
+  { id: 'toTime', label: tk('Đến giờ') },
+  { id: 'elapsed', label: tk('Đếm lên') }
 ]
 
 const toMinSec = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
@@ -26,48 +27,48 @@ export function TimersTab() {
 
   return (
     <div className="space-y-2 p-3">
-      {timers.map((t) => {
-        const sec = timerSeconds(t, now)
+      {timers.map((tm) => {
+        const sec = timerSeconds(tm, now)
         return (
-          <div key={t.id} className="space-y-2 rounded-md border border-line bg-surface p-2.5">
+          <div key={tm.id} className="space-y-2 rounded-md border border-line bg-surface p-2.5">
             <div className="flex items-center gap-1.5">
-              <input aria-label="Tên hẹn giờ" value={t.name} onChange={(e) => updateTimer(t.id, { name: e.target.value })} className="input h-7 py-0" />
-              <IconButton size="sm" tone="danger" label="Xóa hẹn giờ" icon={<Trash size={13} />} onClick={() => confirm(`Xóa hẹn giờ “${t.name}”?`) && deleteTimer(t.id)} />
+              <input aria-label={t('Tên hẹn giờ')} value={tm.name} onChange={(e) => updateTimer(tm.id, { name: e.target.value })} className="input h-7 py-0" />
+              <IconButton size="sm" tone="danger" label={t('Xóa hẹn giờ')} icon={<Trash size={13} />} onClick={() => confirm(t('Xóa hẹn giờ “{name}”?', { name: tm.name })) && deleteTimer(tm.id)} />
             </div>
             <div className="flex items-center gap-1.5">
-              <select aria-label="Kiểu" value={t.mode} onChange={(e) => updateTimer(t.id, { mode: e.target.value as Timer['mode'] })} className="input h-7 flex-1 py-0 text-xs">
+              <select aria-label={t('Kiểu')} value={tm.mode} onChange={(e) => updateTimer(tm.id, { mode: e.target.value as Timer['mode'] })} className="input h-7 flex-1 py-0 text-xs">
                 {MODES.map((m) => (
-                  <option key={m.id} value={m.id}>{m.label}</option>
+                  <option key={m.id} value={m.id}>{t(m.label)}</option>
                 ))}
               </select>
-              {t.mode === 'countdown' && (
+              {tm.mode === 'countdown' && (
                 <input
-                  aria-label="Thời lượng (phút:giây)"
-                  defaultValue={toMinSec(t.durationSec)}
-                  onBlur={(e) => updateTimer(t.id, { durationSec: fromMinSec(e.target.value) })}
+                  aria-label={t('Thời lượng (phút:giây)')}
+                  defaultValue={toMinSec(tm.durationSec)}
+                  onBlur={(e) => updateTimer(tm.id, { durationSec: fromMinSec(e.target.value) })}
                   className="input h-7 w-20 py-0 font-mono text-xs"
                 />
               )}
-              {t.mode === 'toTime' && (
-                <input type="time" aria-label="Đến lúc" value={t.targetTime} onChange={(e) => updateTimer(t.id, { targetTime: e.target.value })} className="input h-7 w-24 py-0 text-xs" />
+              {tm.mode === 'toTime' && (
+                <input type="time" aria-label={t('Đến lúc')} value={tm.targetTime} onChange={(e) => updateTimer(tm.id, { targetTime: e.target.value })} className="input h-7 w-24 py-0 text-xs" />
               )}
             </div>
             <div className="flex items-center justify-between">
-              <span className={`font-mono text-2xl font-semibold ${sec < 0 ? 'text-danger' : t.running ? 'text-fg' : 'text-fg-2'}`}>{formatSeconds(sec)}</span>
+              <span className={`font-mono text-2xl font-semibold ${sec < 0 ? 'text-danger' : tm.running ? 'text-fg' : 'text-fg-2'}`}>{formatSeconds(sec)}</span>
               <div className="flex gap-1">
-                {t.running ? (
-                  <IconButton label="Tạm dừng" icon={<Pause size={16} weight="fill" />} onClick={() => timerCommand(t.id, 'pause')} />
+                {tm.running ? (
+                  <IconButton label={t('Tạm dừng')} icon={<Pause size={16} weight="fill" />} onClick={() => timerCommand(tm.id, 'pause')} />
                 ) : (
-                  <IconButton label="Bắt đầu" icon={<Play size={16} weight="fill" />} onClick={() => timerCommand(t.id, 'start')} />
+                  <IconButton label={t('Bắt đầu')} icon={<Play size={16} weight="fill" />} onClick={() => timerCommand(tm.id, 'start')} />
                 )}
-                <IconButton label="Đặt lại" icon={<ArrowCounterClockwise size={16} />} onClick={() => timerCommand(t.id, 'reset')} />
+                <IconButton label={t('Đặt lại')} icon={<ArrowCounterClockwise size={16} />} onClick={() => timerCommand(tm.id, 'reset')} />
               </div>
             </div>
           </div>
         )
       })}
       <Button size="sm" variant="ghost" icon={<Plus size={13} />} onClick={addTimer}>
-        Thêm hẹn giờ
+        {t('Thêm hẹn giờ')}
       </Button>
     </div>
   )

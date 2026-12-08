@@ -11,6 +11,7 @@ import type { Slide } from '../../types'
 import { Button } from '../ui/Button'
 import { Kbd } from '../ui/Kbd'
 import { Modal } from '../ui/Modal'
+import { t } from '../../i18n'
 
 // Edit a whole service item as one text: blank line = new slide, [ĐK] = label, --- = translation.
 export function ReflowDialog({ presId, item, onClose }: { presId: string; item: ServiceItem; onClose: () => void }) {
@@ -31,25 +32,25 @@ export function ReflowDialog({ presId, item, onClose }: { presId: string; item: 
     commitStep()
     replaceItemSlides(presId, item.key, reflowSlides(item.slides, text, make))
     commitStep()
-    showToast(`Đã cập nhật “${item.group?.title ?? 'slide'}” — ${blocks.length} slide`, true)
+    showToast(t('Đã cập nhật “{title}” — {n} slide', { title: item.group?.title ?? 'slide', n: blocks.length }), true)
     onClose()
   }
 
   // Portal: the sticky item header (backdrop-blur) would otherwise trap this fixed-position modal.
   return createPortal(
     <Modal
-      title={`Sửa dạng văn bản — ${item.group?.title ?? 'Slide'}`}
+      title={t('Sửa dạng văn bản — {title}', { title: item.group?.title ?? 'Slide' })}
       onClose={onClose}
       width="w-[820px]"
       footer={
         <>
           <span className="mr-auto self-center text-xs text-muted">
             {blocks.length} slide · <Kbd>⌘</Kbd>
-            <Kbd>Enter</Kbd> để lưu
+            <Kbd>Enter</Kbd> {t('để lưu')}
           </span>
-          <Button onClick={onClose}>Hủy</Button>
+          <Button onClick={onClose}>{t('Hủy')}</Button>
           <Button variant="primary" disabled={!blocks.length} onClick={save}>
-            Lưu
+            {t('Lưu')}
           </Button>
         </>
       }
@@ -58,7 +59,7 @@ export function ReflowDialog({ presId, item, onClose }: { presId: string; item: 
         <div className="space-y-1.5">
           <textarea
             autoFocus
-            aria-label="Nội dung các slide"
+            aria-label={t('Nội dung các slide')}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -71,11 +72,10 @@ export function ReflowDialog({ presId, item, onClose }: { presId: string; item: 
             className="input h-[52vh] resize-none py-2 font-sans text-[13px] leading-relaxed"
           />
           <p className="text-2xs text-muted">
-            Dòng trống = sang slide mới · <code>[ĐK]</code> ở dòng đầu = nhãn slide · dòng <code>---</code> = phần dịch bên dưới. Slide
-            không đổi giữ nguyên ghi chú, nền và vị trí đang chiếu.
+            {t('Dòng trống = sang slide mới · [ĐK] ở dòng đầu = nhãn slide · dòng --- = phần dịch bên dưới. Slide không đổi giữ nguyên ghi chú, nền và vị trí đang chiếu.')}
           </p>
         </div>
-        <ol className="h-[52vh] space-y-1 overflow-y-auto rounded-md border border-line p-1.5" aria-label="Xem trước các slide">
+        <ol className="h-[52vh] space-y-1 overflow-y-auto rounded-md border border-line p-1.5" aria-label={t('Xem trước các slide')}>
           {blocks.map((b, i) => (
             <li key={i} className="overflow-hidden rounded bg-surface">
               <span

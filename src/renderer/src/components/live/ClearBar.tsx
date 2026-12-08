@@ -4,6 +4,7 @@ import { useLiveSlide } from '../../hooks/useSelectors'
 import { runLogo, runShowCommand } from '../../store/commands'
 import { useStore } from '../../store'
 import type { ClearTarget } from '../../types'
+import { t } from '../../i18n'
 
 interface ButtonProps {
   label: string
@@ -49,13 +50,13 @@ export function ClearBar() {
   const clear = (what: ClearTarget) => () => runShowCommand({ type: 'clear', what })
 
   return (
-    <div role="group" aria-label="Xóa lớp" className="flex w-9 flex-shrink-0 flex-col gap-1">
-      <LayerButton danger label="Xóa hết" keyHint="F1" icon={<XSquare size={16} weight="bold" />} lit onClick={clear('all')} />
-      <LayerButton label="Xóa chữ" keyHint="F2" icon={<TextT size={15} />} lit={slideOn} onClick={clear('text')} />
-      <LayerButton label="Xóa nền" keyHint="F3" icon={<Image size={15} />} lit={mediaOn} onClick={clear('media')} />
-      <LayerButton label="Xóa props" keyHint="F4" icon={<Stack size={15} />} lit={hasProps} onClick={clear('props')} />
-      <LayerButton label="Xóa tin nhắn" keyHint="F5" icon={<ChatText size={15} />} lit={hasMessage} onClick={clear('messages')} />
-      <LayerButton label="Dừng âm thanh (mờ dần)" icon={<MusicNotes size={15} />} lit={audioOn} onClick={clear('audio')} />
+    <div role="group" aria-label={t('Xóa lớp')} className="flex w-9 flex-shrink-0 flex-col gap-1">
+      <LayerButton danger label={t('Xóa hết')} keyHint="F1" icon={<XSquare size={16} weight="bold" />} lit onClick={clear('all')} />
+      <LayerButton label={t('Xóa chữ')} keyHint="F2" icon={<TextT size={15} />} lit={slideOn} onClick={clear('text')} />
+      <LayerButton label={t('Xóa nền')} keyHint="F3" icon={<Image size={15} />} lit={mediaOn} onClick={clear('media')} />
+      <LayerButton label={t('Xóa props')} keyHint="F4" icon={<Stack size={15} />} lit={hasProps} onClick={clear('props')} />
+      <LayerButton label={t('Xóa tin nhắn')} keyHint="F5" icon={<ChatText size={15} />} lit={hasMessage} onClick={clear('messages')} />
+      <LayerButton label={t('Dừng âm thanh (mờ dần)')} icon={<MusicNotes size={15} />} lit={audioOn} onClick={clear('audio')} />
       <LayerButton label="Logo" keyHint="F6" icon={<SealCheck size={15} />} lit={logoOn} onClick={runLogo} />
     </div>
   )

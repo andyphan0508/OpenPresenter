@@ -8,6 +8,7 @@ import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { AudioPlaylist } from '../../types'
 import { useContextMenu } from '../ui/ContextMenu'
+import { t } from '../../i18n'
 
 const accepts = (e: DragEvent) => hasDrag(e, 'audiotrack') || hasDrag(e, 'media') || hasFiles(e)
 
@@ -33,13 +34,13 @@ export function AudioTrackList({ playlist, playing }: { playlist: AudioPlaylist;
       st.setAudioPlaylistItems(playlist.id, moveItem(playlist.items, from, at))
     } else if (hasDrag(e, 'media')) {
       const id = readDrag(e, 'media')
-      if (!media.some((m) => m.id === id && m.type === 'audio')) return st.showToast('Chỉ thêm được âm thanh vào playlist')
+      if (!media.some((m) => m.id === id && m.type === 'audio')) return st.showToast(t('Chỉ thêm được âm thanh vào playlist'))
       commitStep()
       st.addToAudioPlaylist(playlist.id, [id], at)
     } else if (hasFiles(e)) {
       const files = Array.from(e.dataTransfer.files).map((f) => ({ name: f.name, path: pathForFile(f) }))
       const n = addAudioFiles(files, playlist.id, at)
-      st.showToast(n ? `Đã thêm ${n} bài vào “${playlist.name}”` : 'Chỉ thêm được file âm thanh', !!n)
+      st.showToast(n ? t('Đã thêm {n} bài vào “{name}”', { n, name: playlist.name }) : t('Chỉ thêm được file âm thanh'), !!n)
     }
   }
   const hover = (e: DragEvent, at: number) => {
@@ -52,12 +53,12 @@ export function AudioTrackList({ playlist, playing }: { playlist: AudioPlaylist;
   return (
     <ul
       className="min-h-0 flex-1 overflow-y-auto py-0.5"
-      aria-label={`Bài trong ${playlist.name}`}
+      aria-label={t('Bài trong {name}', { name: playlist.name })}
       onDragOver={(e) => hover(e, end)}
       onDragLeave={() => setOverAt(null)}
       onDrop={(e) => drop(e, end)}
     >
-      {!end && <li className="px-4 py-6 text-center text-2xs text-muted">Playlist trống. Kéo bài âm thanh từ Thư viện media vào đây, hoặc bấm “Thêm bài…”.</li>}
+      {!end && <li className="px-4 py-6 text-center text-2xs text-muted">{t('Playlist trống. Kéo bài âm thanh từ Thư viện media vào đây, hoặc bấm “Thêm bài…”.')}</li>}
       {playlist.items.map((id, i) => {
         const m = media.find((x) => x.id === id && x.type === 'audio')
         const now = i === current && liveId === id
@@ -68,7 +69,7 @@ export function AudioTrackList({ playlist, playing }: { playlist: AudioPlaylist;
             tabIndex={0}
             draggable
             aria-current={now}
-            title={m ? m.name : 'Bài đã bị xóa khỏi thư viện'}
+            title={m ? m.name : t('Bài đã bị xóa khỏi thư viện')}
             onDragStart={(e) => setDrag(e, 'audiotrack', String(i))}
             onDragOver={(e) => hover(e, dropSide(e, 'y') === 'before' ? i : i + 1)}
             onDrop={(e) => drop(e, dropSide(e, 'y') === 'before' ? i : i + 1)}
@@ -76,10 +77,10 @@ export function AudioTrackList({ playlist, playing }: { playlist: AudioPlaylist;
             onKeyDown={(e) => e.key === 'Enter' && play()}
             onContextMenu={(e) =>
               openMenu(e, [
-                { label: 'Phát từ bài này', icon: <MusicNotes size={14} />, disabled: !m, onSelect: play },
+                { label: t('Phát từ bài này'), icon: <MusicNotes size={14} />, disabled: !m, onSelect: play },
                 'separator',
                 {
-                  label: 'Bỏ khỏi playlist',
+                  label: t('Bỏ khỏi playlist'),
                   danger: true,
                   onSelect: () => {
                     commitStep()
@@ -95,7 +96,7 @@ export function AudioTrackList({ playlist, playing }: { playlist: AudioPlaylist;
             <span className="flex w-4 flex-shrink-0 justify-end font-mono text-2xs tabular-nums">
               {now ? <SpeakerHigh size={12} weight="fill" className={playing ? 'animate-pulse' : ''} /> : i + 1}
             </span>
-            <span className="min-w-0 flex-1 truncate">{m?.name ?? 'Không tìm thấy'}</span>
+            <span className="min-w-0 flex-1 truncate">{m?.name ?? t('Không tìm thấy')}</span>
           </li>
         )
       })}

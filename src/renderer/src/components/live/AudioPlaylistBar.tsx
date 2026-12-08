@@ -8,6 +8,7 @@ import type { AudioPlaylist } from '../../types'
 import { InlineInput } from '../media/InlineInput'
 import { useContextMenu } from '../ui/ContextMenu'
 import { IconButton } from '../ui/IconButton'
+import { t } from '../../i18n'
 
 interface Props {
   playlists: AudioPlaylist[]
@@ -28,9 +29,9 @@ export function AudioPlaylistBar({ playlists, selected, onSelect }: Props) {
   const menu = (e: React.MouseEvent) =>
     selected &&
     openMenu(e, [
-      { label: 'Đổi tên…', onSelect: () => setRenaming(true) },
+      { label: t('Đổi tên…'), onSelect: () => setRenaming(true) },
       {
-        label: 'Xóa playlist',
+        label: t('Xóa playlist'),
         danger: true,
         onSelect: () => {
           commitStep()
@@ -48,7 +49,7 @@ export function AudioPlaylistBar({ playlists, selected, onSelect }: Props) {
       {renaming && selected ? (
         <InlineInput
           initial={selected.name}
-          label="Tên playlist"
+          label={t('Tên playlist')}
           className="min-w-0 flex-1"
           onDone={(name) => {
             setRenaming(false)
@@ -66,7 +67,7 @@ export function AudioPlaylistBar({ playlists, selected, onSelect }: Props) {
           onKeyDown={(e) => e.stopPropagation()}
           className="input h-6 min-w-0 flex-1 py-0 text-xs"
         >
-          {!playlists.length && <option value="">Chưa có playlist</option>}
+          {!playlists.length && <option value="">{t('Chưa có playlist')}</option>}
           {playlists.map((p) => (
             <option key={p.id} value={p.id}>
               {p.name} ({p.items.length})
@@ -74,9 +75,9 @@ export function AudioPlaylistBar({ playlists, selected, onSelect }: Props) {
           ))}
         </select>
       )}
-      <IconButton size="sm" label="Playlist mới" icon={<Plus size={14} />} onClick={create} />
-      <IconButton size="sm" label="Thêm bài…" icon={<MusicNotesPlus size={14} />} onClick={add} />
-      <IconButton size="sm" label="Tùy chọn playlist" icon={<DotsThree size={14} weight="bold" />} disabled={!selected} onClick={menu} />
+      <IconButton size="sm" label={t('Playlist mới')} icon={<Plus size={14} />} onClick={create} />
+      <IconButton size="sm" label={t('Thêm bài…')} icon={<MusicNotesPlus size={14} />} onClick={add} />
+      <IconButton size="sm" label={t('Tùy chọn playlist')} icon={<DotsThree size={14} weight="bold" />} disabled={!selected} onClick={menu} />
       {menuElement}
     </div>
   )

@@ -7,6 +7,7 @@ import type { Slide } from '../../types'
 import { Button } from '../ui/Button'
 import { Kbd } from '../ui/Kbd'
 import { Modal } from '../ui/Modal'
+import { t } from '../../i18n'
 
 // "Sửa nhanh": text, translation and label of one slide without leaving Show mode.
 export function QuickEditDialog({ presId, slide, focus, onClose }: { presId: string; slide: Slide; focus?: 'label'; onClose: () => void }) {
@@ -23,7 +24,7 @@ export function QuickEditDialog({ presId, slide, focus, onClose }: { presId: str
       translation: translation || undefined,
       textBlocks: x.textBlocks.map((b, i) => (i === 0 ? { ...b, content: text } : b))
     }))
-    s.showToast('Đã lưu slide', true)
+    s.showToast(t('Đã lưu slide'), true)
     onClose()
   }
   const onKeyDown = (e: React.KeyboardEvent) => {
@@ -35,34 +36,34 @@ export function QuickEditDialog({ presId, slide, focus, onClose }: { presId: str
 
   return createPortal(
     <Modal
-      title="Sửa nhanh slide"
+      title={t('Sửa nhanh slide')}
       onClose={onClose}
       width="w-[520px]"
       footer={
         <>
           <span className="mr-auto self-center text-xs text-muted">
             <Kbd>⌘</Kbd>
-            <Kbd>Enter</Kbd> để lưu
+            <Kbd>Enter</Kbd> {t('để lưu')}
           </span>
-          <Button onClick={onClose}>Hủy</Button>
+          <Button onClick={onClose}>{t('Hủy')}</Button>
           <Button variant="primary" onClick={save}>
-            Lưu
+            {t('Lưu')}
           </Button>
         </>
       }
     >
       <div className="space-y-3" onKeyDown={onKeyDown}>
-        {live && <p className="rounded bg-live/15 px-2 py-1 text-xs text-fg">Đang chiếu — thay đổi hiện ngay khi lưu</p>}
+        {live && <p className="rounded bg-live/15 px-2 py-1 text-xs text-fg">{t('Đang chiếu — thay đổi hiện ngay khi lưu')}</p>}
         <label className="block space-y-1 text-xs text-muted">
-          Nhãn
-          <input autoFocus={focus === 'label'} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Câu 1, ĐK…" className="input h-8 text-[13px] text-fg" />
+          {t('Nhãn')}
+          <input autoFocus={focus === 'label'} value={label} onChange={(e) => setLabel(e.target.value)} placeholder={t('Câu 1, ĐK…')} className="input h-8 text-[13px] text-fg" />
         </label>
         <label className="block space-y-1 text-xs text-muted">
-          Nội dung
+          {t('Nội dung')}
           <textarea autoFocus={focus !== 'label'} value={text} onChange={(e) => setText(e.target.value)} rows={6} className="input resize-none py-2 text-[13px] leading-relaxed text-fg" />
         </label>
         <label className="block space-y-1 text-xs text-muted">
-          Phần dịch
+          {t('Phần dịch')}
           <textarea value={translation} onChange={(e) => setTranslation(e.target.value)} rows={3} className="input resize-none py-2 text-[13px] leading-relaxed text-fg" />
         </label>
       </div>

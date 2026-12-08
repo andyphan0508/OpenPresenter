@@ -16,6 +16,7 @@ import { QuickEditDialog } from './QuickEditDialog'
 import { applyAudioCue, applyMediaBackground } from './slideActions'
 import { slideMenuItems } from './SlideContextMenu'
 import { SlideTile } from './SlideTile'
+import { t } from '../../i18n'
 
 // Where a drag currently hovers: a tile (slide → before/after bar, media → highlight) or the end zone.
 type Over = { id: string; side?: 'before' | 'after' } | null
@@ -48,8 +49,8 @@ export function SlideGrid() {
 
   if (!pres) {
     return (
-      <div className="h-full" onDragOver={(e) => acceptsNew(e) && e.preventDefault()} onDrop={(e) => acceptsNew(e) && (e.preventDefault(), useStore.getState().showToast('Mở hoặc tạo một buổi nhóm trước'))}>
-        <EmptyState icon={<Plus size={36} />} title="Chưa mở buổi nhóm nào" hint="Tạo hoặc chọn một buổi nhóm ở cột trái." />
+      <div className="h-full" onDragOver={(e) => acceptsNew(e) && e.preventDefault()} onDrop={(e) => acceptsNew(e) && (e.preventDefault(), useStore.getState().showToast(t('Mở hoặc tạo một buổi nhóm trước')))}>
+        <EmptyState icon={<Plus size={36} />} title={t('Chưa mở buổi nhóm nào')} hint={t('Tạo hoặc chọn một buổi nhóm ở cột trái.')} />
       </div>
     )
   }
@@ -70,7 +71,7 @@ export function SlideGrid() {
       if (!item) return
       commitStep()
       st.insertMediaSlide(presId, item, null)
-      st.showToast(`Đã tạo slide từ “${item.name}”`, true)
+      st.showToast(t('Đã tạo slide từ “{name}”', { name: item.name }), true)
     } else if (hasFiles(e)) {
       const files = Array.from(e.dataTransfer.files)
       const ok = files.flatMap((f) => {
@@ -78,11 +79,11 @@ export function SlideGrid() {
         const type = path ? mediaTypeOf(path) : null
         return type ? [{ name: f.name.replace(/\.[^.]+$/, ''), path, type }] : []
       })
-      if (!ok.length) return st.showToast(`Bỏ qua ${files.length} file không hỗ trợ`)
+      if (!ok.length) return st.showToast(t('Bỏ qua {n} file không hỗ trợ', { n: files.length }))
       commitStep()
       st.addMedia(ok)
       useStore.getState().media.slice(-ok.length).forEach((m) => st.insertMediaSlide(presId, m, null))
-      st.showToast(files.length > ok.length ? `Đã tạo ${ok.length} slide — bỏ qua ${files.length - ok.length} file không hỗ trợ` : `Đã tạo ${ok.length} slide từ file`, true)
+      st.showToast(files.length > ok.length ? t('Đã tạo {n} slide — bỏ qua {m} file không hỗ trợ', { n: ok.length, m: files.length - ok.length }) : t('Đã tạo {n} slide từ file', { n: ok.length }), true)
     }
   }
 
@@ -109,8 +110,8 @@ export function SlideGrid() {
       {items.length === 0 && (
         <EmptyState
           icon={<Plus size={36} />}
-          title="Chương trình đang trống"
-          hint="Chọn bài hát trong Thư viện để thêm, mở “Kinh Thánh” trên thanh công cụ để thêm câu Kinh Thánh, hoặc bấm + ở dưới để thêm stack trống."
+          title={t('Chương trình đang trống')}
+          hint={t('Chọn bài hát trong Thư viện để thêm, mở “Kinh Thánh” trên thanh công cụ để thêm câu Kinh Thánh, hoặc bấm + ở dưới để thêm stack trống.')}
         />
       )}
       {items.map((item, i) => (
@@ -155,7 +156,7 @@ export function SlideGrid() {
                         const ids2 = st.pasteSlides(presId, copies, slide.id) // joins the target's item
                         if (side === 'before') st.moveSlides(presId, ids2, slide.id, 'before')
                       } else st.moveSlides(presId, ids, slide.id, side)
-                      st.showToast(e.altKey ? `Đã sao chép ${ids.length} slide` : `Đã chuyển ${ids.length} slide`, true)
+                      st.showToast(e.altKey ? t('Đã sao chép {n} slide', { n: ids.length }) : t('Đã chuyển {n} slide', { n: ids.length }), true)
                     } else {
                       const item = st.media.find((m) => m.id === readDrag(e, 'media'))
                       if (!item) return
@@ -196,18 +197,18 @@ export function SlideGrid() {
                     }}
                     actions={
                       <>
-                        <IconButton size="sm" label="Nhân bản slide" icon={<Copy size={12} />} className="text-white hover:bg-white/20" onClick={() => duplicateSlide(pres.id, slide.id)} />
+                        <IconButton size="sm" label={t('Nhân bản slide')} icon={<Copy size={12} />} className="text-white hover:bg-white/20" onClick={() => duplicateSlide(pres.id, slide.id)} />
                         {slide.id !== liveSlideId && (
                           <IconButton
                             size="sm"
                             tone="danger"
-                            label="Xóa slide"
+                            label={t('Xóa slide')}
                             icon={<Trash size={12} />}
                             className="text-white"
                             onClick={() => {
                               commitStep()
                               deleteSlide(pres.id, slide.id)
-                              useStore.getState().showToast('Đã xóa slide', true)
+                              useStore.getState().showToast(t('Đã xóa slide'), true)
                             }}
                           />
                         )}
@@ -224,7 +225,7 @@ export function SlideGrid() {
       <div
         className={`mt-4 flex h-14 w-full items-center justify-center rounded-md border border-dashed text-xs ${endOver ? 'border-select bg-select/10 text-fg' : 'border-line-strong text-muted'}`}
       >
-        Thả media vào đây để tạo slide mới
+        {t('Thả media vào đây để tạo slide mới')}
       </div>
       {menuElement}
       {quickSlide && <QuickEditDialog presId={presId} slide={quickSlide} focus={quick?.focus} onClose={() => setQuick(null)} />}

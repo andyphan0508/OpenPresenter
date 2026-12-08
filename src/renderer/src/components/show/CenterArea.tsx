@@ -5,6 +5,7 @@ import { SongEditor } from '../library/SongEditor'
 import { SongView } from '../library/SongView'
 import { GridBar } from './GridBar'
 import { SlideGrid } from './SlideGrid'
+import { t } from '../../i18n'
 
 // Center pane: what it shows depends on the mode (Show/Edit) and whether the library is the selected entry.
 // A thin header names what is open; the grid has a bottom bar (add stack, tile size).
@@ -13,7 +14,7 @@ export function CenterArea() {
   const library = useStore((s) => s.leftTab === 'library')
   const pres = useCurrentPresentation()
   const song = useSelectedSong()
-  const title = library ? (song?.title ?? 'Thư viện bài hát') : (pres?.name ?? 'Chưa mở chương trình')
+  const title = library ? (song?.title ?? t('Thư viện bài hát')) : (pres?.name ?? t('Chưa mở chương trình'))
 
   return (
     <div className="flex h-full flex-col bg-app">

@@ -5,6 +5,7 @@ import { cueTitle } from '../../helpers/cues'
 import { useStore } from '../../store'
 import type { Slide, Theme } from '../../types'
 import { SlideView } from '../slides/SlideView'
+import { t } from '../../i18n'
 
 interface SlideTileProps {
   slide: Slide
@@ -41,7 +42,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
         type="button"
         onClick={onClick}
         onDoubleClick={onDoubleClick}
-        aria-label={`Slide ${index + 1}${slide.label ? `, ${slide.label}` : ''}${slide.hotKey ? `, phím ${slide.hotKey.toUpperCase()}` : ''}${live ? ', đang chiếu' : ''}${slide.disabled ? ', đã tắt' : ''}${cues.length ? `, ${cues.length} cue` : ''}`}
+        aria-label={`Slide ${index + 1}${slide.label ? `, ${slide.label}` : ''}${slide.hotKey ? `, ${t('phím {k}', { k: slide.hotKey.toUpperCase() })}` : ''}${live ? `, ${t('đang chiếu')}` : ''}${slide.disabled ? `, ${t('đã tắt')}` : ''}${cues.length ? `, ${t('{n} cue', { n: cues.length })}` : ''}`}
         aria-current={live ? 'true' : undefined}
         aria-pressed={checked}
         className={`block w-full text-left ${slide.disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
@@ -61,14 +62,14 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
             <Check size={12} weight="bold" />
           </span>
         )}
-        {slide.disabled && <span className={chip}>Tắt</span>}
+        {slide.disabled && <span className={chip}>{t('Tắt')}</span>}
         {slide.hotKey && (
-          <kbd title={`Phím tắt ${slide.hotKey.toUpperCase()}`} className={`${chip} pointer-events-auto font-mono uppercase`}>
+          <kbd title={t('Phím tắt {k}', { k: slide.hotKey.toUpperCase() })} className={`${chip} pointer-events-auto font-mono uppercase`}>
             {slide.hotKey}
           </kbd>
         )}
         {(bgType === 'image' || bgType === 'video') && (
-          <span title={bgType === 'video' ? 'Nền video' : 'Nền ảnh'} className={`${chip} pointer-events-auto`}>
+          <span title={bgType === 'video' ? t('Nền video') : t('Nền ảnh')} className={`${chip} pointer-events-auto`}>
             {bgType === 'video' ? <VideoCamera size={11} /> : <Image size={11} />}
           </span>
         )}
@@ -81,7 +82,7 @@ export function SlideTile({ slide, themes, index, live, selected, checked, onCli
           )
         })}
         {slide.duration > 0 && (
-          <span title={`Tự chuyển sau ${slide.duration} giây`} className={`${chip} pointer-events-auto`}>
+          <span title={t('Tự chuyển sau {n} giây', { n: slide.duration })} className={`${chip} pointer-events-auto`}>
             ⏱{slide.duration}s
           </span>
         )}

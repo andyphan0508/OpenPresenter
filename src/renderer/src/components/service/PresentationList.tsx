@@ -7,6 +7,7 @@ import { useContextMenu } from '../ui/ContextMenu'
 import { IconButton } from '../ui/IconButton'
 import { OutlineSection } from '../layout/OutlineSection'
 import { ProgramSyncDialog } from './ProgramSyncDialog'
+import { t } from '../../i18n'
 
 function NameInput({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
   const [value, setValue] = useState(initial)
@@ -14,7 +15,7 @@ function NameInput({ initial, onDone }: { initial: string; onDone: (name: string
     <input
       autoFocus
       value={value}
-      aria-label="Tên chương trình"
+      aria-label={t('Tên chương trình')}
       onChange={(e) => setValue(e.target.value)}
       onBlur={() => onDone(value.trim() || null)}
       onKeyDown={(e) => {
@@ -45,27 +46,27 @@ export function PresentationList() {
   const sorted = [...presentations].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
 
   const menuFor = (p: (typeof presentations)[number]) => [
-    { label: 'Mở', onSelect: () => setCurrentPresentation(p.id) },
-    { label: 'Đổi tên…', icon: <PencilSimple size={14} />, onSelect: () => setRenamingId(p.id) },
+    { label: t('Mở'), onSelect: () => setCurrentPresentation(p.id) },
+    { label: t('Đổi tên…'), icon: <PencilSimple size={14} />, onSelect: () => setRenamingId(p.id) },
     {
-      label: 'Nhân bản',
+      label: t('Nhân bản'),
       icon: <Copy size={14} />,
       onSelect: () => {
         commitStep()
         duplicatePresentation(p.id)
-        useStore.getState().showToast(`Đã nhân bản “${p.name}”`, true)
+        useStore.getState().showToast(t('Đã nhân bản “{name}”', { name: p.name }), true)
       }
     },
     'separator' as const,
     {
-      label: p.id === liveId ? 'Đang chiếu — không xóa được' : 'Xóa',
+      label: p.id === liveId ? t('Đang chiếu — không xóa được') : t('Xóa'),
       icon: <Trash size={14} />,
       danger: true,
       disabled: p.id === liveId,
       onSelect: () => {
         commitStep()
         deletePresentation(p.id)
-        useStore.getState().showToast(`Đã xóa buổi nhóm “${p.name}”`, true)
+        useStore.getState().showToast(t('Đã xóa buổi nhóm “{name}”', { name: p.name }), true)
       }
     }
   ]
@@ -74,12 +75,12 @@ export function PresentationList() {
 
   return (
     <OutlineSection
-      title="Chương trình"
+      title={t('Chương trình')}
       actions={
         <>
-          <IconButton size="sm" label="Tải chương trình tuần từ dashboard" icon={<CloudArrowDown size={14} />} onClick={() => setSyncing(true)} />
-          <IconButton size="sm" label="Nhập PowerPoint (.pptx)" icon={<FilePpt size={14} />} onClick={() => openDialog('pptx')} />
-          <IconButton size="sm" label="Tạo chương trình mới" icon={<Plus size={14} />} onClick={() => setCreating(true)} />
+          <IconButton size="sm" label={t('Tải chương trình tuần từ dashboard')} icon={<CloudArrowDown size={14} />} onClick={() => setSyncing(true)} />
+          <IconButton size="sm" label={t('Nhập PowerPoint (.pptx)')} icon={<FilePpt size={14} />} onClick={() => openDialog('pptx')} />
+          <IconButton size="sm" label={t('Tạo chương trình mới')} icon={<Plus size={14} />} onClick={() => setCreating(true)} />
         </>
       }
     >
@@ -103,7 +104,7 @@ export function PresentationList() {
               onClick={() => setCreating(true)}
               className="m-1.5 w-[calc(100%-12px)] rounded-md border border-dashed border-line-strong px-3 py-3 text-xs text-muted cursor-pointer hover:border-select hover:text-fg"
             >
-              + Tạo chương trình đầu tiên
+              {t('+ Tạo chương trình đầu tiên')}
             </button>
           </li>
         )}
@@ -137,33 +138,33 @@ export function PresentationList() {
                     <span className="block truncate">{p.name}</span>
                     {/* Creation date — skipped when the name already carries it ("Chúa Nhật 15/11/2026"). */}
                     {!p.name.includes(new Date(p.createdAt).toLocaleDateString('vi-VN')) && (
-                      <span className="block text-2xs text-muted">Tạo {new Date(p.createdAt).toLocaleDateString('vi-VN')}</span>
+                      <span className="block text-2xs text-muted">{t('Tạo {date}', { date: new Date(p.createdAt).toLocaleDateString('vi-VN') })}</span>
                     )}
                   </span>
                 </button>
                 <span className="text-2xs text-muted group-hover:hidden">{p.slides.length}</span>
                 <span className="hidden gap-0.5 group-hover:flex">
-                  <IconButton size="sm" label="Đổi tên" icon={<PencilSimple size={12} />} onClick={() => setRenamingId(p.id)} />
+                  <IconButton size="sm" label={t('Đổi tên')} icon={<PencilSimple size={12} />} onClick={() => setRenamingId(p.id)} />
                   <IconButton
                     size="sm"
-                    label="Nhân bản buổi nhóm"
+                    label={t('Nhân bản buổi nhóm')}
                     icon={<Copy size={12} />}
                     onClick={() => {
                       commitStep()
                       duplicatePresentation(p.id)
-                      useStore.getState().showToast(`Đã nhân bản “${p.name}”`, true)
+                      useStore.getState().showToast(t('Đã nhân bản “{name}”', { name: p.name }), true)
                     }}
                   />
                   {p.id !== liveId && (
                     <IconButton
                       size="sm"
                       tone="danger"
-                      label="Xóa chương trình"
+                      label={t('Xóa chương trình')}
                       icon={<Trash size={12} />}
                       onClick={() => {
                         commitStep()
                         deletePresentation(p.id)
-                        useStore.getState().showToast(`Đã xóa buổi nhóm “${p.name}”`, true)
+                        useStore.getState().showToast(t('Đã xóa buổi nhóm “{name}”', { name: p.name }), true)
                       }}
                     />
                   )}

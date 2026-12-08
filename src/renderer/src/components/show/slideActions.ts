@@ -4,6 +4,7 @@ import { withCue } from '../../helpers/cues'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { MediaItem, SlideBackground } from '../../types'
+import { t } from '../../i18n'
 
 // Background change from the menu / a media drop. The live slide is never touched — the audience screen
 // must not change from here: a media cue is added instead (applies the next time it goes live).
@@ -14,7 +15,7 @@ export function applyBackground(presId: string, ids: string[], bg: SlideBackgrou
   commitStep()
   if (rest.length) updateSlides(presId, rest, withBackground(bg, themes))
   if (skipLive && media) updateSlides(presId, [liveSlideId!], withCue({ type: 'media', mediaId: media.id }))
-  showToast(skipLive ? 'Slide đang chiếu — nền sẽ đổi ở lần chiếu sau' : `Đã đổi nền cho ${ids.length} slide`, true)
+  showToast(skipLive ? t('Slide đang chiếu — nền sẽ đổi ở lần chiếu sau') : t('Đã đổi nền cho {n} slide', { n: ids.length }), true)
 }
 
 export const applyMediaBackground = (presId: string, ids: string[], item: MediaItem) => applyBackground(presId, ids, mediaBackground(item), item)
@@ -24,5 +25,5 @@ export function applyAudioCue(presId: string, ids: string[], item: MediaItem): v
   const { updateSlides, showToast } = useStore.getState()
   commitStep()
   updateSlides(presId, ids, withCue({ type: 'audio', mediaId: item.id }))
-  showToast('Đã thêm cue âm thanh', true)
+  showToast(t('Đã thêm cue âm thanh'), true)
 }

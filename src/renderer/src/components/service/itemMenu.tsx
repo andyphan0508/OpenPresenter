@@ -4,6 +4,7 @@ import { itemOfSlide, serviceItems, type ServiceItem } from '../../helpers/servi
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import type { MenuItems } from '../ui/ContextMenu'
+import { t } from '../../i18n'
 
 interface Ctx {
   isLive: boolean
@@ -28,50 +29,50 @@ export function itemMenu(presId: string, item: ServiceItem, { isLive, title, go,
     const after = useStore.getState().presentations.find((p) => p.id === presId)?.slides ?? []
     const key = itemOfSlide(after, copied[0])?.key
     if (key) useStore.getState().moveItemTo(presId, key, next)
-    s.showToast(`Đã nhân bản “${title}”`, true)
+    s.showToast(t('Đã nhân bản “{name}”', { name: title }), true)
   }
 
   return [
-    { label: 'Đi tới', onSelect: go },
-    group && { label: 'Đổi tên mục…', icon: <PencilSimple size={14} />, onSelect: rename },
-    { label: 'Nhân bản mục', icon: <Copy size={14} />, onSelect: duplicate },
-    { label: 'Gán phím theo nhãn', icon: <Hash size={14} />, onSelect: () => {
+    { label: t('Đi tới'), onSelect: go },
+    group && { label: t('Đổi tên mục…'), icon: <PencilSimple size={14} />, onSelect: rename },
+    { label: t('Nhân bản mục'), icon: <Copy size={14} />, onSelect: duplicate },
+    { label: t('Gán phím theo nhãn'), icon: <Hash size={14} />, onSelect: () => {
       commitStep()
       const n = s.labelItemHotKeys(presId, item.key)
-      s.showToast(n ? `Đã gán ${n} phím tắt` : 'Không có nhãn nào để gán phím')
+      s.showToast(n ? t('Đã gán {n} phím tắt', { n }) : t('Không có nhãn nào để gán phím'))
     } },
     group && {
       label: 'Theme',
-      submenu: s.themes.map((t) => ({
-        label: t.name,
-        checked: item.slides.every((x) => x.themeId === t.id),
+      submenu: s.themes.map((th) => ({
+        label: th.name,
+        checked: item.slides.every((x) => x.themeId === th.id),
         onSelect: () => {
           commitStep()
-          s.setGroupTheme(presId, group.id, t.id)
+          s.setGroupTheme(presId, group.id, th.id)
         }
       }))
     },
     {
-      label: 'Màu',
+      label: t('Màu'),
       submenu: [
-        { label: 'Mặc định', checked: sameColor(undefined), onSelect: () => paint(undefined) },
-        ...COLOR_TAGS.map((t) => ({ label: t.name, color: t.color, checked: sameColor(t.color), onSelect: () => paint(t.color) }))
+        { label: t('Mặc định'), checked: sameColor(undefined), onSelect: () => paint(undefined) },
+        ...COLOR_TAGS.map((c) => ({ label: c.name, color: c.color, checked: sameColor(c.color), onSelect: () => paint(c.color) }))
       ]
     },
-    { label: allOff ? 'Bật cả mục' : 'Tắt cả mục', icon: allOff ? <Eye size={14} /> : <EyeSlash size={14} />, disabled: isLive && !allOff, onSelect: () => {
+    { label: allOff ? t('Bật cả mục') : t('Tắt cả mục'), icon: allOff ? <Eye size={14} /> : <EyeSlash size={14} />, disabled: isLive && !allOff, onSelect: () => {
       commitStep()
       s.updateSlides(presId, ids, (x) => ({ ...x, disabled: !allOff || undefined }))
     } },
     'separator',
     {
-      label: isLive ? 'Đang chiếu — F1 trước' : 'Bỏ khỏi chương trình',
+      label: isLive ? t('Đang chiếu — F1 trước') : t('Bỏ khỏi chương trình'),
       icon: <Trash size={14} />,
       danger: true,
       disabled: isLive,
       onSelect: () => {
         commitStep()
         s.deleteGroup(presId, item.key)
-        s.showToast(`Đã bỏ “${title}” khỏi chương trình`, true)
+        s.showToast(t('Đã bỏ “{title}” khỏi chương trình', { title }), true)
       }
     }
   ]

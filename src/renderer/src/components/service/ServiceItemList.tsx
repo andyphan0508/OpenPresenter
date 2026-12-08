@@ -13,6 +13,7 @@ import { useContextMenu } from '../ui/ContextMenu'
 import { EmptyState } from '../ui/EmptyState'
 import { IconButton } from '../ui/IconButton'
 import { itemMenu } from './itemMenu'
+import { t } from '../../i18n'
 
 const KIND = {
   song: { icon: <MusicNotes size={14} />, color: '#ea580c' },
@@ -31,14 +32,14 @@ export function ServiceItemList() {
   const [renamingKey, setRenamingKey] = useState<string | null>(null)
   const { openMenu, menuElement } = useContextMenu()
 
-  if (!pres) return <EmptyState icon={<ListIcon />} title="Chọn hoặc tạo một buổi nhóm" />
+  if (!pres) return <EmptyState icon={<ListIcon />} title={t('Chọn hoặc tạo một buổi nhóm')} />
   const items = serviceItems(pres.slides)
   if (items.length === 0) {
     return (
       <EmptyState
         icon={<ListIcon />}
-        title="Chương trình trống"
-        hint="Thêm bài hát từ tab Thư viện, hoặc mở ngăn Kinh Thánh ở góc dưới bên trái."
+        title={t('Chương trình trống')}
+        hint={t('Thêm bài hát từ tab Thư viện, hoặc mở ngăn Kinh Thánh ở góc dưới bên trái.')}
       />
     )
   }
@@ -78,7 +79,7 @@ export function ServiceItemList() {
         commitStep()
         const id = s.insertMediaSlide(pres.id, m, null) // standalone item at the end, then moved into place
         useStore.getState().moveItemTo(pres.id, keyOf(id) ?? id, beforeKey)
-        s.showToast(`Đã thêm slide “${m.name}”`, true)
+        s.showToast(t('Đã thêm slide “{name}”', { name: m.name }), true)
       }
     } else {
       const ids = readDrag(e, 'slides')
@@ -124,7 +125,7 @@ export function ServiceItemList() {
                 <div className="min-w-0 flex-1">
                   <InlineInput
                     initial={title}
-                    label="Tên mục"
+                    label={t('Tên mục')}
                     onDone={(name) => {
                       setRenamingKey(null)
                       if (name && item.group) {
@@ -139,24 +140,24 @@ export function ServiceItemList() {
                   <span className="flex-shrink-0 text-muted">{kind.icon}</span>
                   <span className="min-w-0">
                     <span className={`block truncate text-[13px] ${item.slides.every((x) => x.disabled) ? 'text-muted line-through' : 'text-fg'}`}>{title}</span>
-                    <span className="block text-2xs text-muted">{item.slides.length} slide</span>
+                    <span className="block text-2xs text-muted">{t('{n} slide(s)', { n: item.slides.length })}</span>
                   </span>
                 </button>
               )}
               {isLive && <span className="rounded bg-live px-1 text-2xs font-bold text-white">LIVE</span>}
               <span className="hidden gap-0.5 group-hover:flex">
-                <IconButton size="sm" label="Chuyển lên" icon={<ArrowUp size={12} />} disabled={idx === 0} onClick={() => moveGroup(pres.id, item.key, -1)} />
-                <IconButton size="sm" label="Chuyển xuống" icon={<ArrowDown size={12} />} disabled={idx === items.length - 1} onClick={() => moveGroup(pres.id, item.key, 1)} />
+                <IconButton size="sm" label={t('Chuyển lên')} icon={<ArrowUp size={12} />} disabled={idx === 0} onClick={() => moveGroup(pres.id, item.key, -1)} />
+                <IconButton size="sm" label={t('Chuyển xuống')} icon={<ArrowDown size={12} />} disabled={idx === items.length - 1} onClick={() => moveGroup(pres.id, item.key, 1)} />
                 {!isLive && (
                   <IconButton
                     size="sm"
                     tone="danger"
-                    label="Bỏ khỏi chương trình"
+                    label={t('Bỏ khỏi chương trình')}
                     icon={<Trash size={12} />}
                     onClick={() => {
                       commitStep()
                       deleteGroup(pres.id, item.key)
-                      useStore.getState().showToast(`Đã bỏ “${title}” khỏi chương trình`, true)
+                      useStore.getState().showToast(t('Đã bỏ “{title}” khỏi chương trình', { title }), true)
                     }}
                   />
                 )}
