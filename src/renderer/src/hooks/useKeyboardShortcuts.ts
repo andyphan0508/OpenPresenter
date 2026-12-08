@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { hotKeyTarget } from '../helpers/hotKeys'
 import { songPreviewSlides } from '../helpers/libraryShow'
-import { isContiguous, visibleSlides } from '../helpers/serviceItems'
+import { visibleSlides } from '../helpers/serviceItems'
 import { deleteSlidesSafely, runLogo, runShowCommand } from '../store/commands'
 import type { AppState } from '../store'
 import { useStore } from '../store'
@@ -115,11 +115,10 @@ function onEditCommand(command: 'undo' | 'redo' | 'selectAll'): void {
   if (st.mode === 'show' && pres) st.setSlideSelection(visibleSlideIds(st))
 }
 
-// Slides actually on screen in the grid (Pro6 non-contiguous shows one item), in tile-number order —
-// selection and number jumps never reach hidden ones.
+// Slides on screen in the grid, in tile-number order.
 function visibleSlideIds(st: AppState): string[] {
   const pres = st.getCurrentPresentation()
-  return pres ? visibleSlides(pres.slides, isContiguous(st.settings), st.currentSlideId).map((x) => x.id) : []
+  return pres ? visibleSlides(pres.slides).map((x) => x.id) : []
 }
 
 // Number jump: like ProPresenter, the typed number waits 2 s for the next digit or Enter, then closes.

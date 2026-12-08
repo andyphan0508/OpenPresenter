@@ -11,9 +11,10 @@ const EMPTY: OutputPayload = {
   layers: ALL_LAYERS_ON, settings: DEFAULT_OUTPUT_SETTINGS, themes: []
 }
 
-// ?view=output (audience screen) or ?view=keyer&key=<mode> (hidden Blackmagic feed).
+// ?view=output (audience screen), ?view=keyer&key=<mode> (hidden Blackmagic feed) or ?view=stream (hidden livestream / recording feed, opaque).
 const params = new URLSearchParams(window.location.search)
-const kind = params.get('view') === 'keyer' ? 'keyer' : 'output'
+const view = params.get('view')
+const kind = view === 'keyer' || view === 'stream' ? view : 'output'
 const background = kind === 'keyer' ? keyBackground(params.get('key')) : undefined
 
 export function OutputWindow() {

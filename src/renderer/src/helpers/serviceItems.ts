@@ -32,19 +32,8 @@ export const removeItem = (slides: Slide[], key: string) =>
 export const itemOfSlide = (slides: Slide[], slideId: string) =>
   serviceItems(slides).find((i) => i.slides.some((s) => s.id === slideId))
 
-// Is the grid showing the whole service? Pro7 layout always; Pro6 only with "Liền mạch" on.
-export const isContiguous = (settings: { uiLayout: string; contiguous: boolean }) => settings.uiLayout !== 'pro6' || settings.contiguous
-
 // Slides on screen in the grid, in tile-number order (tile N = index N-1).
-export const visibleSlides = (slides: Slide[], contiguous: boolean, currentSlideId: string | null) =>
-  shownItems(serviceItems(slides), contiguous, currentSlideId).flatMap((i) => i.slides)
-
-// Items the slide grid shows: all of them (contiguous) or only the one holding the current slide (ProPresenter 6).
-export function shownItems(items: ServiceItem[], contiguous: boolean, currentSlideId: string | null): ServiceItem[] {
-  if (contiguous) return items
-  const current = items.find((i) => i.slides.some((s) => s.id === currentSlideId)) ?? items[0]
-  return current ? [current] : []
-}
+export const visibleSlides = (slides: Slide[]) => serviceItems(slides).flatMap((i) => i.slides)
 
 // Drag & drop in the service order: put item `key` before `beforeKey` (null = at the end).
 export function moveItemTo(slides: Slide[], key: string, beforeKey: string | null): Slide[] {

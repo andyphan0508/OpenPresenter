@@ -17,12 +17,11 @@ interface ItemHeaderProps {
   item: ServiceItem
   isFirst: boolean
   isLast: boolean
-  collapsible: boolean // false in the Pro6 single-item view
   collapsed: boolean
 }
 
 // Header above each service item in the grid: title, theme, auto-advance, reorder, remove.
-export function ItemHeader({ presId, item, isFirst, isLast, collapsible, collapsed }: ItemHeaderProps) {
+export function ItemHeader({ presId, item, isFirst, isLast, collapsed }: ItemHeaderProps) {
   const isLive = useStore((s) => !!s.liveSlideId && item.slides.some((sl) => sl.id === s.liveSlideId))
   const { setGroupTheme, updateGroup, moveGroup, deleteGroup } = useStore.getState()
   const group = item.group
@@ -55,15 +54,13 @@ export function ItemHeader({ presId, item, isFirst, isLast, collapsible, collaps
 
   return (
     <div className="sticky top-0 z-10 flex h-8 items-center gap-2 border-b border-line bg-app/95 px-1 backdrop-blur" onContextMenu={headerMenu}>
-      {collapsible && (
-        <IconButton
-          size="sm"
-          label={collapsed ? 'Mở rộng stack' : 'Thu gọn stack'}
-          aria-expanded={!collapsed}
-          icon={collapsed ? <CaretRight size={13} /> : <CaretDown size={13} />}
-          onClick={() => useStore.getState().toggleItemCollapsed(item.key)}
-        />
-      )}
+      <IconButton
+        size="sm"
+        label={collapsed ? 'Mở rộng stack' : 'Thu gọn stack'}
+        aria-expanded={!collapsed}
+        icon={collapsed ? <CaretRight size={13} /> : <CaretDown size={13} />}
+        onClick={() => useStore.getState().toggleItemCollapsed(item.key)}
+      />
       <span className="text-muted">
         {group?.kind === 'bible' ? <BookOpenText size={15} /> : group?.kind === 'text' ? <TextT size={15} /> : group ? <MusicNotes size={15} /> : <Square size={15} />}
       </span>

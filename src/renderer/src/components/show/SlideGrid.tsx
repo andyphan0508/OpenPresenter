@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { pathForFile } from '../../api/media'
 import { addToService } from '../../hooks/addToService'
 import { dropSide, hasDrag, hasFiles, mediaTypeOf, readDrag, setDrag } from '../../helpers/dnd'
-import { isContiguous, serviceItems, shownItems } from '../../helpers/serviceItems'
+import { serviceItems } from '../../helpers/serviceItems'
 import { useCurrentPresentation } from '../../hooks/useSelectors'
 import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
@@ -14,7 +14,6 @@ import { BulkBar } from './BulkBar'
 import { ItemHeader } from './ItemHeader'
 import { QuickEditDialog } from './QuickEditDialog'
 import { applyAudioCue, applyMediaBackground } from './slideActions'
-import { addStack } from './stackActions'
 import { slideMenuItems } from './SlideContextMenu'
 import { SlideTile } from './SlideTile'
 
@@ -31,7 +30,6 @@ export function SlideGrid() {
   const currentSlideId = useStore((s) => s.currentSlideId)
   const checkedIds = useStore((s) => s.selectedSlideIds)
   const gridSize = useStore((s) => s.settings.gridSize)
-  const contiguous = useStore((s) => isContiguous(s.settings))
   const collapsedItems = useStore((s) => s.collapsedItems)
   const { goLive, setCurrentSlide, setMode, duplicateSlide, deleteSlide, toggleSlideSelection, selectSlideRange, clearSlideSelection } =
     useStore.getState()
@@ -51,7 +49,7 @@ export function SlideGrid() {
   if (!pres) {
     return (
       <div className="h-full" onDragOver={(e) => acceptsNew(e) && e.preventDefault()} onDrop={(e) => acceptsNew(e) && (e.preventDefault(), useStore.getState().showToast('Mở hoặc tạo một buổi nhóm trước'))}>
-        <EmptyState icon={<Plus size={36} />} title="Chưa mở buổi nhóm nào" hint="Tạo hoặc chọn một buổi nhóm ở tab Chương trình bên trái." />
+        <EmptyState icon={<Plus size={36} />} title="Chưa mở buổi nhóm nào" hint="Tạo hoặc chọn một buổi nhóm ở cột trái." />
       </div>
     )
   }
@@ -89,10 +87,10 @@ export function SlideGrid() {
   }
 
   const all = serviceItems(pres.slides)
-  const items = shownItems(all, contiguous, currentSlideId)
+  const items = all
   const order = items.flatMap((i) => i.slides.map((s) => s.id))
   let index = 0 // collapsed stacks still count, so tile numbers never shift
-  const collapsed = (key: string) => contiguous && collapsedItems.includes(key)
+  const collapsed = (key: string) => collapsedItems.includes(key)
 
   return (
     <div
@@ -112,12 +110,12 @@ export function SlideGrid() {
         <EmptyState
           icon={<Plus size={36} />}
           title="Chương trình đang trống"
-          hint="Mở tab Thư viện để thêm bài hát, bấm “Kinh Thánh” ở góc dưới để thêm câu Kinh Thánh, hoặc thêm slide trống."
+          hint="Chọn bài hát trong Thư viện để thêm, mở “Kinh Thánh” trên thanh công cụ để thêm câu Kinh Thánh, hoặc bấm + ở dưới để thêm stack trống."
         />
       )}
       {items.map((item, i) => (
         <section key={item.key} id={`item-${item.key}`} className="pt-2">
-          <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} collapsible={contiguous} collapsed={collapsed(item.key)} />
+          <ItemHeader presId={pres.id} item={item} isFirst={all[0] === item} isLast={all[all.length - 1] === item} collapsed={collapsed(item.key)} />
           {collapsed(item.key) ? (index += item.slides.length, null) : (
           <div className="grid gap-2.5 pt-2.5" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${gridSize}px, 1fr))` }}>
             {item.slides.map((slide) => {
@@ -228,13 +226,6 @@ export function SlideGrid() {
       >
         Thả media vào đây để tạo slide mới
       </div>
-      <button
-        type="button"
-        onClick={() => addStack(pres.id, null)}
-        className="mt-2 flex h-10 w-full items-center justify-center gap-2 rounded-md border border-dashed border-line-strong text-xs text-muted cursor-pointer hover:border-select hover:text-fg"
-      >
-        <Plus size={14} /> Thêm stack mới
-      </button>
       {menuElement}
       {quickSlide && <QuickEditDialog presId={presId} slide={quickSlide} focus={quick?.focus} onClose={() => setQuick(null)} />}
       <BulkBar presId={pres.id} />

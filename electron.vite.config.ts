@@ -10,7 +10,9 @@ export default defineConfig({
     plugins: [externalizeDepsPlugin()]
   },
   preload: {
-    plugins: [externalizeDepsPlugin()]
+    plugins: [externalizeDepsPlugin()],
+    // index = every window's bridge; encoder = the hidden livestream encoder window (WebCodecs lives in its preload).
+    build: { rollupOptions: { input: { index: resolve('src/preload/index.ts'), encoder: resolve('src/preload/encoder.ts') } } }
   },
   renderer: {
     define: { __APP_VERSION__: JSON.stringify(version) },

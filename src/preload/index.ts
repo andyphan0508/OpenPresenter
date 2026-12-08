@@ -17,10 +17,15 @@ const api = {
   edit: {
     onCommand: (cb: (command: 'undo' | 'redo' | 'selectAll') => void) => on('edit-command', cb)
   },
+  // Native menu (main/menu.ts): item clicks in, checkbox state out.
+  menu: {
+    onAction: (cb: (id: string) => void) => on('menu-action', cb),
+    setState: (state: { simpleMode: boolean; dark: boolean; bin: string | null }) => ipcRenderer.send('menu:state', state)
+  },
   display: {
     toggle: (kind: Kind): Promise<boolean> => ipcRenderer.invoke('display:toggle', kind),
     isOpen: (kind: Kind): Promise<boolean> => ipcRenderer.invoke('display:is-open', kind),
-    ready: (kind: Kind | 'keyer') => ipcRenderer.send('display:ready', kind),
+    ready: (kind: Kind | 'keyer' | 'stream') => ipcRenderer.send('display:ready', kind),
     sendOutput: (payload: unknown) => ipcRenderer.send('display:output', payload),
     sendStage: (payload: unknown) => ipcRenderer.send('display:stage', payload),
     onOutput: (cb: (payload: unknown) => void) => on('output:payload', cb),
@@ -73,6 +78,29 @@ const api = {
     status: (): Promise<RemoteStatus> => ipcRenderer.invoke('remote:status'),
     publish: (state: unknown) => ipcRenderer.send('remote:publish', state),
     onAction: (cb: (action: unknown) => void) => on('remote:action', cb)
+  },
+  updates: {
+    state: (): Promise<UpdateState> => ipcRenderer.invoke('updates:state'),
+    check: (): Promise<void> => ipcRenderer.invoke('updates:check'),
+    setAuto: (on: boolean): Promise<void> => ipcRenderer.invoke('updates:set-auto', on),
+    download: (): Promise<void> => ipcRenderer.invoke('updates:download'),
+    cancel: (): Promise<void> => ipcRenderer.invoke('updates:cancel'),
+    open: (): Promise<void> => ipcRenderer.invoke('updates:open'),
+    openPage: (): Promise<void> => ipcRenderer.invoke('updates:open-page'),
+    skip: (): Promise<void> => ipcRenderer.invoke('updates:skip'),
+    quit: (): Promise<void> => ipcRenderer.invoke('updates:quit'),
+    onState: (cb: (state: UpdateState) => void) => on('updates:state', cb)
+  },
+  stream: {
+    info: (): Promise<StreamInfo> => ipcRenderer.invoke('stream:info'),
+    status: (): Promise<StreamStatus> => ipcRenderer.invoke('stream:status'),
+    start: (opts: StreamStartOptions): Promise<StreamStatus> => ipcRenderer.invoke('stream:start', opts),
+    stop: (): Promise<StreamStatus> => ipcRenderer.invoke('stream:stop'),
+    // Keys live encrypted in the main process; the renderer can only replace or clear them.
+    setKey: (id: StreamDestId, key: string | null): Promise<StreamInfo> => ipcRenderer.invoke('stream:set-key', id, key),
+    pickFolder: (): Promise<string | null> => ipcRenderer.invoke('stream:pick-folder'),
+    revealRecording: (path: string) => ipcRenderer.invoke('stream:reveal', path),
+    onStatus: (cb: (status: StreamStatus) => void) => on('stream:status', cb)
   },
   decklink: {
     info: (): Promise<DecklinkInfo> => ipcRenderer.invoke('decklink:info'),
@@ -130,6 +158,56 @@ export interface DecklinkInfo extends DecklinkStatus {
   driverExtension?: 'enabled' | 'waiting' | 'disabled' | 'camera-blocking' | 'missing'
   devices: DecklinkDevice[]
   formats: { id: string; label: string }[]
+}
+
+export interface UpdateState {
+  status: 'idle' | 'checking' | 'available' | 'none' | 'downloading' | 'downloaded' | 'error'
+  currentVersion: string
+  version: string
+  notes: string
+  publishedAt: string
+  assetName: string // '' when this platform has no installer in the release
+  size: number
+  progress: number // 0–1 while downloading
+  error?: string
+}
+
+export type StreamDestId = 'youtube' | 'facebook' | 'custom'
+export type StreamPreset = '1080p30' | '720p30' | '480p30'
+export type StreamDestState = 'connecting' | 'live' | 'reconnecting' | 'error' | 'stopped'
+
+export interface StreamDestStatus {
+  state: StreamDestState
+  message?: string
+  kbps: number
+  bytes: number
+  dropped: number
+  uptimeSec: number
+}
+
+export interface StreamStatus {
+  running: boolean
+  starting: boolean
+  startedAt: number | null // epoch ms
+  dests: Partial<Record<StreamDestId, StreamDestStatus>>
+  recording: { path: string; bytes: number; error?: string } | null
+  warning?: string
+  error?: string
+}
+
+export interface StreamInfo {
+  available: boolean
+  reason?: string
+  canStoreKeys: boolean
+  keys: Record<StreamDestId, boolean> // key saved? (the key itself never leaves main)
+  defaultRecordDir: string
+}
+
+export interface StreamStartOptions {
+  dests: { id: StreamDestId; url?: string }[]
+  preset: StreamPreset
+  audioDevice: { deviceId: string; label: string } | null
+  record: { dir: string } | null
 }
 
 export type OpenPresenterApi = typeof api

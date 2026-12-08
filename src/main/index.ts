@@ -5,11 +5,14 @@ import { registerDecklinkIpc, stopDecklink } from "./ipc/decklinkIpc";
 import { registerDisplayIpc } from "./ipc/displayIpc";
 import { registerFileIpc } from "./ipc/fileIpc";
 import { registerMediaIpc } from "./ipc/mediaIpc";
+import { registerMenuIpc } from "./ipc/menuIpc";
 import { registerNetIpc } from "./ipc/netIpc";
 import { registerOcrIpc } from "./ipc/ocrIpc";
 import { registerPptxIpc } from "./ipc/pptxIpc";
 import { registerRemoteIpc } from "./ipc/remoteIpc";
+import { registerStreamIpc, stopStream } from "./ipc/streamIpc";
 import { registerStorageIpc } from "./ipc/storageIpc";
+import { registerUpdateIpc } from "./ipc/updateIpc";
 import { buildAppMenu } from "./menu";
 import {
   handleMediaProtocol,
@@ -23,7 +26,11 @@ registerMediaScheme();
 applyGpuFlags();
 
 // The hidden Blackmagic window would otherwise keep the app alive after the console closes.
-const openMainWindow = () => createMainWindow().on("closed", stopDecklink);
+const openMainWindow = () =>
+  createMainWindow().on("closed", () => {
+    stopDecklink();
+    void stopStream();
+  });
 
 app.whenReady().then(() => {
   electronApp.setAppUserModelId("com.openpresenter");
@@ -36,6 +43,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler(() => true);
 
   buildAppMenu();
+  registerMenuIpc();
   handleMediaProtocol();
   registerStorageIpc();
   registerDisplayIpc();
@@ -47,6 +55,8 @@ app.whenReady().then(() => {
   registerPptxIpc();
   registerRemoteIpc();
   registerDecklinkIpc();
+  registerUpdateIpc();
+  registerStreamIpc();
 
   openMainWindow();
 

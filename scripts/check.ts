@@ -36,6 +36,7 @@ import { checkFonts } from './checks/fonts'
 import { checkVideoPerf } from './checks/videoPerf'
 import { checkPptx } from './checks/pptx'
 import { checkThemes } from './checks/themes'
+import { checkUpdates } from './checks/updates'
 import type { Song, Timer } from '../src/renderer/src/types'
 
 // ── OCR text → slides: blank lines (even with spaces / CRLF) split, empty chunks dropped
@@ -186,6 +187,7 @@ checkSlideOps()
 checkStacks()
 checkSlideMenu()
 checkContent()
+checkUpdates()
 
 // ── Blackmagic output: DeckLink FourCCs + key canvas per mode
 assert.equal(fourCC('BGRA'), 0x42475241)

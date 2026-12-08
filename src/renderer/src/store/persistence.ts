@@ -27,7 +27,9 @@ function linkLegacySlides(presentations: AppState['presentations'], settings: Ap
 
 function migrate(saved: Saved, current: AppState): Saved {
   const themes = saved.themes ?? current.themes
-  const settings = { ...DEFAULT_APP_SETTINGS, ...saved.settings }
+  // Old files may carry removed keys (uiLayout, contiguous): drop them.
+  const { uiLayout: _l, contiguous: _c, ...kept } = (saved.settings ?? {}) as Record<string, unknown>
+  const settings = { ...DEFAULT_APP_SETTINGS, ...kept } as AppState['settings']
   return {
     ...saved,
     presentations: saved.themes ? saved.presentations : linkLegacySlides(saved.presentations ?? [], settings),

@@ -5,6 +5,7 @@ import { useStore } from '../../store'
 import { commitStep } from '../../store/history'
 import { useContextMenu } from '../ui/ContextMenu'
 import { IconButton } from '../ui/IconButton'
+import { OutlineSection } from '../layout/OutlineSection'
 import { ProgramSyncDialog } from './ProgramSyncDialog'
 
 function NameInput({ initial, onDone }: { initial: string; onDone: (name: string | null) => void }) {
@@ -29,7 +30,12 @@ function NameInput({ initial, onDone }: { initial: string; onDone: (name: string
 export function PresentationList() {
   const presentations = useStore((s) => s.presentations)
   const currentId = useStore((s) => s.currentPresentationId)
-  const { createPresentation, setCurrentPresentation, renamePresentation, deletePresentation, duplicatePresentation } = useStore.getState()
+  const { createPresentation, renamePresentation, deletePresentation, duplicatePresentation } = useStore.getState()
+  const setCurrentPresentation = (id: string) => {
+    useStore.getState().setCurrentPresentation(id)
+    useStore.getState().setLeftTab('service')
+  }
+  const leftTab = useStore((s) => s.leftTab)
   const [creating, setCreating] = useState(false)
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [syncing, setSyncing] = useState(false)
@@ -67,23 +73,24 @@ export function PresentationList() {
   const defaultName = () => serviceName(nextSunday(new Date()))
 
   return (
-    <div className="flex flex-col">
-      <div className="panel-head justify-between">
-        <h3 className="panel-title">Buổi nhóm</h3>
-        <span className="flex gap-0.5">
+    <OutlineSection
+      title="Chương trình"
+      actions={
+        <>
           <IconButton size="sm" label="Tải chương trình tuần từ dashboard" icon={<CloudArrowDown size={14} />} onClick={() => setSyncing(true)} />
           <IconButton size="sm" label="Nhập PowerPoint (.pptx)" icon={<FilePpt size={14} />} onClick={() => openDialog('pptx')} />
           <IconButton size="sm" label="Tạo chương trình mới" icon={<Plus size={14} />} onClick={() => setCreating(true)} />
-        </span>
-      </div>
+        </>
+      }
+    >
       {syncing && <ProgramSyncDialog onClose={() => setSyncing(false)} />}
-      <ul className="max-h-44 overflow-y-auto px-1.5 pb-2">
+      <ul className="px-1.5 pb-2">
         {creating && (
           <li className="px-1.5 py-1">
             <NameInput
               initial={defaultName()}
               onDone={(name) => {
-                if (name) createPresentation(name)
+                if (name) (createPresentation(name), useStore.getState().setLeftTab('service'))
                 setCreating(false)
               }}
             />
@@ -116,7 +123,7 @@ export function PresentationList() {
               <div
                 onContextMenu={(e) => openMenu(e, menuFor(p))}
                 className={`flex h-10 items-center gap-2 rounded-md px-2 text-[13px] ${
-                  p.id === currentId ? 'bg-select/15 text-fg' : 'text-fg-2 hover:bg-raised'
+                  p.id === currentId && leftTab === 'service' ? 'bg-select/15 text-fg' : 'text-fg-2 hover:bg-raised'
                 }`}
               >
                 <button
@@ -167,6 +174,6 @@ export function PresentationList() {
         ))}
       </ul>
       {menuElement}
-    </div>
+    </OutlineSection>
   )
 }

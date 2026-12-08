@@ -1,41 +1,67 @@
-import { MonitorPlay, PencilSimple, Presentation } from '@phosphor-icons/react'
-import { useCurrentPresentation } from '../../hooks/useSelectors'
+import { BookOpenText, GearSix, ImageSquare, MagnifyingGlass, MonitorPlay, PencilSimple, TextAlignLeft } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { focusSongSearch } from '../../helpers/newItems'
+import { useCurrentItem } from '../../hooks/useCurrentItem'
+import { useUiFeatures } from '../../hooks/useUiFeatures'
 import { useStore } from '../../store'
-import { Tabs } from '../ui/Tabs'
-import { ToolbarControls, type ToolbarProps } from './ToolbarControls'
+import { ReflowDialog } from '../show/ReflowDialog'
+import { ThemeEditorDialog } from '../themes/ThemeEditorDialog'
+import { LiveButton } from '../stream/LiveButton'
+import { NotificationsButton } from '../updates/NotificationsButton'
+import { AddMenu } from './AddMenu'
+import { ScreenToggles, type ScreenProps } from './ScreenToggles'
+import { ThemeButton } from './ThemeButton'
+import { ToolButton, ToolDivider } from './ToolButton'
 
-// ProPresenter 7 top bar: mode switch (Show / Edit), current service, then the shared controls.
-export function Toolbar(props: ToolbarProps) {
+// One row, draggable (traffic lights live in the left padding). Groups: search/theme · mode · media · screens · settings.
+export function Toolbar(props: ScreenProps) {
   const mode = useStore((s) => s.mode)
   const setMode = useStore((s) => s.setMode)
-  const pres = useCurrentPresentation()
+  const bin = useStore((s) => s.bottomBin)
+  const toggleBin = useStore((s) => s.toggleBottomBin)
+  const openDialog = useStore((s) => s.openDialog)
+  const songThemeId = useStore((s) => s.settings.songThemeId)
+  const library = useStore((s) => s.leftTab === 'library')
+  const { pres, item } = useCurrentItem()
+  const features = useUiFeatures()
+  const [reflow, setReflow] = useState(false)
+  const [themeEditor, setThemeEditor] = useState(false)
 
   return (
-    <header className="app-drag flex h-11 flex-shrink-0 items-center gap-3 border-b border-line-strong bg-chrome pl-20 pr-3">
-      <div className="flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded-md bg-live text-white">
-          <Presentation size={15} weight="bold" />
-        </span>
-        <span className="text-sm font-semibold text-fg">OpenPresenter</span>
-      </div>
+    <header className="app-drag flex h-14 flex-shrink-0 items-center gap-1 border-b border-line-strong bg-chrome pl-20 pr-3">
+      <ToolButton label="Tìm" icon={<MagnifyingGlass size={20} />} title="Tìm bài hát trong thư viện" onClick={focusSongSearch} />
+      <ThemeButton />
+      <ToolDivider />
 
-      <div className="no-drag w-56">
-        <Tabs
-          variant="segmented"
-          value={mode}
-          onChange={setMode}
-          tabs={[
-            { id: 'show', label: 'Trình chiếu', icon: <MonitorPlay size={14} /> },
-            { id: 'edit', label: 'Soạn thảo', icon: <PencilSimple size={14} /> }
-          ]}
-        />
+      <div role="group" aria-label="Chế độ" className="flex items-center gap-0.5 rounded-lg bg-app p-0.5">
+        <ToolButton label="Trình chiếu" icon={<MonitorPlay size={20} />} active={mode === 'show'} onClick={() => setMode('show')} />
+        <ToolButton label="Soạn thảo" icon={<PencilSimple size={20} />} active={mode === 'edit'} onClick={() => setMode('edit')} />
+        {features.reflow && (
+          <ToolButton
+            label="Reflow"
+            icon={<TextAlignLeft size={20} />}
+            disabled={!item || library}
+            title={item && !library ? 'Sửa cả mục dưới dạng văn bản' : 'Chọn một slide trong chương trình trước'}
+            onClick={() => setReflow(true)}
+          />
+        )}
+        {features.hasBin('bible') && <ToolButton label="Kinh Thánh" icon={<BookOpenText size={20} />} active={bin === 'bible'} onClick={() => toggleBin('bible')} />}
+        {features.addMenu && <AddMenu onThemeEditor={() => setThemeEditor(true)} />}
       </div>
+      <ToolDivider />
 
-      <div className="min-w-0 flex-1 truncate text-center text-xs text-muted">
-        {pres ? <span className="font-medium text-fg-2">{pres.name}</span> : 'Chưa mở chương trình'}
-      </div>
+      <ToolButton label="Media" icon={<ImageSquare size={20} />} active={bin === 'media'} onClick={() => toggleBin('media')} />
+      <LiveButton />
+      <ToolDivider />
 
-      <ToolbarControls {...props} />
+      <ScreenToggles {...props} />
+
+      <div className="flex-1" />
+      <NotificationsButton />
+      <ToolButton label="Cài đặt" icon={<GearSix size={20} />} onClick={() => openDialog('settings')} />
+
+      {reflow && pres && item && <ReflowDialog presId={pres.id} item={item} onClose={() => setReflow(false)} />}
+      {themeEditor && <ThemeEditorDialog themeId={item?.slides[0]?.themeId || songThemeId} onClose={() => setThemeEditor(false)} />}
     </header>
   )
 }

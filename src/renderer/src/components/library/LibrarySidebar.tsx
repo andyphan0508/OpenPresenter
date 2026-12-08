@@ -1,7 +1,7 @@
 import { CloudArrowDown, FileText, FilePpt, MagnifyingGlass, MusicNotes, Plus, UploadSimple } from '@phosphor-icons/react'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { sectionColor } from '../../constants/sections'
-import { NEW_SONG_TEMPLATE } from '../../constants/songSyntax'
+import { newSong } from '../../helpers/newItems'
 import { OTHER_SONGBOOK, SONGBOOKS } from '../../constants/songbooks'
 import { songMatches, songRefLabel } from '../../helpers/songSearch'
 import { addToService } from '../../hooks/addToService'
@@ -28,7 +28,7 @@ function inBook(books: string[], filter: string) {
 export function LibrarySidebar() {
   const songs = useStore((s) => s.songs)
   const selectedSongId = useStore((s) => s.selectedSongId)
-  const { selectSong, importSongMarkdown, setMode, addSongToService, openDialog } = useStore.getState()
+  const { selectSong, setMode, addSongToService, openDialog } = useStore.getState()
   const { openMenu, menuElement } = useContextMenu()
   const { importOpenLyrics, importMarkdown } = useSongImport()
   const [query, setQuery] = useState('')
@@ -49,11 +49,6 @@ export function LibrarySidebar() {
     [sorted, filter, deferredQuery]
   )
   const shown = visible.length > MAX_ROWS ? visible.slice(0, MAX_ROWS) : visible
-
-  const newSong = () => {
-    selectSong(importSongMarkdown(NEW_SONG_TEMPLATE))
-    setMode('edit')
-  }
 
   const songMenu = (song: Song) => [
     { label: 'Thêm vào buổi nhóm', onSelect: () => addToService(song.title, (id) => addSongToService(id, song)) },

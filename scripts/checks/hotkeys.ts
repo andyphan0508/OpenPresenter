@@ -38,9 +38,8 @@ export function checkHotKeys(): void {
   assert.equal(hotKeyTarget(slides, 'c', null)?.id, a2.id)
   assert.equal(hotKeyTarget(slides, 'x', a1.id), undefined)
 
-  // Number jump uses tile numbers: whole service when contiguous, only the shown song otherwise
-  assert.deepEqual(visibleSlides(slides, true, b1.id).map((s) => s.id), [a1.id, a2.id, b1.id, b2.id])
-  assert.deepEqual(visibleSlides(slides, false, b1.id).map((s) => s.id), [b1.id, b2.id]) // "2 Enter" → b2
+  // Number jump uses tile numbers across the whole service
+  assert.deepEqual(visibleSlides(slides).map((s) => s.id), [a1.id, a2.id, b1.id, b2.id])
 
   // ── Keys from labels: ĐK → c (every repeat), Cầu nối → b, Kết → e; verses none; hand-set keys win
   const S = group('Bài C')

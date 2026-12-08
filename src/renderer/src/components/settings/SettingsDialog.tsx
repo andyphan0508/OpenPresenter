@@ -8,8 +8,9 @@ import { DisplaySettings } from './DisplaySettings'
 import { MidiSettings } from './MidiSettings'
 import { PerformanceSettings } from './PerformanceSettings'
 import { RemoteSettings } from './RemoteSettings'
+import { UpdateSettings } from './UpdateSettings'
 
-type Tab = 'display' | 'blackmagic' | 'remote' | 'midi' | 'performance'
+type Tab = 'display' | 'blackmagic' | 'remote' | 'midi' | 'performance' | 'updates'
 
 export function SettingsDialog({
   initialTab = 'display',
@@ -34,7 +35,8 @@ export function SettingsDialog({
           { id: 'blackmagic', label: 'Blackmagic / Livestream' },
           { id: 'remote', label: 'Điều khiển từ xa' },
           { id: 'midi', label: 'MIDI' },
-          { id: 'performance', label: 'Hiệu năng' }
+          { id: 'performance', label: 'Hiệu năng' },
+          { id: 'updates', label: 'Cập nhật' }
         ]}
       />
       {tab === 'display' && <DisplaySettings />}
@@ -42,6 +44,7 @@ export function SettingsDialog({
       {tab === 'remote' && <RemoteSettings status={remoteStatus} />}
       {tab === 'midi' && <MidiSettings />}
       {tab === 'performance' && <PerformanceSettings />}
+      {tab === 'updates' && <UpdateSettings />}
       <p className="mt-6 text-right text-2xs text-faint">OpenPresenter {__APP_VERSION__}</p>
     </Modal>
   )

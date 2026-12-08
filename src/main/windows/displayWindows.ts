@@ -2,10 +2,10 @@ import { BrowserWindow, screen } from 'electron'
 import { getMainWindow } from './mainWindow'
 import { loadRenderer, preloadPath } from './loadRenderer'
 
-// keyer = hidden offscreen output feeding a Blackmagic device (see keyerWindow.ts).
-export type DisplayKind = 'output' | 'stage' | 'keyer'
+// keyer = hidden offscreen output feeding a Blackmagic device (see keyerWindow.ts); stream = the same for livestream/recording (streamWindow.ts).
+export type DisplayKind = 'output' | 'stage' | 'keyer' | 'stream'
 
-const windows: Record<DisplayKind, BrowserWindow | null> = { output: null, stage: null, keyer: null }
+const windows: Record<DisplayKind, BrowserWindow | null> = { output: null, stage: null, keyer: null, stream: null }
 // Last message per window+channel, replayed when that window reports ready so it never starts blank.
 const lastSent = new Map<string, { kind: DisplayKind; channel: string; data: unknown }>()
 

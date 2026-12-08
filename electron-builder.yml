@@ -20,6 +20,11 @@ mac:
   category: public.app-category.productivity
   minimumSystemVersion: '12.0'
   identity: null # unsigned: Gatekeeper warns on first open (right-click > Open)
+  # Livestream engine (Rust, arm64 only; npm run build:native stages it). A missing source dir (x64 build) is skipped.
+  extraResources:
+    - { from: 'native/op-stream/dist/${arch}', to: '.', filter: ['op-stream'] }
+  extendInfo:
+    NSMicrophoneUsageDescription: 'OpenPresenter dùng ngõ vào âm thanh để phát trực tiếp tiếng từ bàn mixer.'
 win:
   target:
     - { target: nsis, arch: [x64] }

@@ -1,29 +1,54 @@
+import { ChatText, MonitorPlay, MusicNotes, Stack, Timer } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
+import { useUiFeatures } from '../../hooks/useUiFeatures'
 import { useStore } from '../../store'
+import type { RightTab } from '../../store/slices/uiSlice'
 import type { StagePayload } from '../../types'
-import { Tabs } from '../ui/Tabs'
+import { AudioPanel } from './AudioPanel'
 import { MessagesTab } from './MessagesTab'
 import { PropsTab } from './PropsTab'
 import { StageTab } from './StageTab'
 import { TimersTab } from './TimersTab'
 
-// Stage / messages / timers / props. Right column under the preview (Pro7), or a docked panel (Pro6).
+const TABS: { id: RightTab; label: string; icon: ReactNode }[] = [
+  { id: 'audio', label: 'Âm thanh', icon: <MusicNotes size={18} /> },
+  { id: 'stage', label: 'Sân khấu', icon: <MonitorPlay size={18} /> },
+  { id: 'messages', label: 'Tin nhắn', icon: <ChatText size={18} /> },
+  { id: 'timers', label: 'Hẹn giờ', icon: <Timer size={18} /> },
+  { id: 'props', label: 'Props', icon: <Stack size={18} /> }
+]
+
+// Icon tab strip (audio / stage / messages / timers / props) and the body of the selected tab.
 export function ShowControls({ stage, stageOpen }: { stage: StagePayload; stageOpen: boolean }) {
-  const tab = useStore((s) => s.rightTab)
+  const stored = useStore((s) => s.rightTab)
   const setTab = useStore((s) => s.setRightTab)
+  const { hasTab } = useUiFeatures()
+  const tab = hasTab(stored) ? stored : 'audio'
   return (
     <>
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        className="border-t border-line"
-        tabs={[
-          { id: 'stage', label: 'Sân khấu' },
-          { id: 'messages', label: 'Tin nhắn' },
-          { id: 'timers', label: 'Hẹn giờ' },
-          { id: 'props', label: 'Props' }
-        ]}
-      />
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div role="tablist" aria-label="Điều khiển trình chiếu" className="flex border-y border-line bg-head px-1">
+        {TABS.filter((t) => hasTab(t.id)).map((t) => {
+          const active = t.id === tab
+          return (
+            <button
+              key={t.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              aria-label={t.label}
+              title={t.label}
+              onClick={() => setTab(t.id)}
+              className={`flex h-9 flex-1 items-center justify-center border-b-2 cursor-pointer transition-colors duration-150 ${
+                active ? 'border-select text-fg' : 'border-transparent text-muted hover:text-fg'
+              }`}
+            >
+              {t.icon}
+            </button>
+          )
+        })}
+      </div>
+      <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto">
+        {tab === 'audio' && <AudioPanel />}
         {tab === 'stage' && <StageTab stage={stage} stageOpen={stageOpen} />}
         {tab === 'messages' && <MessagesTab />}
         {tab === 'timers' && <TimersTab />}

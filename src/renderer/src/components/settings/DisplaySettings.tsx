@@ -1,3 +1,4 @@
+import { setSimpleMode } from "../../helpers/simpleMode";
 import { useStore } from "../../store";
 import type { OutputSettings } from "../../types";
 import { ThemeSelect } from "../themes/ThemeSelect";
@@ -56,17 +57,12 @@ export function DisplaySettings() {
           <ThemeSelect id={id} value={settings.bibleThemeId} onChange={(v) => updateSettings({ bibleThemeId: v })} />
         )}
       </Field>
-      <Field label="Bố cục giao diện" hint="Kiểu ProPresenter 6: xem trước, thư viện và chương trình xếp ở cột trái; nút xóa trên thanh công cụ.">
+      <Field label="Chế độ đơn giản" hint="Dành cho một người vận hành: ẩn Reflow, Thêm, Kinh Thánh/Themes/OCR, Hẹn giờ và Props; ô slide lớn hơn.">
         {(id) => (
-          <select
-            id={id}
-            value={settings.uiLayout}
-            onChange={(e) => updateSettings({ uiLayout: e.target.value as "pro7" | "pro6" })}
-            className="input"
-          >
-            <option value="pro7">Kiểu ProPresenter 7</option>
-            <option value="pro6">Kiểu ProPresenter 6</option>
-          </select>
+          <label className="flex items-center gap-2 text-[13px] text-fg-2">
+            <input id={id} type="checkbox" checked={settings.simpleMode} onChange={(e) => setSimpleMode(e.target.checked)} className="accent-select" />
+            Bật chế độ đơn giản
+          </label>
         )}
       </Field>
       <Field label="Logo (F6)" hint="Ảnh trong thư viện Media, hiện toàn màn hình khi bấm F6 hoặc nút Logo.">

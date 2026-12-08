@@ -4,7 +4,7 @@ import type { OutputPayload, StagePayload } from '../../types'
 import { LivePanel } from '../live/LivePanel'
 import { CenterArea } from '../show/CenterArea'
 import { BottomBin } from './BottomBin'
-import { LeftSidebar } from './LeftSidebar'
+import { LeftPanel } from './LeftPanel'
 import { PanelHandle } from './PanelHandle'
 
 export interface LayoutProps {
@@ -14,13 +14,13 @@ export interface LayoutProps {
   stageOpen: boolean
 }
 
-// ProPresenter 7: service/library tabs left, slides + bins center, preview + clears + show controls right.
-export function Pro7Layout({ output, stage, outputOpen, stageOpen }: LayoutProps) {
+// Outline + detail left, slides + bins center, preview + clear rail + show controls right. Mounts the preview once.
+export function MainLayout({ output, stage, outputOpen, stageOpen }: LayoutProps) {
   const bottomBin = useStore((s) => s.bottomBin)
   return (
-    <PanelGroup direction="horizontal" autoSaveId="op-main" className="min-h-0 flex-1">
-      <Panel id="left" order={1} defaultSize={19} minSize={14} maxSize={32}>
-        <LeftSidebar />
+    <PanelGroup direction="horizontal" autoSaveId="op-main-v2" className="min-h-0 flex-1">
+      <Panel id="left" order={1} defaultSize={20} minSize={15} maxSize={32}>
+        <LeftPanel />
       </Panel>
       <PanelHandle />
       <Panel id="center" order={2} minSize={35}>
@@ -39,7 +39,7 @@ export function Pro7Layout({ output, stage, outputOpen, stageOpen }: LayoutProps
         </PanelGroup>
       </Panel>
       <PanelHandle />
-      <Panel id="right" order={3} defaultSize={23} minSize={18} maxSize={36}>
+      <Panel id="right" order={3} defaultSize={27} minSize={22} maxSize={40}>
         <LivePanel output={output} stage={stage} outputOpen={outputOpen} stageOpen={stageOpen} />
       </Panel>
     </PanelGroup>

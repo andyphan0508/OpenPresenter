@@ -34,8 +34,7 @@ export interface AppSettings {
   decklinkFormat: string // DeckLink display-mode FourCC; must match the switcher's video standard
   decklinkKeyMode: KeyMode
   anthropicApiKey: string // OCR bin; empty = SDK reads ANTHROPIC_API_KEY
-  uiLayout: 'pro7' | 'pro6' // operator console arrangement (ProPresenter 7 or 6 style)
-  contiguous: boolean // Pro6 layout: whole service in one scroll (true) or only the selected item
+  simpleMode: boolean // one-person operator: hides Reflow, Thêm, Bible/Themes/OCR bins and the timer/props tabs
   audioVolume: number // 0–1, live audio player
   audioRepeat: 'off' | 'all' | 'one' // audio playlist repeat mode
   logoMediaId: string // F6 / Logo button: media bin item shown full screen; '' = not set
@@ -43,4 +42,5 @@ export interface AppSettings {
   colorTagNames: Record<string, string> // custom names for media color tags (id → name)
   recentFonts: string[] // font picker: last used families, most recent first
   autoHotKeys: boolean // new service items get hot keys from their labels (ĐK → C…), like ProPresenter 6
+  autoCheckUpdates: boolean // look for a newer release on GitHub at launch and every 6 hours
 }

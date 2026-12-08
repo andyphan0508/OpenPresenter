@@ -1,20 +1,24 @@
-// ProPresenter 6 layout: contiguous / single-item grid, and the Logo (F6) command.
+// Simple mode, the grid showing the whole service, and the Logo (F6) command.
 import assert from 'node:assert/strict'
-import { isContiguous, serviceItems, shownItems } from '../../src/renderer/src/helpers/serviceItems'
+import { setSimpleMode, SIMPLE_MIN_TILE } from '../../src/renderer/src/helpers/simpleMode'
+import { visibleSlides } from '../../src/renderer/src/helpers/serviceItems'
 import { useStore } from '../../src/renderer/src/store'
 
 export function checkLayout(): void {
-  // ── Grid shows every item (Pro7, or Pro6 + "Liền mạch") or only the current one (Pro6)
-  assert.equal(isContiguous({ uiLayout: 'pro7', contiguous: false }), true)
-  assert.equal(isContiguous({ uiLayout: 'pro6', contiguous: false }), false)
   const s = useStore.getState()
   const presId = s.createPresentation('Bố cục')
   s.addSlideGroup(presId, 'A', 'text', [{ content: 'a1' }, { content: 'a2' }], s.themes[0].id)
   const b1 = s.addSlideGroup(presId, 'B', 'text', [{ content: 'b1' }], s.themes[0].id)!
-  const items = serviceItems(useStore.getState().presentations.find((p) => p.id === presId)!.slides)
-  assert.equal(shownItems(items, true, b1).length, 2)
-  assert.deepEqual(shownItems(items, false, b1).map((i) => i.group?.title), ['B'])
-  assert.deepEqual(shownItems(items, false, null).map((i) => i.group?.title), ['A']) // nothing selected → first item
+  assert.equal(visibleSlides(useStore.getState().presentations.find((p) => p.id === presId)!.slides).length, 3) // whole service on screen
+
+  // ── Simple mode: bigger tiles, hidden bin closed, hidden tab falls back to audio
+  useStore.setState({ bottomBin: 'ocr', rightTab: 'props' })
+  setSimpleMode(true)
+  assert.equal(useStore.getState().settings.simpleMode, true)
+  assert.ok(useStore.getState().settings.gridSize >= SIMPLE_MIN_TILE)
+  assert.equal(useStore.getState().bottomBin, null)
+  assert.equal(useStore.getState().rightTab, 'audio')
+  setSimpleMode(false)
 
   // ── Logo: nothing configured → no-op; configured → slide off, logo on the media layer; a slide or Clear All ends it
   useStore.setState({ settings: { ...useStore.getState().settings, logoMediaId: '' } })

@@ -1,4 +1,5 @@
 import { X } from '@phosphor-icons/react'
+import { useUiFeatures } from '../../hooks/useUiFeatures'
 import { useStore } from '../../store'
 import { BibleBin } from '../bible/BibleBin'
 import { MediaBin } from '../media/MediaBin'
@@ -12,7 +13,8 @@ const TITLES = { bible: 'Kinh ThÃ¡nh', media: 'Media', themes: 'Themes', ocr: 'Ä
 export function BottomBin() {
   const bin = useStore((s) => s.bottomBin)
   const toggle = useStore((s) => s.toggleBottomBin)
-  if (!bin) return null
+  const { hasBin } = useUiFeatures()
+  if (!bin || !hasBin(bin)) return null
   return (
     <section className="flex h-full flex-col border-t border-line bg-panel">
       <header className="panel-head justify-between">

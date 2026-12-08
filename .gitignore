@@ -3,3 +3,6 @@ out/
 dist/
 .DS_Store
 *.log
+
+native/op-stream/target
+native/op-stream/dist
